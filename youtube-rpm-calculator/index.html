@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube RPM Calculator — Estimate Monthly &amp; Yearly Channel Earnings</title>
+<meta name="description" content="Free YouTube RPM calculator: convert views and RPM into daily, monthly and yearly earnings, and find how many views a target income needs. Includes Shorts vs long-form RPM ranges.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/youtube-rpm-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:title" content="YouTube RPM Calculator — estimate what a channel earns">
+<meta property="og:description" content="Enter views and RPM, get daily, monthly and yearly income, plus the views needed to hit a target.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/youtube-rpm-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "YouTube RPM Earnings Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/youtube-rpm-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Estimate YouTube channel earnings from views and RPM, and calculate the views needed to reach a monthly income target.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the difference between RPM and CPM on YouTube?",
+      "acceptedAnswer": { "@type": "Answer", "text": "CPM is what advertisers pay per 1,000 ad impressions. RPM is what the creator keeps per 1,000 total views, after YouTube's share and after counting views that showed no ad at all. RPM is always lower than CPM and is the number to use for income estimates." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a realistic YouTube RPM?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Long-form videos commonly land between $1 and $10 per 1,000 views, with finance, software and business audiences at the top and general entertainment at the bottom. Shorts typically pay a few cents per 1,000 views. Audience country matters more than almost anything else." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this calculator include sponsorships or affiliate income?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. It estimates ad revenue only. Sponsorships, affiliate links, merchandise and channel memberships are separate income lines and usually need to be added by hand." }
+    },
+    {
+      "@type": "Question",
+      "name": "How many views do I need to make $1,000 a month?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Divide the target by the RPM and multiply by 1,000. At a $4 RPM that is 250,000 views a month; at $1 it is 1,000,000. Enter your own RPM in the calculator to see the exact figure." }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">YouTube RPM calculator</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>YouTube RPM calculator</h1>
+      <p class="lead">Enter your monthly views and the RPM shown in YouTube Analytics to see what the channel earns per day, month and year — and how many views a target income would need.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="yt-calc" class="tool" aria-label="YouTube earnings calculator">
+      <div class="panel">
+        <div class="field">
+          <label for="yt-views">Monthly views</label>
+          <div class="input-group">
+            <input type="number" id="yt-views" value="100000" min="0" step="1000" inputmode="numeric">
+            <span class="affix">views</span>
+          </div>
+          <span class="hint">Total views in a month, including views without ads. Analytics → Audience shows the same figure.</span>
+        </div>
+
+        <div class="field">
+          <label for="yt-rpm">RPM (revenue per 1,000 views)</label>
+          <div class="input-group">
+            <input type="number" id="yt-rpm" value="2.50" min="0" step="0.01" inputmode="decimal">
+            <span class="affix">USD</span>
+          </div>
+          <span class="hint">From YouTube Analytics → Revenue → RPM. Use the last 28 days, not a single good day.</span>
+          <div class="segmented" style="margin-top:10px" role="group" aria-label="RPM presets">
+            <button type="button" class="tag" data-rpm="0.07">Shorts · $0.07</button>
+            <button type="button" class="tag" data-rpm="1.50">Mixed · $1.50</button>
+            <button type="button" class="tag" data-rpm="4.00">Long-form · $4.00</button>
+            <button type="button" class="tag" data-rpm="9.00">High-value niche · $9.00</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="yt-target">Target monthly income <span class="hint" style="display:inline;font-weight:400">(optional)</span></label>
+          <div class="input-group">
+            <input type="number" id="yt-target" value="500" min="0" step="50" inputmode="numeric">
+            <span class="affix">USD</span>
+          </div>
+          <span class="hint">We'll work backwards to the views and daily views that target needs.</span>
+        </div>
+
+        <div class="btn-row">
+          <a class="btn btn--ghost" href="https://studio.youtube.com/" target="_blank" rel="noopener nofollow">Find your RPM in YouTube Studio</a>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Estimated monthly revenue</span>
+          <div class="value" id="yt-monthly">$250.00</div>
+          <span class="sub">Ad revenue only, before tax</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Per day</span><span class="v" id="yt-daily">$8.22</span></li>
+          <li><span class="k">Per year</span><span class="v" id="yt-yearly">$3,000</span></li>
+          <li><span class="k">Per 1,000 views (RPM used)</span><span class="v" id="yt-per-1k">$2.50</span></li>
+          <li><span class="k">Per single view</span><span class="v" id="yt-per-view">$0.00250</span></li>
+          <li><span class="k">Views needed for target</span><span class="v" id="yt-views-needed">200,000</span></li>
+          <li><span class="k">Target views per day</span><span class="v" id="yt-views-day">6,579</span></li>
+        </ul>
+        <div class="note" id="yt-note">Estimates only. Actual YouTube income depends on audience country, niche, ad formats, season and the Shorts/long-form mix.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>How the calculation works</h2>
+    <p>YouTube pays a creator a share of the advertising sold against their videos. Rather than model impressions, advertisers' bids and YouTube's 45% cut separately, the platform reports one number that already contains all of it: RPM, revenue per mille — per thousand views.</p>
+    <p>So the whole formula is one line:</p>
+    <p><strong>Monthly revenue = (monthly views ÷ 1,000) × RPM</strong></p>
+    <p>Daily revenue divides that by 30.4 (the average length of a month) and yearly revenue multiplies by twelve. Reversing it gives the views a target needs: <strong>views = (target ÷ RPM) × 1,000</strong>.</p>
+
+    <h3>A worked example</h3>
+    <p>A channel gets 100,000 views a month at a $2.50 RPM. Revenue is 100 × $2.50 = $250 a month, about $8.22 a day and $3,000 a year. For $500 a month at the same RPM the channel needs 200,000 views — 6,579 a day. Notice how the answer scales linearly: doubling views doubles income, which is why RPM and view count are the only two levers in this model.</p>
+
+    <h2>Typical RPM ranges</h2>
+    <p>These are indicative ranges, not promises; the number in your own Analytics is the only figure that matters.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Content type</th><th>Typical RPM</th><th>What moves it</th></tr></thead>
+        <tbody>
+          <tr><td>Shorts</td><td>$0.01 – $0.10</td><td>Shared revenue pool, swipe-heavy viewing, low ad load per view</td></tr>
+          <tr><td>General entertainment, vlogs</td><td>$1 – $3</td><td>Broad, international audience; many views show no ad</td></tr>
+          <tr><td>Education, how-to, tech reviews</td><td>$3 – $8</td><td>US/UK/CA/AU audience share, longer watch time</td></tr>
+          <tr><td>Finance, B2B software, insurance</td><td>$8 – $25+</td><td>Expensive advertiser categories, high-intent search traffic</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Two things surprise new creators. First, RPM is not CPM: CPM counts only impressions that carried an ad, and the creator's RPM divides the same money by <em>all</em> views, so it is always the smaller number. Second, a channel's RPM can swing by a factor of three between January (advertisers spend) and August (they do not), so a single month is a weak basis for a yearly plan.</p>
+
+    <h2>What this calculator leaves out</h2>
+    <ul>
+      <li><strong>Sponsorships and affiliate income</strong> — often larger than ads for mid-size channels, and priced per video, not per view.</li>
+      <li><strong>Channel memberships, Super Thanks and shopping</strong> — separate revenue lines in Analytics.</li>
+      <li><strong>Taxes and withholding</strong> — YouTube withholds tax on US-audience revenue for many creators; the calculator shows gross revenue.</li>
+      <li><strong>Currency conversion</strong> — figures are in the currency of the RPM you enter. Enter an RPM in EUR and the output is EUR.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>Planning tip:</strong> run the calculator with three RPM figures — your best month, your worst month and the average — and plan the year on the worst one. If the plan only works at the best month's RPM, it does not work.</p>
+    </div>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>What is the difference between RPM and CPM on YouTube?</summary>
+        <p>CPM is what advertisers pay per 1,000 ad impressions. RPM is what the creator keeps per 1,000 total views, after YouTube's share and after counting views that showed no ad at all. RPM is always lower than CPM and is the number to use for income estimates.</p>
+      </details>
+      <details>
+        <summary>What is a realistic YouTube RPM?</summary>
+        <p>Long-form videos commonly land between $1 and $10 per 1,000 views, with finance, software and business audiences at the top and general entertainment at the bottom. Shorts typically pay a few cents per 1,000 views. Audience country matters more than almost anything else.</p>
+      </details>
+      <details>
+        <summary>Why did my revenue drop when views stayed the same?</summary>
+        <p>RPM fell: advertisers paid less, fewer views carried ads, or the audience mix shifted to countries with cheaper advertising. Revenue = views × RPM, so a flat view count with a falling RPM shows up as less money.</p>
+      </details>
+      <details>
+        <summary>How many views do I need to make $1,000 a month?</summary>
+        <p>Divide the target by the RPM and multiply by 1,000. At a $4 RPM that is 250,000 views a month; at $1 it is 1,000,000. Enter your own RPM above to see the exact figure.</p>
+      </details>
+      <details>
+        <summary>Does this calculator include sponsorships or affiliate income?</summary>
+        <p>No. It estimates ad revenue only. Sponsorships, affiliate links, merchandise and channel memberships are separate income lines and usually need to be added by hand.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../freelance-rate-calculator/">
+        <h3>Freelance hourly rate</h3>
+        <p>If the channel pays less than your time is worth, this shows what an hour of it should cost.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../character-counter/">
+        <h3>Character &amp; word counter</h3>
+        <p>Check a title, description or script against platform limits before publishing.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+    <p class="updated">Last updated: 11 December 2026</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/tools.js"></script>
+</body>
+</html>

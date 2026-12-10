@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Jeonse ↔ Monthly Rent Converter (전월세 전환 계산기)</title>
+<meta name="description" content="Convert a Korean jeonse deposit into a fair monthly rent, or a monthly rent back into a deposit, at any conversion rate. Shows the legal ceiling (5.25% from 26 Nov 2026) and a rate comparison table.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/korea-jeonse-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:title" content="Korea Jeonse ↔ Monthly Rent Converter">
+<meta property="og:description" content="Turn a jeonse deposit into monthly rent (or back) at any conversion rate, with the legal ceiling explained.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/korea-jeonse-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Jeonse to Monthly Rent Converter",
+  "url": "https://woosikhan.github.io/tooldeck/korea-jeonse-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Convert Korean jeonse deposits to monthly rent and back using the standard jeonwolse conversion formula, with the statutory ceiling and comparison table.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the jeonwolse conversion rate in Korea right now?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Since 26 November 2026 the statutory ceiling has been 5.25% a year: the Bank of Korea base rate of 3.25% plus 2 percentage points, which is lower than the 10% absolute cap. The ceiling applies when a deposit is converted to monthly rent during a lease or at renewal, not to the first contract with a new tenant." }
+    },
+    {
+      "@type": "Question",
+      "name": "How is monthly rent calculated from a jeonse deposit?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Take the jeonse deposit minus the deposit you will actually pay, multiply by the annual conversion rate, and divide by 12. For example, 250 million won of converted deposit at 5.25% is 13,125,000 won a year, or 1,093,750 won a month." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between jeonse and wolse?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Jeonse is a lump-sum deposit with no monthly rent; the landlord uses the deposit and returns it when the lease ends. Wolse is a smaller deposit plus monthly rent. Banjeonse sits between the two: a large deposit with a reduced monthly rent." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the deposit returned at the end of a Korean lease?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, the deposit is returned when the lease ends, minus any unpaid rent or damage agreed with the landlord. Protection comes from checking the property register, registering your move-in date and deposit (확정일자), and for larger deposits a guarantee such as HUG's jeonse deposit return guarantee." }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Korea jeonse converter</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Korea jeonse ↔ monthly rent converter</h1>
+      <p class="lead">What is a deposit worth as monthly rent? Enter the deposits and a conversion rate to see the monthly rent (or, the other way round, the deposit a given rent implies). Amounts are in 만원 — 10,000 won units.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="kr-calc" class="tool" aria-label="Korea rent converter">
+      <div class="panel">
+        <div class="field">
+          <span class="label" id="kr-mode-label">Direction</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="kr-mode-label">
+            <input type="radio" name="kr-mode" id="kr-mode-rent" value="to-rent" checked>
+            <label for="kr-mode-rent">Deposit → monthly rent</label>
+            <input type="radio" name="kr-mode" id="kr-mode-deposit" value="to-deposit">
+            <label for="kr-mode-deposit">Monthly rent → deposit</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="kr-jeonse">Jeonse deposit <span class="hint" style="display:inline;font-weight:400">(만원)</span></label>
+          <div class="input-group">
+            <input type="number" id="kr-jeonse" value="30000" min="0" step="100" inputmode="numeric">
+            <span class="affix">만원</span>
+          </div>
+          <span class="hint">30,000 = 3억 won (300,000,000 KRW).</span>
+        </div>
+
+        <div class="field" id="kr-deposit-field">
+          <label for="kr-deposit">Deposit you would pay instead <span class="hint" style="display:inline;font-weight:400">(만원)</span></label>
+          <div class="input-group">
+            <input type="number" id="kr-deposit" value="5000" min="0" step="100" inputmode="numeric">
+            <span class="affix">만원</span>
+          </div>
+          <span class="hint">The deposit kept under the monthly-rent option. Leave 0 for a pure deposit-to-rent conversion.</span>
+        </div>
+
+        <div class="field" id="kr-rent-field" style="display:none">
+          <label for="kr-rent">Monthly rent <span class="hint" style="display:inline;font-weight:400">(만원)</span></label>
+          <div class="input-group">
+            <input type="number" id="kr-rent" value="110" min="0" step="5" inputmode="decimal">
+            <span class="affix">만원</span>
+          </div>
+          <span class="hint">110 = 1,100,000 won a month.</span>
+        </div>
+
+        <div class="field">
+          <label for="kr-rate">Annual conversion rate (전월세전환율)</label>
+          <div class="input-group">
+            <input type="number" id="kr-rate" value="5.25" min="0.1" max="30" step="0.05" inputmode="decimal">
+            <span class="affix">%</span>
+          </div>
+          <span class="hint">The statutory ceiling is 5.25% from 26 November 2026 (Bank of Korea base rate 3.25% + 2%p). Market averages published monthly by the Korea Real Estate Board can differ.</span>
+          <div class="segmented" style="margin-top:10px" role="group" aria-label="Rate presets">
+            <button type="button" class="tag" data-kr-rate="4.5">4.5%</button>
+            <button type="button" class="tag" data-kr-rate="5.25">5.25% ceiling</button>
+            <button type="button" class="tag" data-kr-rate="6">6%</button>
+            <button type="button" class="tag" data-kr-rate="7">7%</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label" id="kr-result-label">Fair monthly rent</span>
+          <div class="value" id="kr-result">₩1,093,750 / month</div>
+          <span class="sub">At the rate entered above</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Deposit converted to rent</span><span class="v" id="kr-diff">₩250,000,000 (2억 5,000만)</span></li>
+          <li><span class="k">Annual rent equivalent</span><span class="v" id="kr-annual-rent">₩13,125,000</span></li>
+          <li><span class="k">Two-year cash cost (deposit + rent)</span><span class="v" id="kr-two-year">₩76,250,000 (7,625만)</span></li>
+          <li><span class="k">Rate used</span><span class="v" id="kr-rate-out">5.25%</span></li>
+          <li><span class="k">Landlord's annual return on the gap</span><span class="v" id="kr-yield">5.25% per year</span></li>
+        </ul>
+        <div class="note">The conversion is arithmetic, not a valuation: the rent a landlord will accept also depends on the local market, the property and the negotiation. Use this to check a number you were quoted.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>How Korean deposits work</h2>
+    <p>Korean housing leases are usually one of three shapes, and the difference is entirely about how the money is split between a deposit and a monthly payment.</p>
+    <ul>
+      <li><strong>Jeonse (전세)</strong> — a large lump-sum deposit, typically 50–80% of the property's value, and no monthly rent. The landlord earns by lending or investing the deposit, and returns it when the lease ends.</li>
+      <li><strong>Wolse (월세)</strong> — a smaller deposit plus monthly rent. Most common for shorter leases and smaller units.</li>
+      <li><strong>Banjeonse (반전세)</strong> — a large deposit with a reduced monthly rent, in effect a jeonse that has been partly converted.</li>
+    </ul>
+    <p>Because the two are interchangeable, there is a price for moving between them: the <strong>jeonwolse conversion rate (전월세전환율)</strong>, an annual percentage applied to the deposit that is given up.</p>
+
+    <h2>The formula</h2>
+    <p><strong>Monthly rent = (jeonse deposit − deposit paid) × conversion rate ÷ 12</strong></p>
+    <p>Working the other way, the deposit implied by a monthly rent is:</p>
+    <p><strong>Deposit = jeonse deposit − (monthly rent × 12 ÷ conversion rate)</strong></p>
+
+    <h3>A worked example</h3>
+    <p>A jeonse deposit of 300,000,000 won (3억). The tenant offers a 50,000,000 won deposit and monthly rent instead. The gap is 250,000,000 won; at 5.25% that is 13,125,000 won a year, or <strong>1,093,750 won a month</strong>. Over two years the tenant pays 50,000,000 in deposit (returned at the end) plus 26,250,000 in rent — 76,250,000 won of cash out, of which the deposit comes back.</p>
+    <p>Notice what the rate does: at 4.5% the same gap is 937,500 won a month, and at 7% it is 1,458,333 won. A "small" difference in the rate is worth hundreds of thousands of won a year.</p>
+
+    <h3>Same gap, different rates</h3>
+    <p>For the 250,000,000 won gap above, the monthly rent the rate produces:</p>
+    <div class="table-wrap">
+      <table>
+        <thead id="kr-table-head">
+          <tr><th>Rate</th><th>Monthly rent</th><th>Annual rent</th></tr>
+        </thead>
+        <tbody id="kr-table-body">
+          <tr><td>4%</td><td>₩833,333</td><td>₩10,000,000 (1,000만)</td></tr>
+          <tr><td>4.5%</td><td>₩937,500</td><td>₩11,250,000 (1,125만)</td></tr>
+          <tr><td>5%</td><td>₩1,041,667</td><td>₩12,500,000 (1,250만)</td></tr>
+          <tr><td>5.25%</td><td>₩1,093,750</td><td>₩13,125,000</td></tr>
+          <tr><td>6%</td><td>₩1,250,000</td><td>₩15,000,000 (1,500만)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The table follows the direction you chose above: with "deposit → monthly rent" it lists the rent at each rate, and with "monthly rent → deposit" it lists the deposit each rate implies.</p>
+
+    <h2>The legal ceiling</h2>
+    <p>Korea caps the rate a landlord may apply when converting a deposit into monthly rent. Under the Housing Lease Protection Act (주택임대차보호법, Article 7-2) and its enforcement decree, the ceiling is the lower of 10% and the Bank of Korea base rate plus 2 percentage points. Since the base rate was set at 3.25% on 26 November 2026, the ceiling is <strong>5.25% a year</strong>.</p>
+    <p>Two limits on that rule are worth knowing. It applies to conversions <em>during a lease or at renewal</em>, not to the first rent agreed with a new tenant, where the parties are free to set terms. And the ceiling moves whenever the Bank of Korea changes the base rate, so a figure that was right last year may not be right this month.</p>
+
+    <div class="callout">
+      <p><strong>Check the rate, not just the rent.</strong> A landlord quoting a monthly rent above the ceiling can be asked to recalculate, and overpaid rent can be claimed back. Before signing, compare the rent with the arithmetic above and with the Korea Real Estate Board's published regional average conversion rate.</p>
+    </div>
+
+    <h2>Which is actually cheaper?</h2>
+    <p>Comparing a jeonse and a wolse option needs more than the monthly figure, because the deposits differ in size and the jeonse deposit has an opportunity cost — the interest it would have earned, or the interest paid on a loan to raise it.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Cost to compare</th><th>How to estimate it</th></tr></thead>
+        <tbody>
+          <tr><td>Monthly rent, yearly</td><td>Monthly rent × 12</td></tr>
+          <tr><td>Opportunity cost of the jeonse deposit</td><td>Deposit × the interest rate you could earn or must pay on a loan</td></tr>
+          <tr><td>Maintenance and management fees</td><td>Ask for the 관리비 breakdown for both options</td></tr>
+          <tr><td>Moving and transaction costs</td><td>Moving, cleaning, agency fee (usually up to 0.5% of the deposit plus rent for a house)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Rule of thumb: if the rent you would pay on the converted amount is higher than the interest on the deposit you would need to borrow, the wolse option is the more expensive one — but only if you can actually raise the jeonse deposit.</p>
+
+    <h2>Protecting the deposit</h2>
+    <p>The size of Korean deposits makes them the main risk in a lease. Three practical checks before signing:</p>
+    <ol>
+      <li><strong>Property register (등기부등본)</strong> — confirm the owner matches the person signing, and check mortgages and seizures. A deposit larger than the property's value minus existing debt is a warning sign.</li>
+      <li><strong>Move-in registration and fixed date (전입신고 + 확정일자)</strong> — these establish your priority to be repaid from the property if the landlord defaults.</li>
+      <li><strong>Deposit guarantee</strong> — for larger deposits, a product such as HUG's jeonse deposit return guarantee (전세보증금반환보증) transfers part of the risk for a fee.</li>
+    </ol>
+    <p>None of this is legal advice. For a contract you are about to sign, a licensed real-estate agent (공인중개사) or the local 주민센터 can confirm the current rules and paperwork.</p>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>What is the jeonwolse conversion rate in Korea right now?</summary>
+        <p>Since 26 November 2026 the statutory ceiling has been 5.25% a year: the Bank of Korea base rate of 3.25% plus 2 percentage points, which is lower than the 10% absolute cap. The ceiling applies when a deposit is converted to monthly rent during a lease or at renewal, not to the first contract with a new tenant.</p>
+      </details>
+      <details>
+        <summary>How is monthly rent calculated from a jeonse deposit?</summary>
+        <p>Take the jeonse deposit minus the deposit you will actually pay, multiply by the annual conversion rate, and divide by 12. For example, 250 million won of converted deposit at 5.25% is 13,125,000 won a year, or 1,093,750 won a month.</p>
+      </details>
+      <details>
+        <summary>Why are amounts entered in 만원?</summary>
+        <p>Korean property figures are almost always quoted in 만원 (10,000 won) units — "3억" is 30,000만원. Entering 30000 is faster and less error-prone than counting eight zeros, and the result is shown in full won with the 억/만 reading beside it.</p>
+      </details>
+      <details>
+        <summary>Is the deposit returned at the end of a Korean lease?</summary>
+        <p>Yes, minus any unpaid rent or damage agreed with the landlord. Protection comes from checking the property register, registering your move-in date and deposit (확정일자), and for larger deposits a guarantee such as HUG's jeonse deposit return guarantee.</p>
+      </details>
+      <details>
+        <summary>Can I use this for a commercial lease?</summary>
+        <p>The arithmetic is the same, but the statutory ceiling above is for housing. Commercial leases (상가) follow different rules and are usually negotiated freely, so enter the rate in your draft contract.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../freelance-rate-calculator/">
+        <h3>Freelance hourly rate</h3>
+        <p>If you work for yourself in Korea, the rate that covers tax, costs and unpaid hours.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../youtube-rpm-calculator/">
+        <h3>YouTube RPM calculator</h3>
+        <p>What a channel earns per 1,000 views, and the views a target income needs.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+    <p class="updated">Last updated: 11 December 2026 · Rate ceiling checked against the Housing Lease Protection Act and the Bank of Korea base rate of 26 November 2026.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/tools.js"></script>
+</body>
+</html>

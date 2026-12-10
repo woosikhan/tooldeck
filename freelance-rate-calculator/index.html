@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelance Hourly Rate Calculator — What You Need to Charge</title>
+<meta name="description" content="Work out the hourly rate a freelancer must charge to reach a target income after tax and business costs. Includes day, week and month rates and a break-even figure.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/freelance-rate-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:title" content="Freelance Hourly Rate Calculator">
+<meta property="og:description" content="From take-home income and billable hours to the minimum hourly, day and month rate.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/freelance-rate-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Freelance Hourly Rate Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/freelance-rate-calculator/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Calculate the minimum hourly rate a freelancer needs from a target take-home income, business expenses, tax rate and realistic billable hours.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I calculate my freelance hourly rate?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Add the take-home income you need and your yearly business expenses, divide by one minus your tax rate to gross it up, then divide by the billable hours you can actually sell in a year. That is the minimum rate; quote above it to leave room for discounts, unpaid admin and late payment." }
+    },
+    {
+      "@type": "Question",
+      "name": "How many billable hours should I assume?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Most solo freelancers sell 20 to 25 hours in a 40-hour week once admin, sales, learning and holidays are counted. Assuming 40 billable hours produces a rate that quietly fails as soon as a project runs late." }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I charge hourly or per project?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Use the hourly figure as your floor and price projects by expected hours times that rate, plus a risk margin for unclear scope. Clients prefer fixed prices, and a fixed price protects you when you get faster with experience." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the calculator work in my currency?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. The maths is unit-agnostic: enter income and expenses in your own currency and the output uses the same one. The dollar sign is only a label." }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Freelance rate calculator</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Freelance hourly rate calculator</h1>
+      <p class="lead">Start from the income you want to keep, add what the business costs to run, and see the minimum hourly, day and month rate that gets you there — based on hours you can actually sell.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="fr-calc" class="tool" aria-label="Freelance rate calculator">
+      <div class="panel">
+        <div class="field">
+          <label for="fr-income">Take-home income you need, per year</label>
+          <div class="input-group">
+            <input type="number" id="fr-income" value="60000" min="0" step="1000" inputmode="numeric">
+            <span class="affix">/ yr</span>
+          </div>
+          <span class="hint">What must reach your bank account after tax — rent, food, savings. Not your revenue.</span>
+        </div>
+
+        <div class="field">
+          <label for="fr-expenses">Business expenses, per year</label>
+          <div class="input-group">
+            <input type="number" id="fr-expenses" value="6000" min="0" step="500" inputmode="numeric">
+            <span class="affix">/ yr</span>
+          </div>
+          <span class="hint">Software, hardware, insurance, accounting, co-working, professional development.</span>
+        </div>
+
+        <div class="field">
+          <label for="fr-tax">Tax and social contributions</label>
+          <div class="input-group">
+            <input type="number" id="fr-tax" value="30" min="0" max="95" step="1" inputmode="decimal">
+            <span class="affix">%</span>
+          </div>
+          <span class="hint">Income tax plus self-employment or pension contributions, as a share of revenue. 25–40% is typical in most OECD countries.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="fr-hours">Billable hours per week</label>
+            <div class="input-group">
+              <input type="number" id="fr-hours" value="25" min="0.5" max="80" step="1" inputmode="decimal">
+              <span class="affix">h</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fr-weeks">Weeks worked per year</label>
+            <div class="input-group">
+              <input type="number" id="fr-weeks" value="46" min="1" max="52" step="1" inputmode="numeric">
+              <span class="affix">wk</span>
+            </div>
+          </div>
+        </div>
+        <span class="hint" style="display:block;margin-top:-6px">46 weeks leaves six for holidays, illness and the gap between projects.</span>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Minimum hourly rate</span>
+          <div class="value" id="fr-rate">$82 / hr</div>
+          <span class="sub">The floor — quote above it, never below</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Revenue you must bill</span><span class="v" id="fr-revenue">$94,286</span></li>
+          <li><span class="k">Of which tax &amp; contributions</span><span class="v" id="fr-tax-out">$28,286</span></li>
+          <li><span class="k">Business expenses</span><span class="v" id="fr-expenses-out">$6,000</span></li>
+          <li><span class="k">Billable hours per year</span><span class="v" id="fr-hours-year">1,150 h</span></li>
+          <li><span class="k">Day rate (8 h)</span><span class="v" id="fr-day">$656</span></li>
+          <li><span class="k">Weekly rate</span><span class="v" id="fr-week">$2,050</span></li>
+          <li><span class="k">Average monthly billing</span><span class="v" id="fr-month">$7,857</span></li>
+          <li><span class="k">Break-even rate (costs only)</span><span class="v" id="fr-break-even">$7</span></li>
+        </ul>
+        <div class="note" id="fr-note">This is the floor rate: every unbillable hour, discount and late payment comes out of it, so quote above it.</div>
+        <div class="note" id="fr-util" aria-hidden="true">62% of a 40-hour week is billable</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>The formula, and why freelancers get it wrong</h2>
+    <p>Employed people think in salary. Freelancers have to think in revenue, and the gap between the two is where rates go wrong. Three things sit between the money a client pays and the money you keep: business expenses, tax, and the hours you cannot bill.</p>
+    <p>The calculator applies them in that order:</p>
+    <ol>
+      <li><strong>Gross up for tax:</strong> required revenue = (take-home + expenses) ÷ (1 − tax rate).</li>
+      <li><strong>Count real hours:</strong> billable hours = billable hours per week × weeks worked.</li>
+      <li><strong>Divide:</strong> hourly rate = required revenue ÷ billable hours.</li>
+    </ol>
+
+    <h3>A worked example</h3>
+    <p>You need $60,000 after tax, spend $6,000 a year on software and insurance, and expect a 30% combined tax and contribution rate. Required revenue is ($60,000 + $6,000) ÷ 0.70 = $94,286. Selling 25 billable hours a week for 46 weeks gives 1,150 hours, so the floor rate is $94,286 ÷ 1,150 = <strong>$82 per hour</strong>. A day of eight hours is $656 and an average month of billing is $7,857.</p>
+    <p>The same income with 40 assumed billable hours would produce $51 an hour — a rate that works on paper and fails in February, when three weeks go to invoicing, a proposal and a course.</p>
+
+    <h2>How billable hours change the answer</h2>
+    <p>Nothing in this calculator moves the result as much as the hours assumption. At the same $94,286 of required revenue:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Billable hours / week</th><th>Billable hours / year (46 wk)</th><th>Minimum rate</th></tr></thead>
+        <tbody>
+          <tr><td>15</td><td>690</td><td>$137</td></tr>
+          <tr><td>20</td><td>920</td><td>$102</td></tr>
+          <tr><td>25</td><td>1,150</td><td>$82</td></tr>
+          <tr><td>30</td><td>1,380</td><td>$68</td></tr>
+          <tr><td>35</td><td>1,610</td><td>$59</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>This is the arithmetic behind a piece of advice that sounds like a slogan: raising your rate is usually easier than finding more hours. Ten more billable hours a week is a structural change to your life; the same revenue from a higher rate is one conversation with the next client.</p>
+
+    <h2>From hourly rate to a project quote</h2>
+    <p>Clients dislike hourly billing because it punishes them for your learning curve, and freelancers dislike it because it punishes them for being fast. The usual compromise is a fixed project price built from the hourly floor:</p>
+    <p><strong>Quote = estimated hours × hourly rate × risk factor</strong>, where the risk factor is typically 1.2–1.5 for unclear scope, new clients or work that needs approval rounds.</p>
+    <p>Then sanity-check it from the other side: if the quote is $3,000 and you expect 30 hours, the effective rate is $100 an hour — above your $82 floor, which is the only thing the hourly figure is really for.</p>
+
+    <h2>What the calculator cannot know</h2>
+    <ul>
+      <li><strong>Your actual tax position.</strong> Rates differ by country, legal form, deductions and income level; the flat percentage is a simplification. Use your last tax return as the input.</li>
+      <li><strong>What the market will pay.</strong> The floor is what you need; the ceiling is what clients accept. If the floor is above the market, the fix is usually a narrower specialism, not a discount.</li>
+      <li><strong>Cash-flow timing.</strong> A rate that works annually can still leave you short in a month with no invoices paid. Keep a buffer of two to three months of expenses.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>Rule of thumb:</strong> if a client's budget is below your floor, the answer is not a lower rate — it is a smaller scope. Take out a deliverable, not your margin.</p>
+    </div>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>How do I calculate my freelance hourly rate?</summary>
+        <p>Add the take-home income you need and your yearly business expenses, divide by one minus your tax rate to gross it up, then divide by the billable hours you can actually sell in a year. That is the minimum rate; quote above it to leave room for discounts, unpaid admin and late payment.</p>
+      </details>
+      <details>
+        <summary>How many billable hours should I assume?</summary>
+        <p>Most solo freelancers sell 20 to 25 hours in a 40-hour week once admin, sales, learning and holidays are counted. Assuming 40 billable hours produces a rate that quietly fails as soon as a project runs late.</p>
+      </details>
+      <details>
+        <summary>Should I charge hourly or per project?</summary>
+        <p>Use the hourly figure as your floor and price projects by expected hours times that rate, plus a risk margin for unclear scope. Clients prefer fixed prices, and a fixed price protects you when you get faster with experience.</p>
+      </details>
+      <details>
+        <summary>Does the calculator work in my currency?</summary>
+        <p>Yes. The maths is unit-agnostic: enter income and expenses in your own currency and the output uses the same one. The dollar sign is only a label.</p>
+      </details>
+      <details>
+        <summary>What if my expenses are paid by clients directly?</summary>
+        <p>Leave them out of the expenses field, but keep them in your quotes as pass-through costs. Counting them twice inflates your rate; counting them nowhere means you absorb them.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../youtube-rpm-calculator/">
+        <h3>YouTube RPM calculator</h3>
+        <p>Turn a channel's views into an hourly equivalent and see whether the content work pays.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-jeonse-calculator/">
+        <h3>Korea jeonse converter</h3>
+        <p>For freelancers in Korea: what a deposit is really worth as monthly rent.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+    <p class="updated">Last updated: 11 December 2026</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/tools.js"></script>
+</body>
+</html>
