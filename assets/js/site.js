@@ -14,7 +14,7 @@
   for (var j = 0; j < navLinks.length; j++) {
     var link = navLinks[j];
     var href = link.getAttribute("href");
-    if (!href || href.charAt(0) === "#") continue;
+    if (!href || href.charAt(0) === "#" || href.indexOf("#") !== -1) continue;
     var target = new URL(href, window.location.href).pathname.replace(/index\.html$/, "");
     if (target === here && target !== "/") {
       link.setAttribute("aria-current", "page");
