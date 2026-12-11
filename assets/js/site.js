@@ -30,7 +30,13 @@
     document.body.classList.add("ads-preview");
   }
 
-  if (!cfg.client) return;
+  if (!cfg.client) {
+    if (!preview) {
+      var slots = document.querySelectorAll(".ad-slot");
+      for (var s = 0; s < slots.length; s++) slots[s].style.display = "none";
+    }
+    return;
+  }
 
   var script = document.createElement("script");
   script.async = true;
