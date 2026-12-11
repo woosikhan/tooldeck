@@ -377,6 +377,7 @@ def main():
       __checkRadio('kr-mode-deposit');
       out.depositMode = __get('kr-result');
       out.label = __get('kr-result-label');
+      out.diffLabel = __get('kr-diff-label');
       __checkRadio('kr-mode-rent');
       __set('kr-rate', 4.5);
       out.at45 = __get('kr-result');
@@ -392,6 +393,7 @@ def main():
     check("rate shown", r["rate"], "5.25%")
     check("reverse deposit", r["depositMode"], "₩48,571,429")
     check("reverse label", r["label"], "Deposit for that monthly rent")
+    check("reverse diff label", r["diffLabel"], "Deposit difference")
     check("rent at 4.5%", r["at45"], "₩937,500 / month")
 
     # ---- Character counter ----

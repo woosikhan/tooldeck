@@ -169,6 +169,7 @@
         if (resultEl) resultEl.textContent = monthlyManwon > 0
           ? "₩" + Math.round(monthlyManwon * 10000).toLocaleString("en-US") + " / month"
           : "₩0 / month";
+        setText("kr-diff-label", "Deposit converted to rent");
         setText("kr-annual-rent", formatKRW(monthlyManwon * 12));
         setText("kr-diff", formatKRW(diff));
         setText("kr-two-year", formatKRW(deposit + monthlyManwon * 24));
@@ -192,6 +193,7 @@
         neededDeposit = Math.max(0, neededDeposit);
         if (labelEl) labelEl.textContent = "Deposit for that monthly rent";
         if (resultEl) resultEl.textContent = formatKRW(neededDeposit);
+        setText("kr-diff-label", "Deposit difference");
         setText("kr-annual-rent", formatKRW(rent * 12));
         setText("kr-diff", formatKRW(Math.max(0, jeonse - neededDeposit)));
         setText("kr-two-year", formatKRW(neededDeposit + rent * 24));
@@ -203,10 +205,14 @@
           var rowsHtml = "";
           for (var k = 0; k < rates.length; k++) {
             var rr = rates[k] / 100;
-            var dep = Math.max(0, jeonse - (rent * 12) / rr);
+            var rawDep = jeonse - (rent * 12) / rr;
+            if (rawDep <= 0) {
+              rowsHtml += "<tr><td>" + rates[k] + "%</td><td>–</td><td>rent too high</td></tr>";
+              continue;
+            }
             rowsHtml += "<tr><td>" + rates[k] + "%</td><td>" +
-              "₩" + Math.round(dep * 10000).toLocaleString("en-US") + "</td><td>" +
-              formatKRW(dep) + "</td></tr>";
+              "₩" + Math.round(rawDep * 10000).toLocaleString("en-US") + "</td><td>" +
+              formatKRW(rawDep) + "</td></tr>";
           }
           tableBody.innerHTML = rowsHtml;
         }
