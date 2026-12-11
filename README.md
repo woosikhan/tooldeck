@@ -32,15 +32,23 @@ python3 -m http.server 8000
 # open http://localhost:8000/
 ```
 
-## Deploy (already done once)
+## Deploy (live)
+
+The site is published at **https://woosikhan.github.io/tooldeck/** (repository `woosikhan/tooldeck`, public).
 
 ```bash
 cd work/web-tools
 git add -A && git commit -m "site update"
-git push
+bash deploy.sh          # pushes main, then mirrors it to gh-pages
 ```
 
-GitHub Pages is served from the `main` branch root. Pushing to `main` redeploys in about a minute.
+GitHub Pages serves the **`gh-pages`** branch (root). It was switched on automatically the first
+time that branch was pushed; this GitHub connection has no repository-administration or Pages
+permission, so the Pages settings themselves cannot be changed from here. `main` is the working
+branch — always push it to `gh-pages` too (`deploy.sh` does both). Builds take 30–90 seconds.
+
+Asset URLs carry a `?v=` query (`style.css?v=20261211a`). Bump that string when CSS or JS
+changes, otherwise GitHub Pages' cache can serve the old file for several minutes.
 
 ## Turning on AdSense
 
@@ -73,8 +81,9 @@ the first unit sits below the tool, not above it.
    boxes stay as they are.
 2. Add a block to `assets/js/tools.js` guarded by `if ($("xx-calc"))`.
 3. Add a card to `index.html` and a `<url>` to `sitemap.xml`.
-4. Run `python3 tests/validate.py` — it fails on broken links, missing ids, missing metadata and
-   sitemap drift.
+4. Run `python3 tests/validate.py` and `python3 tests/dom_test.py` — the first fails on broken
+   links, missing ids, missing metadata and sitemap drift; the second builds a DOM from the page
+   and runs tools.js so the calculators' numbers are checked without a browser.
 
 ## Notes
 
