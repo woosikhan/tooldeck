@@ -1,0 +1,438 @@
+#!/usr/bin/env python3
+"""Run assets/js/tools.js against a minimal DOM built from the real HTML pages.
+
+No browser is available in this environment, so this harness parses each tool page,
+builds the element tree in Duktape (via dukpy), loads tools.js unchanged, and checks
+that the calculators produce the expected strings. It also exercises the preset
+buttons, the jeonse direction switch and the character counter's limit warnings.
+
+Run: python3 tests/dom_test.py
+"""
+import json
+import os
+import sys
+from html.parser import HTMLParser
+
+import dukpy
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+JS_PATH = os.path.join(ROOT, "assets", "js", "tools.js")
+VOID = {"meta", "link", "br", "hr", "img", "input", "source", "wbr"}
+
+
+class Node:
+    __slots__ = ("tag", "attrs", "kids", "parent", "text")
+
+    def __init__(self, tag, attrs, parent):
+        self.tag = tag
+        self.attrs = attrs
+        self.kids = []
+        self.parent = parent
+        self.text = ""
+
+
+class Builder(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("#document", {}, None)
+        self.cur = self.root
+
+    def handle_starttag(self, tag, attrs):
+        node = Node(tag, {k: (v if v is not None else "") for k, v in attrs}, self.cur)
+        self.cur.kids.append(node)
+        if tag not in VOID:
+            self.cur = node
+
+    def handle_startendtag(self, tag, attrs):
+        node = Node(tag, {k: (v if v is not None else "") for k, v in attrs}, self.cur)
+        self.cur.kids.append(node)
+
+    def handle_endtag(self, tag):
+        node = self.cur
+        while node is not self.root and node.tag != tag:
+            node = node.parent
+        if node is not self.root:
+            self.cur = node.parent
+
+    def handle_data(self, data):
+        self.cur.text += data
+
+
+def serialize(root):
+    nodes = []
+
+    def walk(n, parent_idx):
+        idx = len(nodes)
+        txt = " ".join(n.text.split())
+        value = n.attrs.get("value", "")
+        nodes.append({
+            "tag": n.tag,
+            "id": n.attrs.get("id", ""),
+            "cls": n.attrs.get("class", ""),
+            "attrs": n.attrs,
+            "text": txt,
+            "value": value,
+            "parent": parent_idx,
+        })
+        for k in n.kids:
+            walk(k, idx)
+
+    walk(root, -1)
+    return nodes
+
+
+SHIM = r"""
+var __NODES__ = __DATA__;
+
+/* Duktape ignores toLocaleString(locale, options); emulate en-US for the tests. */
+Number.prototype.toLocaleString = function (loc, opts) {
+  opts = opts || {};
+  var min = opts.minimumFractionDigits || 0;
+  var max = (opts.maximumFractionDigits === undefined) ? Math.max(min, 3) : opts.maximumFractionDigits;
+  var n = Number(this);
+  if (isNaN(n) || !isFinite(n)) return String(n);
+  var neg = n < 0;
+  n = Math.abs(n);
+  var fixed = n.toFixed(max);
+  var bits = fixed.split('.');
+  var intp = bits[0];
+  var frac = bits[1] || '';
+  while (frac.length > min && frac.charAt(frac.length - 1) === '0') frac = frac.substring(0, frac.length - 1);
+  var out = '';
+  var cnt = 0;
+  for (var i = intp.length - 1; i >= 0; i--) {
+    out = intp.charAt(i) + out;
+    cnt++;
+    if (cnt % 3 === 0 && i > 0) out = ',' + out;
+  }
+  if (frac.length) out += '.' + frac;
+  return (neg ? '-' : '') + out;
+};
+var __listeners = {};
+
+function NodeRef(i) { this.i = i; }
+NodeRef.prototype = {
+  get node() { return __NODES__[this.i]; },
+  get id() { return this.node.id; },
+  get value() { return this.node.value; },
+  set value(v) { this.node.value = String(v); },
+  get textContent() { return this.node.text; },
+  set textContent(v) { this.node.text = String(v); },
+  get innerHTML() { return this.node.html || ''; },
+  set innerHTML(v) { this.node.html = String(v); },
+  get className() { return this.node.cls; },
+  set className(v) { this.node.cls = String(v); },
+  get style() { if (!this.node.style) this.node.style = {}; return this.node.style; },
+  getAttribute: function (k) { var a = this.node.attrs[k]; return a === undefined ? null : a; },
+  setAttribute: function (k, v) { this.node.attrs[k] = String(v); },
+  addEventListener: function (ev, fn) {
+    var key = this.i + ':' + ev;
+    (__listeners[key] = __listeners[key] || []).push({ fn: fn, node: this });
+  },
+  focus: function () {},
+  select: function () {},
+  querySelector: function (sel) { var r = __query(this.i, sel, false); return r.length ? r[0] : null; },
+  querySelectorAll: function (sel) { return __query(this.i, sel, true); }
+};
+
+function __attrEq(node, sel) {
+  var m = sel.match(/^([a-z0-9]*)\[([a-zA-Z\-]+)="([^"]*)"\]$/);
+  if (m) {
+    if (m[1] && node.tag !== m[1]) return false;
+    return node.attrs[m[2]] === m[3];
+  }
+  return null;
+}
+
+function __match(node, sel) {
+  var checked = false;
+  if (sel.slice(-8) === ':checked') { checked = true; sel = sel.slice(0, -8); }
+  var ok;
+  if (sel.charAt(0) === '[') {
+    var inner = sel.slice(1, -1);
+    var eqi = inner.indexOf('="');
+    if (eqi !== -1) {
+      var key = inner.slice(0, eqi);
+      var val = inner.slice(eqi + 2, -1);
+      ok = node.attrs[key] === val;
+    } else {
+      ok = Object.prototype.hasOwnProperty.call(node.attrs, inner);
+    }
+  } else if (sel.charAt(0) === '.') {
+    var wanted = sel.slice(1).split('.');
+    var have = ' ' + node.cls + ' ';
+    ok = true;
+    for (var w = 0; w < wanted.length; w++) {
+      if (have.indexOf(' ' + wanted[w] + ' ') === -1) { ok = false; break; }
+    }
+  } else {
+    var eq = __attrEq(node, sel);
+    if (eq !== null) { ok = eq; }
+    else { ok = node.tag === sel; }
+  }
+  if (!ok) return false;
+  if (checked) return Object.prototype.hasOwnProperty.call(node.attrs, 'checked');
+  return true;
+}
+
+function __isDescendant(idx, start) {
+  if (start < 0) return true;
+  var cur = __NODES__[idx].parent;
+  while (cur !== -1) {
+    if (cur === start) return true;
+    cur = __NODES__[cur].parent;
+  }
+  return false;
+}
+
+function __collect(start, sel, out) {
+  for (var i = 0; i < __NODES__.length; i++) {
+    var n = __NODES__[i];
+    if (n.parent === -1) continue;
+    if (!__isDescendant(i, start)) continue;
+    if (__match(n, sel)) out.push(new NodeRef(i));
+  }
+  return out;
+}
+
+function __query(startIdx, sel, all) {
+  var res = __collect(startIdx, sel, []);
+  return all ? res : res.slice(0, 1);
+}
+
+var document = {
+  getElementById: function (id) {
+    for (var i = 0; i < __NODES__.length; i++) if (__NODES__[i].id === id) return new NodeRef(i);
+    return null;
+  },
+  querySelector: function (sel) { var r = __query(-1, sel, true); return r.length ? r[0] : null; },
+  querySelectorAll: function (sel) { return __query(-1, sel, true); },
+  createElement: function () { return { style: {}, setAttribute: function () {} }; },
+  head: { appendChild: function () {} },
+  body: { classList: { add: function () {} } }
+};
+
+function __fire(id, ev) {
+  var el = document.getElementById(id);
+  __fireOn(el.i, ev);
+}
+
+function __fireOn(idx, ev) {
+  var key = idx + ':' + ev;
+  var list = __listeners[key] || [];
+  for (var i = 0; i < list.length; i++) {
+    var fn = list[i].fn;
+    var node = new NodeRef(idx);
+    fn.call(node, { preventDefault: function () {}, target: node });
+  }
+}
+
+function __click(idx) {
+  var key = idx + ':click';
+  var list = __listeners[key] || [];
+  for (var i = 0; i < list.length; i++) {
+    var node = new NodeRef(idx);
+    list[i].fn.call(node, { preventDefault: function () {}, target: node });
+  }
+}
+
+function __clickSelector(sel) {
+  var r = __query(-1, sel, true);
+  if (!r.length) throw new Error('no element for ' + sel);
+  __click(r[0].i);
+}
+
+function __set(id, v) {
+  document.getElementById(id).value = v;
+  __fire(id, 'input');
+}
+
+function __get(id) {
+  var el = document.getElementById(id);
+  return el ? el.textContent : null;
+}
+
+function __getClass(id) {
+  var el = document.getElementById(id);
+  return el ? el.className : null;
+}
+
+function __checkRadio(id) {
+  var el = document.getElementById(id);
+  var name = el.node.attrs.name;
+  for (var i = 0; i < __NODES__.length; i++) {
+    var n = __NODES__[i];
+    if (n.tag === 'input' && n.attrs.name === name) delete n.attrs.checked;
+  }
+  el.node.attrs.checked = '';
+  __fire(id, 'change');
+}
+"""
+
+
+def build(page_path):
+    src = open(page_path, encoding="utf-8").read()
+    b = Builder()
+    b.feed(src)
+    nodes = serialize(b.root)
+    js = SHIM.replace("__DATA__", json.dumps(nodes))
+    tools = open(JS_PATH, encoding="utf-8").read()
+    return js + "\n" + tools
+
+
+def run(page, script):
+    interp = dukpy.JSInterpreter()
+    interp.evaljs(build(page))
+    return interp.evaljs(script)
+
+
+def main():
+    failures = []
+
+    def check(name, got, want):
+        if got != want:
+            failures.append(f"{name}: got {got!r}, expected {want!r}")
+            print(f"  FAIL {name}: {got!r} != {want!r}")
+        else:
+            print(f"  ok   {name} = {got!r}")
+
+    # ---- YouTube ----
+    yt_page = os.path.join(ROOT, "youtube-rpm-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      out.monthly = __get('yt-monthly');
+      out.daily = __get('yt-daily');
+      out.yearly = __get('yt-yearly');
+      out.perView = __get('yt-per-view');
+      out.needed = __get('yt-views-needed');
+      out.neededDay = __get('yt-views-day');
+      __clickSelector('[data-rpm="9.00"]');
+      out.presetRpm = document.getElementById('yt-rpm').value;
+      out.presetMonthly = __get('yt-monthly');
+      __set('yt-views', 1000000);
+      out.million = __get('yt-monthly');
+      return out;
+    })()
+    """
+    print("YouTube calculator")
+    r = run(yt_page, script)
+    check("monthly", r["monthly"], "$250.00")
+    check("daily", r["daily"], "$8.22")
+    check("yearly", r["yearly"], "$3,000")
+    check("per view", r["perView"], "$0.00250")
+    check("views for $500", r["needed"], "200,000")
+    check("views/day for $500", r["neededDay"], "6,579")
+    check("preset sets rpm", r["presetRpm"], "9.00")
+    check("preset monthly", r["presetMonthly"], "$900.00")
+    check("1M views at $9", r["million"], "$9,000.00")
+
+    # ---- Freelance ----
+    fr_page = os.path.join(ROOT, "freelance-rate-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      out.rate = __get('fr-rate');
+      out.revenue = __get('fr-revenue');
+      out.tax = __get('fr-tax-out');
+      out.expenses = __get('fr-expenses-out');
+      out.hours = __get('fr-hours-year');
+      out.day = __get('fr-day');
+      out.week = __get('fr-week');
+      out.month = __get('fr-month');
+      out.breakEven = __get('fr-break-even');
+      __set('fr-hours', 15);
+      out.rate15 = __get('fr-rate');
+      __set('fr-tax', 30);
+      __set('fr-hours', 0);
+      out.zeroHours = __get('fr-rate');
+      return out;
+    })()
+    """
+    print("Freelance calculator")
+    r = run(fr_page, script)
+    check("hourly rate", r["rate"], "$82 / hr")
+    check("revenue", r["revenue"], "$94,286")
+    check("tax", r["tax"], "$28,286")
+    check("expenses", r["expenses"], "$6,000")
+    check("billable hours", r["hours"], "1,150 h")
+    check("day rate", r["day"], "$656")
+    check("week rate", r["week"], "$2,050")
+    check("month billing", r["month"], "$7,857")
+    check("break-even", r["breakEven"], "$7")
+    check("rate at 15 h", r["rate15"], "$137 / hr")
+    check("zero hours guarded (no NaN)", r["zeroHours"].startswith("$") and "NaN" not in r["zeroHours"], True)
+
+    # ---- Korea jeonse ----
+    kr_page = os.path.join(ROOT, "korea-jeonse-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      out.result = __get('kr-result');
+      out.diff = __get('kr-diff');
+      out.annual = __get('kr-annual-rent');
+      out.twoYear = __get('kr-two-year');
+      out.rate = __get('kr-rate-out');
+      out.tableRows = __query(-1, 'td', true).length;
+      __checkRadio('kr-mode-deposit');
+      out.depositMode = __get('kr-result');
+      out.label = __get('kr-result-label');
+      __checkRadio('kr-mode-rent');
+      __set('kr-rate', 4.5);
+      out.at45 = __get('kr-result');
+      return out;
+    })()
+    """
+    print("Korea jeonse converter")
+    r = run(kr_page, script)
+    check("monthly rent", r["result"], "₩1,093,750 / month")
+    check("deposit gap", r["diff"], "₩250,000,000 (2억 5,000만)")
+    check("annual rent", r["annual"], "₩13,125,000")
+    check("two-year cost", r["twoYear"], "₩76,250,000 (7,625만)")
+    check("rate shown", r["rate"], "5.25%")
+    check("reverse deposit", r["depositMode"], "₩48,571,429")
+    check("reverse label", r["label"], "Deposit for that monthly rent")
+    check("rent at 4.5%", r["at45"], "₩937,500 / month")
+
+    # ---- Character counter ----
+    cc_page = os.path.join(ROOT, "character-counter", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      __set('cc-text', 'Hello world. This is a test!\\n\\nSecond paragraph here.');
+      out.chars = __get('cc-chars');
+      out.words = __get('cc-words');
+      out.sentences = __get('cc-sentences');
+      out.paragraphs = __get('cc-paragraphs');
+      out.read = __get('cc-read');
+      var long = '';
+      for (var i = 0; i < 400; i++) long += 'a';
+      __set('cc-text', long);
+      out.over = __query(-1, '.count.over', true).length;
+      __set('cc-text', '');
+      out.emptyWords = __get('cc-words');
+      out.emptySentences = __get('cc-sentences');
+      return out;
+    })()
+    """
+    print("Character counter")
+    r = run(cc_page, script)
+    check("chars", r["chars"], "52")
+    check("words", r["words"], "9")
+    check("sentences", r["sentences"], "3")
+    check("paragraphs", r["paragraphs"], "2")
+    check("reading time", r["read"], "1 min")
+    check("over-limit warnings", r["over"], 6)
+    check("empty words", r["emptyWords"], "0")
+    check("empty sentences", r["emptySentences"], "0")
+
+    print()
+    if failures:
+        print(f"{len(failures)} failure(s)")
+        return 1
+    print("All calculator checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
