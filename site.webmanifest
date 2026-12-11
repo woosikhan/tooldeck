@@ -1,0 +1,12 @@
+{
+  "name": "ToolDeck — free calculators",
+  "short_name": "ToolDeck",
+  "description": "Free calculators and text tools for creators, freelancers and people living in Korea.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf8",
+  "theme_color": "#1f6f5c",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
