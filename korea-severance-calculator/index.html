@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Severance Pay Calculator (퇴직금 계산기) — 30 Days' Pay per Year</title>
+<meta name="description" content="Work out Korean severance pay (퇴직금) from your last three months of wages, your first day and last working day: the daily average wage, the statutory amount and the one-year rule. Free, no signup.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/korea-severance-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Korea Severance Pay Calculator (퇴직금)">
+<meta property="og:description" content="Daily average wage × 30 days × years of service — the statutory Korean severance figure, with the one-year rule and what counts as wages.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/korea-severance-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea Severance Pay Calculator (퇴직금)">
+<meta name="twitter:description" content="What Korea owes you when you leave: 30 days' average pay per year, calculated from your last three months of wages. Free and instant.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261213a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Severance Pay Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/korea-severance-calculator/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Calculate Korean statutory severance pay (퇴직금) from the daily average wage, the number of days employed and the one-year rule under the Employee Retirement Benefit Security Act.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How is severance pay calculated in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Severance = daily average wage × 30 days × (days of continuous service ÷ 365). The daily average wage is the total wages paid in the three calendar months before your leaving date, divided by the number of calendar days in those three months. On a 2,800,000 won monthly salary with 1,036 days of service the figure is about 7,774,600 won before tax." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need one full year of service to get severance?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. The Employee Retirement Benefit Security Act Article 4 excludes anyone whose continuous service is under one year, and anyone whose contracted hours average under 15 a week over four weeks. Below the one-year line nothing is owed; at exactly 365 days the full formula applies, and days beyond a year are pro-rated rather than dropped." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do foreign workers get severance pay in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Article 3 of the Act applies to every workplace that employs workers, with only two exceptions: a business employing only relatives who live together, and domestic work inside a household. Nationality and visa type do not remove the entitlement, and the service period counts the same way." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is a bonus included in the average wage?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Regularly paid bonuses and allowances are wages, and the labour ministry's calculator adds three twelfths of the annual bonus and three twelfths of the unused annual-leave allowance to the three months of pay. One-off payments, reimbursement of expenses and payment in kind are left out." }
+    },
+    {
+      "@type": "Question",
+      "name": "When must severance be paid, and where does it go?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Within 14 days of your leaving date, unless you both agree in writing to a later date. Since 14 April 2022 the whole amount is normally transferred to an Individual Retirement Pension (IRP) account in your name. Exceptions include workers retiring at 55 or older, payouts of 3,000,000 won or less, death, and a foreign worker who has left Korea after the job." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is severance pay taxed?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, but separately from salary: severance income tax (퇴직소득세) is calculated on the severance itself, with a deduction for years of service, and is withheld when the money is paid. The figure on this page is the amount before that tax, not the amount that reaches your bank account." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Severance pay calculator</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Korea severance pay calculator</h1>
+      <p class="lead">Leaving a Korean job? The law owes you 30 days of average pay for every year you worked — not a flat month's salary per year, which is the mistake almost everyone makes when they check an offer. Enter your pay and two dates to see the daily average wage, the days of service and the statutory amount. Amounts are in won.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="sv-calc" class="tool" aria-label="Korea severance pay calculator">
+      <div class="panel">
+        <div class="field">
+          <span class="label" id="sv-mode-label">How do we know your pay?</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="sv-mode-label">
+            <input type="radio" name="sv-mode" id="sv-mode-monthly" value="monthly" checked>
+            <label for="sv-mode-monthly">From monthly pay</label>
+            <input type="radio" name="sv-mode" id="sv-mode-payslip" value="payslip">
+            <label for="sv-mode-payslip">From my payslips</label>
+          </div>
+          <span class="hint">From monthly pay assumes the last three months looked the same. From my payslips uses the gross total printed on them, which is what the law uses.</span>
+        </div>
+
+        <div class="field" id="sv-monthly-field">
+          <label for="sv-monthly">Monthly pay before tax <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+          <div class="input-group">
+            <input type="number" id="sv-monthly" value="2800000" min="0" step="10000" inputmode="numeric">
+            <span class="affix">₩</span>
+          </div>
+          <span class="hint">Base salary plus the regular allowances paid every month. Overtime and a one-off payment are not part of a normal month.</span>
+        </div>
+
+        <div class="field" id="sv-payslip-field" style="display:none">
+          <label for="sv-payslip-total">Total gross pay in the three months before you left <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+          <div class="input-group">
+            <input type="number" id="sv-payslip-total" value="8400000" min="0" step="10000" inputmode="numeric">
+            <span class="affix">₩</span>
+          </div>
+          <span class="hint">Add up the taxable gross pay on those three payslips — before tax and the four insurances were taken out. The exact window is shown in the result.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="sv-bonus">Annual bonus paid in the last year <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+            <div class="input-group">
+              <input type="number" id="sv-bonus" value="0" min="0" step="100000" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+            <span class="hint">Three twelfths of it is added to the three-month wage total, as the labour ministry's calculator does. Leave 0 if there was none.</span>
+          </div>
+          <div class="field">
+            <label for="sv-leave">Unused annual leave paid out <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+            <div class="input-group">
+              <input type="number" id="sv-leave" value="0" min="0" step="10000" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+            <span class="hint">The leave allowance for days you did not take last year. Three twelfths is added the same way.</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="sv-hire">First day of work</label>
+            <input type="date" id="sv-hire" value="2024-03-01">
+            <span class="hint">The date on your first contract, including a probation period at the same workplace.</span>
+          </div>
+          <div class="field">
+            <label for="sv-last">Last working day</label>
+            <input type="date" id="sv-last" value="2026-12-31">
+            <span class="hint">Your leaving date is the day after this one, which is how the labour ministry counts service.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sv-ordinary">Daily ordinary wage <span class="hint" style="display:inline;font-weight:400">(₩, optional)</span></label>
+          <div class="input-group">
+            <input type="number" id="sv-ordinary" value="0" min="0" step="1000" inputmode="numeric">
+            <span class="affix">₩</span>
+          </div>
+          <span class="hint">If the average wage works out below your ordinary wage, the law uses the ordinary wage instead. Leave 0 to skip the check.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label" id="sv-result-label">Statutory severance pay</span>
+          <div class="value" id="sv-result">₩7,774,628</div>
+          <span class="sub" id="sv-result-sub">Before severance income tax</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Service</span><span class="v" id="sv-days">1,036 days · 2 years 10 months</span></li>
+          <li><span class="k">Leaving date</span><span class="v" id="sv-leave-date">1 Jan 2027</span></li>
+          <li><span class="k">Average-wage window</span><span class="v" id="sv-window">1 Oct 2026 – 31 Dec 2026 · 92 days</span></li>
+          <li><span class="k">Wages in that window</span><span class="v" id="sv-wage-total">₩8,400,000</span></li>
+          <li><span class="k">Daily average wage</span><span class="v" id="sv-daily">₩91,304</span></li>
+          <li><span class="k">Daily wage used</span><span class="v" id="sv-daily-used">average wage</span></li>
+          <li><span class="k">Each full year of service</span><span class="v" id="sv-per-year">₩2,739,130</span></li>
+          <li><span class="k">Entitlement</span><span class="v" id="sv-status">Yes — over one year</span></li>
+        </ul>
+        <div class="note" id="sv-note">The statutory floor: 30 days of average pay for each year of continuous service.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>What Korea owes you when you leave</h2>
+    <p>Korean severance pay (퇴직금) is not a gift, a bonus or a company policy you have to hope for. It is a statutory debt an employer owes every worker who has been there a year, and it is set by two numbers: how much a day of your work was worth on average, and how many days you worked. The formula has been the same for decades and is printed on the labour ministry's own calculator.</p>
+    <p>It is also widely misunderstood in both directions. Employers sometimes offer a flat month's salary for each year and call it generous, when the law already requires that much; employees sometimes assume a year of service means a year of pay. Both are wrong, and the arithmetic below settles it in ten seconds.</p>
+
+    <h2>Who is entitled to it</h2>
+    <p>Two conditions, both in Article 4 of the Employee Retirement Benefit Security Act (근로자퇴직급여 보장법):</p>
+    <ul>
+      <li><strong>One year of continuous service.</strong> Continuous service runs from your first day to your leaving date — the day after your last working day. Under 365 days there is no statutory severance at all; at 365 days the whole formula applies.</li>
+      <li><strong>15 hours a week on average over four weeks.</strong> This is your contracted hours, not the overtime you happened to work. A part-time job contracted at 14 hours a week sits outside the scheme, however long it lasts.</li>
+    </ul>
+    <p>Article 3 applies the Act to every business that employs workers. Unlike most of the Labour Standards Act, it does not stop at workplaces with five or more employees: the only exceptions are a business employing just relatives who live together, and domestic work inside a household. “We don't do severance here” is not a legal position — Article 11 treats an employer with no scheme at all as having the standard one.</p>
+
+    <h2>The formula</h2>
+    <p><strong>Severance = daily average wage × 30 × (days of service ÷ 365)</strong></p>
+    <p>The daily average wage (평균임금) is not your salary divided by 30. It is the total wages paid to you in the three calendar months before your leaving date, divided by the calendar days in those months — weekends included, which is why the divisor is usually 89 to 92 rather than 90.</p>
+    <p><strong>Daily average wage = wages paid in the three months before leaving ÷ calendar days in those three months</strong></p>
+    <p>Three details move the number more than people expect:</p>
+    <ol>
+      <li><strong>The window follows the leaving date.</strong> Leave on 1 January and the window is 1 October to 31 December. Leave on 16 March and it is 16 December to 15 March. A month with a bonus in it lifts the average for the whole calculation.</li>
+      <li><strong>Bonuses and leave pay are added back.</strong> The labour ministry adds three twelfths of the annual bonus and three twelfths of the unused annual-leave allowance to the three months of wages, because those payments cover the year, not the quarter.</li>
+      <li><strong>The ordinary wage is a floor.</strong> If the average wage comes out lower than your ordinary wage — the fixed pay for your contracted hours — the ordinary wage is used instead (Labour Standards Act Article 2(2)). This is why a worker whose last three months were thin, or who was on a low-paid stretch, can still be owed more.</li>
+    </ol>
+
+    <h3>A worked example</h3>
+    <p>First day 1 March 2024, last working day 31 December 2026, monthly pay 2,800,000 won, no bonus and no leave payout. That is the calculator's default.</p>
+    <ul>
+      <li>Leaving date: <strong>1 January 2027</strong>; days of service: <strong>1,036</strong> (2 years 10 months)</li>
+      <li>Window: <strong>1 October – 31 December 2026</strong>, 92 calendar days</li>
+      <li>Wages in the window: 2,800,000 × 3 = <strong>8,400,000 won</strong></li>
+      <li>Daily average wage: 8,400,000 ÷ 92 = <strong>91,304 won</strong></li>
+      <li>Severance: 91,304 × 30 × 1,036 ÷ 365 = <strong>7,774,628 won</strong></li>
+    </ul>
+    <p>Note how far that is from “three years, three months' pay” (8,400,000). The reason is that a year of service is worth 30 days of average pay, and a year has 365 days — 30 ÷ 365 is 8.2% of a year's wages, a little under one month's salary per year of work, plus the effect of a 92-day divisor instead of 90.</p>
+
+    <h3>What the same daily wage pays at each length of service</h3>
+    <p>The table follows the daily wage above, so you can see what each extra year is worth before you decide whether to stay or go.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Years of service</th><th>Days</th><th>Severance</th></tr>
+        </thead>
+        <tbody id="sv-table-body">
+          <tr><td>1 year</td><td>365</td><td>₩2,739,130</td></tr>
+          <tr><td>2 years</td><td>730</td><td>₩5,478,261</td></tr>
+          <tr><td>3 years</td><td>1,095</td><td>₩8,217,391</td></tr>
+          <tr><td>4 years</td><td>1,460</td><td>₩10,956,522</td></tr>
+          <tr><td>5 years</td><td>1,825</td><td>₩13,695,652</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Only whole years appear in that table. In practice every day beyond a whole year counts: 1 year and 6 months pays about one and a half times the one-year figure, not one times. Below the one-year line, nothing is pro-rated at all.</p>
+
+    <h2>What counts as wages</h2>
+    <p>The wage total is gross pay before tax and the four social insurances, and it includes more than the salary line on the contract:</p>
+    <ul>
+      <li><strong>Included:</strong> base salary, regular allowances (housing, transport, position), overtime and night-work pay actually paid, and — through the three-twelfths rule — annual bonuses and unused annual-leave pay.</li>
+      <li><strong>Excluded:</strong> one-off payments that are not wages (a wedding gift, a severance-like gratuity), reimbursement of business expenses, and payment in kind.</li>
+      <li><strong>Excluded periods:</strong> if the three-month window contains a probation period, maternity leave, parental leave, employer-approved sick leave, or a shutdown the employer caused, those days and the pay for them are taken out of both sides of the division. That stops a low-paid stretch from dragging your average down.</li>
+    </ul>
+    <p>If your payslips show a bonus or a leave payout inside the three months, do not add it twice: put the payslip total in and leave the two optional fields at 0. The three-twelfths fields are for payments made outside the window.</p>
+
+    <h2>When and how you get paid</h2>
+    <p>Severance is due within <strong>14 days</strong> of your leaving date. The two sides can agree in writing to a later date in special circumstances, but an employer cannot set that alone. Late payment carries interest of <strong>20% a year</strong> from the day after the deadline (Labour Standards Act Article 37, Enforcement Decree Article 17), and never paying it is a criminal offence carrying up to five years in prison or a fine of up to 50 million won. The right to claim lasts three years.</p>
+    <p>Since <strong>14 April 2022</strong> the whole amount is normally transferred into an Individual Retirement Pension account (개인형퇴직연금, IRP) in your name rather than a normal bank account. The Act lists the exceptions:</p>
+    <ul>
+      <li>you retired at 55 or older;</li>
+      <li>the payout is 3,000,000 won or less;</li>
+      <li>the worker died;</li>
+      <li>a foreign worker who worked here on a status of stay that permits employment left the job and then <strong>left Korea</strong>;</li>
+      <li>another law requires part of the money to be deducted first.</li>
+    </ul>
+    <p>If you are a foreign worker leaving Korea for good, the fourth exception is the one that matters: your severance can be paid in cash to your own account, but only after you have actually departed. Open an IRP anyway if you are staying and starting another job — the money follows you, and it is not lost by changing employers.</p>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> Severance income tax (퇴직소득세) is withheld separately, with a deduction that grows with years of service, so the amount that reaches you is lower than the figure above. It also does not include unpaid wages, unused annual-leave pay or notice pay, which are separate debts due within the same 14 days, or any extra your contract or company pension plan promises — those can only be better than the statutory floor, never worse.</p>
+    </div>
+
+    <h2>If your employer disagrees</h2>
+    <p>Write down the dates and the payslips first; the arithmetic is the argument. Then ask the labour office: the Ministry of Employment and Labour's consultation line is <strong>1350</strong> (interpreter service available), and a complaint about unpaid severance can be filed at the local labour office without a lawyer. Keep the claim inside three years, and do not sign a settlement that pays less than this figure without knowing what you are giving up.</p>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>How is severance pay calculated in Korea?</summary>
+        <p>Severance = daily average wage × 30 days × (days of continuous service ÷ 365). The daily average wage is the total wages paid in the three calendar months before your leaving date divided by the calendar days in those months. On a 2,800,000 won monthly salary with 1,036 days of service the figure is about 7,774,600 won before tax.</p>
+      </details>
+      <details>
+        <summary>Do I need one full year of service?</summary>
+        <p>Yes. Article 4 excludes anyone whose continuous service is under one year and anyone whose contracted hours average under 15 a week over four weeks. Below the line nothing is owed; at exactly 365 days the full formula applies, and days beyond a year are pro-rated rather than dropped.</p>
+      </details>
+      <details>
+        <summary>Do foreign workers get severance pay?</summary>
+        <p>Yes. The Act applies to every workplace that employs workers, with only two exceptions: a business employing only relatives who live together, and domestic work inside a household. Nationality and visa type do not remove the entitlement, and service counts the same way.</p>
+      </details>
+      <details>
+        <summary>Is a bonus included in the average wage?</summary>
+        <p>Regularly paid bonuses and allowances are wages, and the labour ministry adds three twelfths of the annual bonus and three twelfths of the unused annual-leave allowance to the three months of pay. One-off payments, expense reimbursement and payment in kind are left out.</p>
+      </details>
+      <details>
+        <summary>When must it be paid, and where does it go?</summary>
+        <p>Within 14 days of your leaving date unless you both agree in writing to a later date. Since 14 April 2022 the whole amount normally goes to an IRP account in your name; exceptions include retiring at 55 or older, payouts of 3,000,000 won or less, death, and a foreign worker who has left Korea after the job.</p>
+      </details>
+      <details>
+        <summary>Is severance pay taxed?</summary>
+        <p>Yes, but separately from salary: severance income tax is calculated on the severance itself with a deduction for years of service, and is withheld when the money is paid. The figure here is before that tax.</p>
+      </details>
+      <details>
+        <summary>Does a resignation count, or only being laid off?</summary>
+        <p>Both. The entitlement depends on continuous service of a year or more, not on who ended the contract — resignation, contract expiry, dismissal and redundancy all count. Only a break in continuous service resets the clock.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../korea-jeonse-calculator/">
+        <h3>Korea jeonse ↔ monthly rent</h3>
+        <p>What a deposit is worth as monthly rent, with the legal ceiling.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../freelance-rate-calculator/">
+        <h3>Freelance hourly rate</h3>
+        <p>The rate that covers tax, costs and the hours you cannot bill.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>Korea Expat Starter Handbook 2027</h3>
+        <p>Leaving a job is one of the moments the paperwork in Korea gets serious. The handbook covers the first 90 days and the last ones — visa steps, the ARC, a bank account, a phone contract, health insurance, tax and the labour office — with official links and a printable checklist. 16 pages.</p>
+        <p class="promo__price">$9 · PDF, 16 pages</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/korea-expat-handbook-2027" rel="sponsored noopener" target="_blank">Get the handbook →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 13 December 2026 · Formula and eligibility checked against the Employee Retirement Benefit Security Act (Articles 3, 4, 8, 9, 11) and the Labour Standards Act (Articles 2, 37), with the labour ministry's severance calculator and its published guidance.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261213a"></script>
+<script src="../assets/js/site.js?v=20261213a"></script>
+<script src="../assets/js/tools.js?v=20261213a"></script>
+</body>
+</html>

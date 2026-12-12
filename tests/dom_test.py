@@ -480,6 +480,69 @@ def main():
     check("target mode label", r["targetLabel"], "Price to charge (VAT included)")
     check("target mode margin", r["targetMargin"], "30.1%")
 
+    print("Korea severance pay calculator")
+    sv_page = os.path.join(ROOT, "korea-severance-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      out.result = __get('sv-result');
+      out.days = __get('sv-days');
+      out.leave = __get('sv-leave-date');
+      out.window = __get('sv-window');
+      out.total = __get('sv-wage-total');
+      out.daily = __get('sv-daily');
+      out.used = __get('sv-daily-used');
+      out.perYear = __get('sv-per-year');
+      out.status = __get('sv-status');
+      out.statusClass = __getClass('sv-status');
+      out.tableRows = __query(-1, 'td', true).length;
+      __set('sv-hire', '2026-06-01');
+      out.shortResult = __get('sv-result');
+      out.shortSub = __get('sv-result-sub');
+      out.shortStatus = __get('sv-status');
+      __set('sv-hire', '2024-03-01');
+      __set('sv-bonus', 4000000);
+      out.bonusTotal = __get('sv-wage-total');
+      out.bonusResult = __get('sv-result');
+      __set('sv-bonus', 0);
+      __checkRadio('sv-mode-payslip');
+      __set('sv-payslip-total', 6000000);
+      out.payslipDaily = __get('sv-daily');
+      out.payslipResult = __get('sv-result');
+      __checkRadio('sv-mode-monthly');
+      __set('sv-payslip-total', 8400000);
+      __set('sv-ordinary', 150000);
+      out.ordinaryUsed = __get('sv-daily-used');
+      out.ordinaryResult = __get('sv-result');
+      __set('sv-ordinary', 0);
+      __set('sv-hire', '');
+      out.noDate = __get('sv-result');
+      return out;
+    })()
+    """
+    r = run(sv_page, script)
+    check("severance", r["result"], "₩7,774,628")
+    check("service", r["days"], "1,036 days · 2 years 10 months")
+    check("leaving date", r["leave"], "1 Jan 2027")
+    check("wage window", r["window"], "1 Oct 2026 – 31 Dec 2026 · 92 days")
+    check("wage total", r["total"], "₩8,400,000")
+    check("daily average wage", r["daily"], "₩91,304")
+    check("daily wage used", r["used"], "average wage")
+    check("each year", r["perYear"], "₩2,739,130")
+    check("eligible", r["status"], "Yes — over one year")
+    check("eligible styled ok", r["statusClass"], "v is-ok")
+    check("table cells", r["tableRows"], 15)
+    check("under one year pays nothing", r["shortResult"], "₩0")
+    check("under one year sub", r["shortSub"], "No statutory severance under one year of service")
+    check("under one year status", r["shortStatus"], "No — under one year")
+    check("bonus adds 3/12", r["bonusTotal"], "₩9,400,000")
+    check("bonus raises severance", r["bonusResult"], "₩8,700,179")
+    check("payslip daily wage", r["payslipDaily"], "₩65,217")
+    check("payslip severance", r["payslipResult"], "₩5,553,306")
+    check("ordinary wage floor applied", r["ordinaryUsed"], "ordinary wage ₩150,000")
+    check("ordinary wage severance", r["ordinaryResult"], "₩12,772,603")
+    check("missing date guarded", r["noDate"], "–")
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

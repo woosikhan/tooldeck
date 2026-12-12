@@ -482,4 +482,184 @@
       mgModes[mgm].addEventListener("change", mgUpdate);
     }
   }
+
+  /* ---------- 6. Korea severance pay (퇴직금) ---------- */
+  var sv = $("sv-calc");
+  if (sv) {
+    var DAY_MS = 86400000;
+    var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    var svWon = function (v) {
+      if (!isFinite(v)) return "–";
+      return "₩" + Math.round(v).toLocaleString("en-US");
+    };
+
+    var svParse = function (str) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ""));
+      if (!m) return null;
+      var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      var ms = Date.UTC(y, mo - 1, d);
+      var chk = new Date(ms);
+      if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== d) return null;
+      return ms;
+    };
+
+    var svDate = function (ms) {
+      var d = new Date(ms);
+      return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+    };
+
+    var svAddMonths = function (ms, n) {
+      var d = new Date(ms);
+      var m0 = d.getUTCMonth() + n;
+      var y = d.getUTCFullYear() + Math.floor(m0 / 12);
+      var mm = ((m0 % 12) + 12) % 12;
+      var lastDay = new Date(Date.UTC(y, mm + 1, 0)).getUTCDate();
+      return Date.UTC(y, mm, Math.min(d.getUTCDate(), lastDay));
+    };
+
+    var svDays = function (a, b) { return Math.round((b - a) / DAY_MS); };
+
+    var svService = function (days) {
+      var years = Math.floor(days / 365);
+      var rest = days - years * 365;
+      var months = Math.floor(rest / 30.44);
+      if (months > 11) months = 11;
+      var out = years + (years === 1 ? " year" : " years");
+      if (months > 0) out += " " + months + (months === 1 ? " month" : " months");
+      return int(days) + " days · " + out;
+    };
+
+    var svUpdate = function () {
+      var modeEl = sv.querySelector('input[name="sv-mode"]:checked');
+      var mode = modeEl ? modeEl.value : "monthly";
+      var monthly = Math.max(0, num($("sv-monthly"), 0));
+      var payslip = Math.max(0, num($("sv-payslip-total"), 0));
+      var bonus = Math.max(0, num($("sv-bonus"), 0));
+      var leavePay = Math.max(0, num($("sv-leave"), 0));
+      var ordinary = Math.max(0, num($("sv-ordinary"), 0));
+
+      var hire = svParse($("sv-hire") ? $("sv-hire").value : "");
+      var lastDay = svParse($("sv-last") ? $("sv-last").value : "");
+
+      var resultEl = $("sv-result");
+      var subEl = $("sv-result-sub");
+      var note = $("sv-note");
+      var tableBody = $("sv-table-body");
+
+      var threeMonths = mode === "payslip" ? payslip : monthly * 3;
+      var wageTotal = threeMonths + bonus * 3 / 12 + leavePay * 3 / 12;
+
+      var resetTable = function () {
+        if (!tableBody) return;
+        var html = "";
+        for (var y = 1; y <= 5; y++) {
+          html += "<tr><td>" + y + (y === 1 ? " year" : " years") + "</td><td>" +
+            int(y * 365) + "</td><td>–</td></tr>";
+        }
+        tableBody.innerHTML = html;
+      };
+
+      if (hire === null || lastDay === null) {
+        if (resultEl) resultEl.textContent = "–";
+        if (subEl) subEl.textContent = "Enter your first day and last working day";
+        setText("sv-days", "–");
+        setText("sv-leave-date", "–");
+        setText("sv-window", "–");
+        setText("sv-wage-total", svWon(wageTotal));
+        setText("sv-daily", "–");
+        setText("sv-daily-used", "–");
+        setText("sv-per-year", "–");
+        setText("sv-status", "–");
+        if (note) note.textContent = "Two dates are all this needs: the first day you worked and the last day you worked.";
+        resetTable();
+        return;
+      }
+
+      var leave = lastDay + DAY_MS;            /* leaving date = last working day + 1 */
+      var serviceDays = svDays(hire, leave);
+      var windowStart = svAddMonths(leave, -3);
+      var windowDays = svDays(windowStart, leave);
+
+      if (serviceDays <= 0) {
+        if (resultEl) resultEl.textContent = "–";
+        if (subEl) subEl.textContent = "The last working day is before the first day";
+        setText("sv-days", "–");
+        setText("sv-leave-date", svDate(leave));
+        setText("sv-window", svDate(windowStart) + " – " + svDate(lastDay) + " · " + int(windowDays) + " days");
+        setText("sv-wage-total", svWon(wageTotal));
+        setText("sv-daily", "–");
+        setText("sv-daily-used", "–");
+        setText("sv-per-year", "–");
+        setText("sv-status", "–");
+        if (note) note.textContent = "Check the two dates: the last working day cannot come before the first day of work.";
+        resetTable();
+        return;
+      }
+
+      var avgDaily = windowDays > 0 ? wageTotal / windowDays : 0;
+      var usedDaily = avgDaily;
+      var usedOrdinary = ordinary > 0 && ordinary > avgDaily;
+      if (usedOrdinary) usedDaily = ordinary;
+
+      var severance = usedDaily * 30 * (serviceDays / 365);
+      var eligible = serviceDays >= 365;
+
+      if (resultEl) resultEl.textContent = eligible ? svWon(severance) : "₩0";
+      if (subEl) {
+        subEl.textContent = eligible
+          ? "Before severance income tax, at the statutory floor"
+          : "No statutory severance under one year of service";
+      }
+
+      setText("sv-days", svService(serviceDays));
+      setText("sv-leave-date", svDate(leave));
+      setText("sv-window", svDate(windowStart) + " – " + svDate(lastDay) + " · " + int(windowDays) + " days");
+      setText("sv-wage-total", svWon(wageTotal));
+      setText("sv-daily", svWon(avgDaily));
+      setText("sv-daily-used", usedOrdinary ? "ordinary wage " + svWon(usedDaily) : "average wage");
+      setText("sv-per-year", svWon(usedDaily * 30));
+      setText("sv-status", eligible ? "Yes — over one year" : "No — under one year");
+
+      var statusEl = $("sv-status");
+      if (statusEl) statusEl.className = "v" + (eligible ? " is-ok" : " is-warn");
+
+      if (tableBody) {
+        var rows = "";
+        for (var t = 1; t <= 5; t++) {
+          rows += "<tr><td>" + t + (t === 1 ? " year" : " years") + "</td><td>" +
+            int(t * 365) + "</td><td>" + svWon(usedDaily * 30 * t) + "</td></tr>";
+        }
+        tableBody.innerHTML = rows;
+      }
+
+      if (note) {
+        if (!eligible) {
+          var shortDays = 365 - serviceDays;
+          note.textContent = "Under one year of continuous service there is no statutory severance (Act Article 4) — " +
+            int(shortDays) + " days short of the line. Wages for the days you worked and any unused leave are still owed.";
+        } else if (usedOrdinary) {
+          note.textContent = "Your ordinary wage is higher than the three-month average, so the law uses it (Labour Standards Act Article 2(2)).";
+        } else if (windowDays < 89 || windowDays > 92) {
+          note.textContent = "The three-month window covers " + int(windowDays) + " calendar days. Check that the payslip total covers exactly that window.";
+        } else {
+          note.textContent = "The statutory floor: 30 days of average pay for each year of continuous service. Your contract or company plan can pay more, never less.";
+        }
+      }
+
+      var monthlyField = $("sv-monthly-field");
+      if (monthlyField) monthlyField.style.display = mode === "payslip" ? "none" : "";
+      var payslipField = $("sv-payslip-field");
+      if (payslipField) payslipField.style.display = mode === "payslip" ? "" : "none";
+    };
+
+    onInput(["sv-monthly", "sv-payslip-total", "sv-bonus", "sv-leave", "sv-hire", "sv-last", "sv-ordinary"], svUpdate);
+
+    var svModes = sv.querySelectorAll('input[name="sv-mode"]');
+    for (var svm = 0; svm < svModes.length; svm++) {
+      svModes[svm].addEventListener("change", svUpdate);
+    }
+  }
 })();
