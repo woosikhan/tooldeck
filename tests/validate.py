@@ -56,8 +56,12 @@ def html_files():
     for base, dirs, files in os.walk(ROOT):
         dirs[:] = [d for d in dirs if d not in {".git", "tests", "node_modules"}]
         for f in files:
-            if f.endswith(".html"):
-                out.append(os.path.join(base, f))
+            if not f.endswith(".html"):
+                continue
+            # search-engine ownership verification files are not pages
+            if f.startswith("google") and "verification" in f:
+                continue
+            out.append(os.path.join(base, f))
     return sorted(out)
 
 
