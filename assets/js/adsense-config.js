@@ -7,11 +7,14 @@
  *   client : "ca-pub-1234567890123456"
  *   slots  : { top: "1234567890", inline: "2345678901", bottom: "3456789012" }
  *
- * Leave them empty ("") while the site is waiting for approval — ad slots stay
- * invisible and the pages stay fast. To preview the reserved space, add ?ads=preview
- * to any URL.
+ * While the site is waiting for approval, ad slots stay invisible and the pages stay
+ * fast. To preview the reserved space, add ?ads=preview to any URL.
+ *
+ * The publisher ID is also written as a static script tag and a
+ * google-adsense-account meta tag in the <head> of every page; that is what AdSense
+ * reads when it verifies site ownership. site.js skips injecting a duplicate script.
  */
 window.ADSENSE = {
-  client: "",
+  client: "ca-pub-5456891389258750",
   slots: { top: "", inline: "", bottom: "" }
 };

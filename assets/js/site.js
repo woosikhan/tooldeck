@@ -43,7 +43,9 @@
   script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
     encodeURIComponent(cfg.client);
   script.crossOrigin = "anonymous";
-  document.head.appendChild(script);
+  /* Pages already carry the AdSense script tag in <head>; do not load it twice. */
+  var existing = document.querySelector('script[src*="adsbygoogle.js"]');
+  if (!existing) document.head.appendChild(script);
 
   for (var k = 0; k < boxes.length; k++) {
     (function (box) {
@@ -65,5 +67,13 @@
         /* AdSense blocked (ad blocker, offline): keep the page working. */
       }
     })(boxes[k]);
+  }
+
+  /* Until ad-unit slot IDs are configured no ad renders, so hide the empty labelled slots. */
+  if (!preview) {
+    var wraps = document.querySelectorAll(".ad-slot");
+    for (var w = 0; w < wraps.length; w++) {
+      if (!wraps[w].querySelector(".has-ad")) wraps[w].style.display = "none";
+    }
   }
 })();
