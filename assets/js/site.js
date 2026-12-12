@@ -69,11 +69,26 @@
     })(boxes[k]);
   }
 
-  /* Until ad-unit slot IDs are configured no ad renders, so hide the empty labelled slots. */
+  /* Hide the "Advertisement" label until an ad actually has height, so a pending
+   * review or an empty slot does not leave labelled blank space. */
   if (!preview) {
     var wraps = document.querySelectorAll(".ad-slot");
     for (var w = 0; w < wraps.length; w++) {
-      if (!wraps[w].querySelector(".has-ad")) wraps[w].style.display = "none";
+      (function (wrap) {
+        var box = wrap.querySelector(".ad-slot__box");
+        if (!box) return;
+        var sync = function () {
+          var h = box.getBoundingClientRect ? box.getBoundingClientRect().height : 0;
+          if (h >= 40) wrap.classList.remove("is-empty");
+          else wrap.classList.add("is-empty");
+        };
+        sync();
+        if ("ResizeObserver" in window) {
+          new ResizeObserver(sync).observe(box);
+        } else {
+          setTimeout(sync, 4000);
+        }
+      })(wraps[w]);
     }
   }
 })();

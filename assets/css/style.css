@@ -279,6 +279,8 @@ td { font-variant-numeric: tabular-nums; }
   display: block; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
   color: var(--ink-mute); text-align: center; margin-bottom: 6px;
 }
+.ad-slot.is-empty { margin: 8px 0; }
+.ad-slot.is-empty .ad-slot__label { display: none; }
 .ad-slot__box { min-height: 0; display: none; }
 body.ads-preview .ad-slot__box,
 .ad-slot__box.has-ad { display: block; }
