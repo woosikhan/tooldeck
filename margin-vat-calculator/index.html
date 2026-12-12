@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Margin, VAT &amp; Platform Fee Calculator (마진·부가세 계산기)</title>
+<meta name="description" content="See what is left of a Korean sale after 10% VAT, platform commission, ad spend, product cost and shipping — and the price to charge for the margin you want. Free, no signup.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/margin-vat-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Korea Margin, VAT &amp; Platform Fee Calculator">
+<meta property="og:description" content="What a sale really earns after Korean VAT, platform commission, ad spend and costs — plus the price to charge for a target margin.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/margin-vat-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea Margin, VAT &amp; Platform Fee Calculator">
+<meta name="twitter:description" content="Price, VAT, commission, costs — and the profit that is actually left. Free, instant, no signup.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261212a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Margin, VAT and Platform Fee Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/margin-vat-calculator/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Work out profit, margin and markup on a Korean sale after 10% VAT, platform commission, ad spend, product cost and shipping, and find the price needed for a target margin.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I take VAT out of a price in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Prices in Korea are quoted with VAT already inside them, so VAT is price × 10 ÷ 110. On a 29,900 won sale that is 2,718 won of VAT and 27,182 won of net sales. Subtracting a flat 10% instead would overstate the VAT and understate what the sale earned." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is margin the same as markup?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. Margin is profit as a share of net sales; markup is profit as a share of the cost. A product bought for 9,000 won and sold with 12,192 won of profit has a 44.9% margin and a 135.5% markup. When a supplier quotes you a markup, convert it before comparing it with a margin target." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the platform commission include VAT?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Many Korean platforms add 10% VAT to the commission itself, so a 10% commission is charged as 11% of the selling price. Enter the percentage your settlement statement actually shows rather than the headline rate." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a good margin for a small online seller?",
+      "acceptedAnswer": { "@type": "Answer", "text": "There is no single number, but the margin has to cover what is not in this calculator: returns, packaging, coupons, card and payment fees, and the hours you spend. Sellers with high return rates often plan for 30% or more on net sales, while sellers of heavy or fragile goods need more." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this work for a simplified VAT taxpayer?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The arithmetic is the same, but the VAT line is not your tax bill. Simplified taxpayers (간이과세자) are taxed on turnover and an industry value-added rate rather than on the 10% inside each price, so use the VAT figure here as the amount shown to the customer, not as the amount you will remit." }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Margin &amp; VAT calculator</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Margin, VAT &amp; platform fee calculator</h1>
+      <p class="lead">A sale is not the same as a profit. Enter a Korean selling price and see what survives the 10% VAT inside it, the platform commission, ad spend, the product cost and shipping — or start from the margin you want and let it work out the price. Amounts are in won.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="mg-calc" class="tool" aria-label="Margin and VAT calculator">
+      <div class="panel">
+        <div class="field">
+          <span class="label" id="mg-mode-label">Direction</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="mg-mode-label">
+            <input type="radio" name="mg-mode" id="mg-mode-price" value="price" checked>
+            <label for="mg-mode-price">Price → profit</label>
+            <input type="radio" name="mg-mode" id="mg-mode-target" value="target">
+            <label for="mg-mode-target">Target margin → price</label>
+          </div>
+        </div>
+
+        <div class="field" id="mg-price-field">
+          <label for="mg-price">Selling price the customer pays <span class="hint" style="display:inline;font-weight:400">(₩, VAT included)</span></label>
+          <div class="input-group">
+            <input type="number" id="mg-price" value="29900" min="0" step="100" inputmode="numeric">
+            <span class="affix">₩</span>
+          </div>
+          <span class="hint">Prices in Korea are shown with VAT inside them: 29,900 includes 2,718 of VAT.</span>
+        </div>
+
+        <div class="field" id="mg-target-field" style="display:none">
+          <label for="mg-target-margin">Margin you want on net sales</label>
+          <div class="input-group">
+            <input type="number" id="mg-target-margin" value="30" min="0" max="90" step="1" inputmode="decimal">
+            <span class="affix">%</span>
+          </div>
+          <span class="hint">The share of net sales (the price after VAT) that should be profit after commission, ads and costs.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="mg-cogs">Product cost <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+            <div class="input-group">
+              <input type="number" id="mg-cogs" value="9000" min="0" step="100" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="mg-shipping">Shipping you pay <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+            <div class="input-group">
+              <input type="number" id="mg-shipping" value="3000" min="0" step="100" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="mg-fee">Platform commission</label>
+            <div class="input-group">
+              <input type="number" id="mg-fee" value="10" min="0" max="60" step="0.1" inputmode="decimal">
+              <span class="affix">%</span>
+            </div>
+            <span class="hint">As your settlement statement charges it, on the gross price. A 10% commission plus VAT on the commission = 11%.</span>
+          </div>
+          <div class="field">
+            <label for="mg-ad">Ad or promotion spend</label>
+            <div class="input-group">
+              <input type="number" id="mg-ad" value="0" min="0" max="60" step="0.1" inputmode="decimal">
+              <span class="affix">%</span>
+            </div>
+            <span class="hint">Ad cost as a share of the price — for example a 3% cost-per-sale campaign.</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="mg-vat">VAT rate</label>
+            <div class="input-group">
+              <input type="number" id="mg-vat" value="10" min="0" max="30" step="0.1" inputmode="decimal">
+              <span class="affix">%</span>
+            </div>
+            <span class="hint">10% is the standard rate in Korea. Set 0 for a zero-rated or non-taxable sale.</span>
+          </div>
+          <div class="field">
+            <label for="mg-orders">Orders per month</label>
+            <div class="input-group">
+              <input type="number" id="mg-orders" value="100" min="0" step="1" inputmode="numeric">
+              <span class="affix">orders</span>
+            </div>
+            <span class="hint">Used for the monthly figures only.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label" id="mg-result-label">Profit per order</span>
+          <div class="value" id="mg-result">₩12,192</div>
+          <span class="sub" id="mg-result-sub">After VAT, commission, ad spend and costs</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">VAT inside the price</span><span class="v" id="mg-vat-out">₩2,718</span></li>
+          <li><span class="k">Net sales (price − VAT)</span><span class="v" id="mg-net-sales">₩27,182</span></li>
+          <li><span class="k">Platform commission</span><span class="v" id="mg-fee-out">₩2,990</span></li>
+          <li><span class="k">Ad spend</span><span class="v" id="mg-ad-out">₩0</span></li>
+          <li><span class="k">Product + shipping</span><span class="v" id="mg-costs-out">₩12,000</span></li>
+          <li><span class="k">Margin on net sales</span><span class="v" id="mg-margin">44.9%</span></li>
+          <li><span class="k">Markup on product cost</span><span class="v" id="mg-markup">135.5%</span></li>
+          <li><span class="k">Break-even price</span><span class="v" id="mg-break-even">₩14,831</span></li>
+          <li><span class="k">Monthly profit at that many orders</span><span class="v" id="mg-monthly-profit">₩1,219,182</span></li>
+          <li><span class="k">Monthly sales charged</span><span class="v" id="mg-monthly-revenue">₩2,990,000</span></li>
+        </ul>
+        <div class="note" id="mg-note">Every figure moves with the inputs above: raise the commission and the profit drops line for line.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>What actually comes out of a Korean sale</h2>
+    <p>An online sale looks like one number and is really five. A 29,900 won order pays for the product, its shipping, the platform that brought the customer, the ads that may have brought them, and the VAT that was never yours to keep. What is left over is the only part that belongs to you, and it is usually much smaller than the price suggests.</p>
+    <p>This calculator takes them in the order they leave the money:</p>
+    <ol>
+      <li><strong>VAT</strong> — 10% is already inside the price you showed the customer, so it is carved out first.</li>
+      <li><strong>Platform commission</strong> — a percentage of the gross price, not of what remains after VAT.</li>
+      <li><strong>Ad or promotion spend</strong> — when it is charged per sale, treat it as another percentage.</li>
+      <li><strong>Product and shipping</strong> — the costs that exist whether or not the order is profitable.</li>
+    </ol>
+    <p>Everything after those four lines is profit. If the order is priced where the last line goes negative, more orders only make the loss bigger.</p>
+
+    <h2>Taking VAT out of a price</h2>
+    <p>Korean consumer prices are quoted VAT-inclusive, which makes the VAT division rather than multiplication:</p>
+    <p><strong>VAT = price × 10 ÷ 110</strong> &nbsp;·&nbsp; <strong>Net sales = price − VAT</strong></p>
+    <p>On 29,900 won the VAT is 2,718 won and net sales are 27,182 won. Subtracting a flat 10% (2,990) instead is a common mistake: it takes out too much VAT and makes the margin look worse than it is. The arithmetic error flows straight into every decision about price.</p>
+    <p>Two things the VAT line is not. It is not profit, and it is not the whole of your tax bill. A general taxpayer (일반과세자) collects the 10% from customers, deducts the VAT already paid on purchases, and files the difference with the tax office twice a year — by 25 January and 25 July. Simplified taxpayers (간이과세자) are taxed differently, on turnover and an industry value-added rate, so for them this line is what the customer sees, not what is remitted.</p>
+
+    <h2>The formula</h2>
+    <p>For a price <em>P</em>, VAT rate <em>v</em> (10%), commission and ad rates <em>f</em> and <em>a</em>, and fixed costs <em>C</em> (product + shipping):</p>
+    <p><strong>Profit = P ÷ (1 + v) − P × (f + a) − C</strong></p>
+    <p><strong>Margin = Profit ÷ (P ÷ (1 + v))</strong></p>
+    <p><strong>Break-even price = C ÷ (1 ÷ (1 + v) − f − a)</strong></p>
+
+    <h3>A worked example</h3>
+    <p>A product bought for 9,000 won, shipped for 3,000 won, sold for 29,900 won on a platform that charges 10% commission plus VAT on that commission — 11% altogether. No ads.</p>
+    <ul>
+      <li>Net sales: 29,900 − 2,718 = <strong>27,182 won</strong></li>
+      <li>Commission at 11%: <strong>3,289 won</strong></li>
+      <li>Product and shipping: <strong>12,000 won</strong></li>
+      <li>Profit: 27,182 − 3,289 − 12,000 = <strong>11,893 won</strong>, a 43.8% margin</li>
+    </ul>
+    <p>Now the same sale with a 20% commission: profit falls to 27,182 − 5,980 − 12,000 = 9,202 won and the margin to 33.9%. Ten percentage points of commission is roughly a fifth of the profit — which is why the fee deserves the same attention as the product cost.</p>
+    <p>The same product cannot sensibly be sold much below 14,831 won: at that price the commission and VAT together eat exactly the 12,000 won of cost and profit is zero.</p>
+
+    <h3>The same sale at each commission rate</h3>
+    <p>The table follows the direction you chose above: with “Price → profit” it shows what is left per order at each commission rate for the price you entered, and with “Target margin → price” it shows the price that keeps your target margin at each rate.</p>
+    <div class="table-wrap">
+      <table>
+        <thead id="mg-table-head">
+          <tr><th>Commission</th><th>Profit per order</th><th>Margin</th></tr>
+        </thead>
+        <tbody id="mg-table-body">
+          <tr><td>0%</td><td>₩15,182</td><td>55.9%</td></tr>
+          <tr><td>5%</td><td>₩13,687</td><td>50.4%</td></tr>
+          <tr><td>10%</td><td>₩12,192</td><td>44.9%</td></tr>
+          <tr><td>15%</td><td>₩10,697</td><td>39.4%</td></tr>
+          <tr><td>20%</td><td>₩9,202</td><td>33.9%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Nothing about the product changed between those rows — only which platform it was sold on. That is the cheapest decision in the list and the one most often made without arithmetic.</p>
+
+    <h2>Margin or markup?</h2>
+    <p>They sound like the same word and they are not. <strong>Margin</strong> divides profit by net sales; <strong>markup</strong> divides profit by cost. A 12,000 won profit on a 9,000 won product is a 135% markup but only a 45% margin.</p>
+    <p>The confusion costs money in both directions. A supplier who promises "50% markup" is offering a 33% margin, and a platform dashboard that shows a 50% margin is not telling you your markup. Decide which one your target is in — this page reports both, so the number you compare with is the one you meant.</p>
+
+    <h2>Setting the price from a margin</h2>
+    <p>Most sellers have a margin they need rather than a price they like. Solving the formula for the price gives:</p>
+    <p><strong>Price = C ÷ ((1 − m) ÷ (1 + v) − f − a)</strong></p>
+    <p>where <em>m</em> is the target margin (0.30 for 30%). With the example costs, a 10% commission and a 30% target the answer is 22,373 won, which the calculator rounds up to 22,400 won — a price a customer can actually be charged.</p>
+    <p>When the denominator reaches zero, no price works: the commission and ad rates alone would consume the whole margin. That is a signal to change the channel or the product, not to try a different price.</p>
+
+    <h2>Costs that are easy to forget</h2>
+    <ul>
+      <li><strong>Returns.</strong> A returned order still costs the outbound shipping and often the return shipping. If 1 in 20 orders comes back, the real cost per kept order is 5% higher than the sticker cost.</li>
+      <li><strong>Packaging, labels, tape.</strong> Small per order and constant per month.</li>
+      <li><strong>Card and payment fees.</strong> Some channels charge these on top of the commission.</li>
+      <li><strong>Coupons and discounts.</strong> A discount comes out of the same profit line as the commission, but it is usually planned for separately.</li>
+      <li><strong>VAT on the commission.</strong> Ten percent of the fee, charged by the platform, invisible unless you read the settlement statement.</li>
+      <li><strong>Your own hours.</strong> Packing, answering messages and listing are unpaid by the order and paid by the margin.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>Use the rate you were actually charged.</strong> Headline commission rates in Korea often exclude VAT on the fee, and some categories carry an extra payment-gateway charge. Copy the percentage from a real settlement statement into the commission field — the difference between 10% and 11% is a tenth of your profit.</p>
+    </div>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>How do I take VAT out of a price in Korea?</summary>
+        <p>Prices are quoted with VAT inside them, so VAT = price × 10 ÷ 110. On 29,900 won that is 2,718 won of VAT and 27,182 won of net sales. Subtracting a flat 10% instead overstates the VAT and understates what the sale earned.</p>
+      </details>
+      <details>
+        <summary>Is margin the same as markup?</summary>
+        <p>No. Margin is profit as a share of net sales; markup is profit as a share of cost. The same 12,192 won of profit is a 44.9% margin and a 135.5% markup on a 9,000 won product. Convert before comparing a supplier's markup with your margin target.</p>
+      </details>
+      <details>
+        <summary>Does the platform commission include VAT?</summary>
+        <p>Many Korean platforms add 10% VAT to the commission itself, so a 10% commission is charged as 11% of the selling price. Enter the percentage on your settlement statement rather than the headline rate.</p>
+      </details>
+      <details>
+        <summary>Should shipping paid by the customer go in the price?</summary>
+        <p>Yes — if the customer pays 3,000 won for delivery, add it to the price and to the shipping cost, and the two cancel out in the profit. If you ship free, the cost stays and the price has to carry it.</p>
+      </details>
+      <details>
+        <summary>Does this work for a simplified VAT taxpayer?</summary>
+        <p>The arithmetic is the same, but the VAT line is not your tax bill. Simplified taxpayers are taxed on turnover and an industry value-added rate, so use the figure here as what the customer is shown, not as what you remit.</p>
+      </details>
+      <details>
+        <summary>Can I use it for services or digital products?</summary>
+        <p>Yes. Put the product cost at or near zero, and remember that an overseas sale may be zero-rated or outside Korean VAT — set the VAT rate to 0 and the calculation follows.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../freelance-rate-calculator/">
+        <h3>Freelance hourly rate</h3>
+        <p>The rate that covers tax, costs and the hours you cannot bill.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-jeonse-calculator/">
+        <h3>Korea jeonse ↔ monthly rent</h3>
+        <p>What a deposit is worth as monthly rent, with the legal ceiling.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The AI Prompt Vault for Small Business</h3>
+        <p>Selling more is easier with something to say. 150 copy-and-paste prompts for listings, ad copy, customer replies, quotes and offers — each with a “use when” line. 83 pages, PDF + EPUB.</p>
+        <p class="promo__price">$14 · 150 prompts</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/ai-prompt-vault-small-business" rel="sponsored noopener" target="_blank">Get the Prompt Vault →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 12 December 2026 · VAT at the standard 10% rate under the Value-Added Tax Act; commission and fee practice as shown on platform settlement statements.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261212a"></script>
+<script src="../assets/js/site.js?v=20261212a"></script>
+<script src="../assets/js/tools.js?v=20261212a"></script>
+</body>
+</html>

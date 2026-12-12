@@ -341,4 +341,145 @@
       });
     }
   }
+
+  /* ---------- 5. Margin, VAT and platform fee ---------- */
+  var mg = $("mg-calc");
+  if (mg) {
+    function won(v) {
+      if (!isFinite(v)) return "–";
+      var neg = v < 0;
+      return (neg ? "−₩" : "₩") + Math.round(Math.abs(v)).toLocaleString("en-US");
+    }
+
+    function pct(v, digits) {
+      if (!isFinite(v)) return "–";
+      return v.toFixed(typeof digits === "number" ? digits : 1) + "%";
+    }
+
+    var mgUpdate = function () {
+      var vatPct = Math.min(50, Math.max(0, num($("mg-vat"), 10)));
+      var feePct = Math.min(100, Math.max(0, num($("mg-fee"), 0)));
+      var adPct = Math.min(100, Math.max(0, num($("mg-ad"), 0)));
+      var cogs = Math.max(0, num($("mg-cogs"), 0));
+      var shipping = Math.max(0, num($("mg-shipping"), 0));
+      var orders = Math.max(0, num($("mg-orders"), 0));
+      var target = Math.min(90, Math.max(0, num($("mg-target-margin"), 30)));
+      var modeEl = mg.querySelector('input[name="mg-mode"]:checked');
+      var mode = modeEl ? modeEl.value : "price";
+
+      var vatRate = vatPct / 100;
+      var pctRate = (feePct + adPct) / 100;
+      var fixed = cogs + shipping;
+      var price = Math.max(0, num($("mg-price"), 0));
+
+      /* Price for a target margin: P = C / ((1 - m)/(1 + v) - f - a), rounded up to 100 won. */
+      var priceForTarget = function (marginPct, fee) {
+        var denom = (1 - marginPct / 100) / (1 + vatRate) - (fee + adPct) / 100;
+        if (denom <= 0) return 0;
+        return Math.ceil(fixed / denom / 100) * 100;
+      };
+
+      var labelEl = $("mg-result-label");
+      var resultEl = $("mg-result");
+      var subEl = $("mg-result-sub");
+
+      if (mode === "target") {
+        price = priceForTarget(target, feePct);
+        if (labelEl) labelEl.textContent = "Price to charge (VAT included)";
+        if (subEl) subEl.textContent = "To keep " + pct(target, 0) + " of net sales after commission, ads and costs";
+      } else {
+        if (labelEl) labelEl.textContent = "Profit per order";
+        if (subEl) subEl.textContent = "After VAT, commission, ad spend and costs";
+      }
+
+      var vat = price * vatRate / (1 + vatRate);
+      var net = price - vat;
+      var fee = price * feePct / 100;
+      var ad = price * adPct / 100;
+      var profit = net - fee - ad - fixed;
+      var margin = net > 0 ? (profit / net) * 100 : 0;
+      var markup = cogs > 0 ? (profit / cogs) * 100 : 0;
+      var breakEven = 0;
+      var beDenom = 1 / (1 + vatRate) - pctRate;
+      if (beDenom > 0) breakEven = fixed / beDenom;
+
+      if (resultEl) {
+        if (mode === "target") {
+          resultEl.textContent = price > 0 ? won(price) : "–";
+        } else {
+          resultEl.textContent = won(profit);
+        }
+      }
+
+      setText("mg-vat-out", won(vat));
+      setText("mg-net-sales", won(net));
+      setText("mg-fee-out", won(fee));
+      setText("mg-ad-out", won(ad));
+      setText("mg-costs-out", won(fixed));
+      setText("mg-margin", net > 0 ? pct(margin) : "–");
+      setText("mg-markup", cogs > 0 ? pct(markup) : "–");
+      setText("mg-break-even", breakEven > 0 ? won(breakEven) : "no price works");
+      setText("mg-monthly-profit", won(profit * orders));
+      setText("mg-monthly-revenue", won(price * orders));
+
+      var marginEl = $("mg-margin");
+      if (marginEl) {
+        marginEl.className = "v" + (profit < 0 ? " is-warn" : margin >= 20 ? " is-ok" : "");
+      }
+
+      /* Fee comparison table */
+      var tableBody = $("mg-table-body");
+      var tableHead = $("mg-table-head");
+      var rates = [0, 5, 10, 15, 20];
+      if (tableBody) {
+        var rows = "";
+        for (var i = 0; i < rates.length; i++) {
+          var r = rates[i];
+          if (mode === "target") {
+            var p = priceForTarget(target, r);
+            var pv = p * vatRate / (1 + vatRate);
+            var pProfit = (p - pv) - p * (r + adPct) / 100 - fixed;
+            rows += "<tr><td>" + r + "%</td><td>" + (p > 0 ? won(p) : "–") + "</td><td>" +
+              (p > 0 ? pct((p - pv) > 0 ? (pProfit / (p - pv)) * 100 : 0) : "–") + "</td></tr>";
+          } else {
+            var feeR = price * r / 100;
+            var profitR = net - feeR - ad - fixed;
+            rows += "<tr><td>" + r + "%</td><td>" + won(profitR) + "</td><td>" +
+              (net > 0 ? pct((profitR / net) * 100) : "–") + "</td></tr>";
+          }
+        }
+        tableBody.innerHTML = rows;
+      }
+      if (tableHead) {
+        tableHead.innerHTML = mode === "target"
+          ? "<tr><th>Commission</th><th>Price to charge</th><th>Margin</th></tr>"
+          : "<tr><th>Commission</th><th>Profit per order</th><th>Margin</th></tr>";
+      }
+
+      var note = $("mg-note");
+      if (note) {
+        if (profit < 0) {
+          note.textContent = "At this price the sale loses " + won(-profit) + " per order. Every extra order adds to the loss — raise the price or cut a cost before selling more.";
+        } else if (margin < 15) {
+          note.textContent = "A margin under 15% of net sales leaves almost nothing for returns, packaging and payment fees. Check the break-even price above before discounting.";
+        } else if (feePct + adPct > 25) {
+          note.textContent = "Commission and ads together take more than a quarter of the price. That is not automatically wrong, but the product cost has to be low for it to work.";
+        } else {
+          note.textContent = "Every figure moves with the inputs above: raise the commission and the profit drops line for line.";
+        }
+      }
+
+      var priceField = $("mg-price-field");
+      if (priceField) priceField.style.display = mode === "target" ? "none" : "";
+      var targetField = $("mg-target-field");
+      if (targetField) targetField.style.display = mode === "target" ? "" : "none";
+    };
+
+    onInput(["mg-price", "mg-cogs", "mg-shipping", "mg-fee", "mg-ad", "mg-vat", "mg-orders", "mg-target-margin"], mgUpdate);
+
+    var mgModes = mg.querySelectorAll('input[name="mg-mode"]');
+    for (var mgm = 0; mgm < mgModes.length; mgm++) {
+      mgModes[mgm].addEventListener("change", mgUpdate);
+    }
+  }
 })();

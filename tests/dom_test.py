@@ -428,6 +428,58 @@ def main():
     check("empty words", r["emptyWords"], "0")
     check("empty sentences", r["emptySentences"], "0")
 
+    print("Margin and VAT calculator")
+    mg_page = os.path.join(ROOT, "margin-vat-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      out.profit = __get('mg-result');
+      out.vat = __get('mg-vat-out');
+      out.net = __get('mg-net-sales');
+      out.fee = __get('mg-fee-out');
+      out.costs = __get('mg-costs-out');
+      out.margin = __get('mg-margin');
+      out.markup = __get('mg-markup');
+      out.breakEven = __get('mg-break-even');
+      out.monthly = __get('mg-monthly-profit');
+      out.revenue = __get('mg-monthly-revenue');
+      __set('mg-price', 19900);
+      out.cheap = __get('mg-result');
+      __set('mg-price', 29900);
+      __set('mg-fee', 20);
+      out.fee20 = __get('mg-result');
+      __set('mg-fee', 10);
+      __set('mg-price', 10000);
+      out.loss = __get('mg-result');
+      out.lossClass = __getClass('mg-margin');
+      __set('mg-price', 29900);
+      __checkRadio('mg-mode-target');
+      out.targetPrice = __get('mg-result');
+      out.targetLabel = __get('mg-result-label');
+      out.targetMargin = __get('mg-margin');
+      __checkRadio('mg-mode-price');
+      return out;
+    })()
+    """
+    r = run(mg_page, script)
+    check("profit per order", r["profit"], "₩12,192")
+    check("VAT inside price", r["vat"], "₩2,718")
+    check("net sales", r["net"], "₩27,182")
+    check("commission", r["fee"], "₩2,990")
+    check("costs", r["costs"], "₩12,000")
+    check("margin", r["margin"], "44.9%")
+    check("markup", r["markup"], "135.5%")
+    check("break-even price", r["breakEven"], "₩14,831")
+    check("monthly profit", r["monthly"], "₩1,219,182")
+    check("monthly revenue", r["revenue"], "₩2,990,000")
+    check("profit at 19,900", r["cheap"], "₩4,101")
+    check("profit at 20% commission", r["fee20"], "₩9,202")
+    check("loss at 10,000", r["loss"], "−₩3,909")
+    check("loss styled as warn", r["lossClass"], "v is-warn")
+    check("target mode price", r["targetPrice"], "₩22,400")
+    check("target mode label", r["targetLabel"], "Price to charge (VAT included)")
+    check("target mode margin", r["targetMargin"], "30.1%")
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

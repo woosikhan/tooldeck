@@ -129,6 +129,7 @@ def main():
         "fr": "freelance-rate-calculator/index.html",
         "kr": "korea-jeonse-calculator/index.html",
         "cc": "character-counter/index.html",
+        "mg": "margin-vat-calculator/index.html",
     }
     for prefix, rel_path in groups.items():
         page = pages.get(os.path.join(ROOT, rel_path))
