@@ -4,17 +4,17 @@
  * Nothing else needs to change: site.js injects the AdSense script and fills every
  * .ad-slot__box on the page with a responsive ad unit using these values.
  *
+ * Leave the slots empty ("") until AdSense approves the site: with the client set but no
+ * slot IDs the labeled ad areas stay collapsed and the pages stay clean, while the
+ * publisher ID is still on every page for ownership verification. When the site is
+ * approved, paste the slot IDs here (see notes.md) and every page turns ads on.
+ *
  *   client : "ca-pub-1234567890123456"
  *   slots  : { top: "1234567890", inline: "2345678901", bottom: "3456789012" }
  *
- * While the site is waiting for approval, ad slots stay invisible and the pages stay
- * fast. To preview the reserved space, add ?ads=preview to any URL.
- *
- * The publisher ID is also written as a static script tag and a
- * google-adsense-account meta tag in the <head> of every page; that is what AdSense
- * reads when it verifies site ownership. site.js skips injecting a duplicate script.
+ * To preview the reserved space, add ?ads=preview to any URL.
  */
 window.ADSENSE = {
   client: "ca-pub-5456891389258750",
-  slots: { top: "7986502773", inline: "1120169532", bottom: "2427054331" }
+  slots: { top: "", inline: "", bottom: "" }
 };
