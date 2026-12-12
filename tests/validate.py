@@ -59,7 +59,7 @@ def html_files():
             if not f.endswith(".html"):
                 continue
             # search-engine ownership verification files are not pages
-            if f.startswith("google") and "verification" in f:
+            if re.match(r"^google[0-9a-f]+\.html$", f):
                 continue
             out.append(os.path.join(base, f))
     return sorted(out)
