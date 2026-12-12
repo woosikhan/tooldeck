@@ -16,5 +16,5 @@
  */
 window.ADSENSE = {
   client: "ca-pub-5456891389258750",
-  slots: { top: "", inline: "", bottom: "" }
+  slots: { top: "7986502773", inline: "1120169532", bottom: "2427054331" }
 };
