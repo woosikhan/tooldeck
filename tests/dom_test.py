@@ -543,6 +543,103 @@ def main():
     check("ordinary wage severance", r["ordinaryResult"], "₩12,772,603")
     check("missing date guarded", r["noDate"], "–")
 
+    print("Korea working days & public holidays calculator")
+    wd_page = os.path.join(ROOT, "korea-working-days-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      out.result = __get('wd-result');
+      out.sub = __get('wd-result-sub');
+      out.days = __get('wd-calendar');
+      out.weekdays = __get('wd-weekdays');
+      out.hol = __get('wd-holiday-days');
+      out.weekend = __get('wd-weekend');
+      out.off = __get('wd-off-days');
+      out.weeks = __get('wd-weeks');
+      out.monthCells = document.getElementById('wd-month-body').querySelectorAll('td').length;
+      out.yearHeading = __get('wd-year-heading');
+      out.yearWorking = __get('wd-year-working');
+      out.yearOff = __get('wd-year-off');
+      out.yearHol = __get('wd-year-holidays');
+      out.yearSub = __get('wd-year-sub');
+      out.yearShare = __get('wd-year-share');
+      out.next = __get('wd-next');
+      out.nextWhen = __get('wd-next-when');
+      __checkRadio('wd-year-2026');
+      out.y26 = __get('wd-year-working');
+      out.y26off = __get('wd-year-off');
+      out.y26hol = __get('wd-year-holidays');
+      out.y26sub = __get('wd-year-sub');
+      out.y26heading = __get('wd-year-heading');
+      __checkRadio('wd-year-2027');
+      __set('wd-end', '2027-06-30');
+      out.h1 = __get('wd-result');
+      out.h1sub = __get('wd-result-sub');
+      out.h1hol = __get('wd-holiday-days');
+      out.h1weekend = __get('wd-weekend');
+      out.h1off = __get('wd-off-days');
+      out.h1weeks = __get('wd-weeks');
+      __checkRadio('wd-sat-yes');
+      out.sat = __get('wd-result');
+      out.satHol = __get('wd-holiday-days');
+      out.satOff = __get('wd-off-days');
+      __checkRadio('wd-sat-no');
+      __set('wd-start', '2027-04-01');
+      __set('wd-end', '2027-04-30');
+      out.apr = __get('wd-result');
+      out.aprHol = __get('wd-holiday-days');
+      out.aprNote = __get('wd-range-note');
+      __set('wd-start', '2027-05-01');
+      __set('wd-end', '2027-04-01');
+      out.reversed = __get('wd-result');
+      out.reversedSub = __get('wd-result-sub');
+      __set('wd-start', '');
+      out.empty = __get('wd-result');
+      __set('wd-start', '2028-01-01');
+      __set('wd-end', '2028-01-31');
+      out.unknownNote = __get('wd-range-note');
+      return out;
+    })()
+    """
+    r = run(wd_page, script)
+    check("2027 working days", r["result"], "246")
+    check("range sub", r["sub"], "1 Jan 2027 – 31 Dec 2027 · 365 calendar days")
+    check("calendar days", r["days"], "365")
+    check("Monday to Friday", r["weekdays"], "261")
+    check("weekday holidays", r["hol"], "15")
+    check("weekend split", r["weekend"], "52 + 52")
+    check("days off", r["off"], "119")
+    check("five-day weeks", r["weeks"], "49.2 weeks")
+    check("month table cells", r["monthCells"], 65)
+    check("year heading", r["yearHeading"], "Working days in 2027")
+    check("year working days", r["yearWorking"], "246")
+    check("year days off", r["yearOff"], "119")
+    check("year holidays", r["yearHol"], "24 · 15 on weekdays")
+    check("year substitutes", r["yearSub"], "7 substitute holidays")
+    check("year share", r["yearShare"], "67% working")
+    check("2026 working days", r["y26"], "245")
+    check("2026 days off", r["y26off"], "120")
+    check("2026 holidays", r["y26hol"], "22 · 16 on weekdays")
+    check("2026 substitutes", r["y26sub"], "4 substitute holidays")
+    check("2026 heading", r["y26heading"], "Working days in 2026")
+    check("next holiday set", len(r["next"]) > 0 and len(r["nextWhen"]) > 0, True)
+    check("2027 H1 working days", r["h1"], "122")
+    check("2027 H1 sub", r["h1sub"], "1 Jan 2027 – 30 Jun 2027 · 181 calendar days")
+    check("2027 H1 weekday holidays", r["h1hol"], "7")
+    check("2027 H1 weekend split", r["h1weekend"], "26 + 26")
+    check("2027 H1 days off", r["h1off"], "59")
+    check("2027 H1 weeks", r["h1weeks"], "24.4 weeks")
+    check("Saturday counted", r["sat"], "146")
+    check("Saturday holidays stay off", r["satHol"], "9")
+    check("Saturday days off", r["satOff"], "35")
+    check("April 2027 working days", r["apr"], "22")
+    check("April 2027 holidays", r["aprHol"], "0")
+    check("April 2027 note", r["aprNote"].startswith("No public holiday falls in this range"), True)
+    check("reversed dates guarded", r["reversed"], "–")
+    check("reversed dates message", r["reversedSub"], "The end date is before the start date")
+    check("empty date guarded", r["empty"], "–")
+    check("outside 2026-2027 flagged", "outside 2026" in r["unknownNote"], True)
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

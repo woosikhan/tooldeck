@@ -662,4 +662,302 @@
       svModes[svm].addEventListener("change", svUpdate);
     }
   }
+
+  /* ---------- 7. Korean public holidays & working days ---------- */
+  var wd = $("wd-calc");
+  if (wd) {
+    var WD_MS = 86400000;
+    var WD_MONTH = ["January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"];
+    var WD_DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    /* Public holidays for 2026 and 2027: the days named in 관공서의 공휴일에 관한 규정
+     * (Presidential Decree No. 36290, in force 1 May 2026) and dated by the 2027
+     * 월력요항 published by the Korea AeroSpace Administration on 29 June 2026.
+     * Entry: [ISO date, English name, Korean name, kind] where kind "sub" is a
+     * substitute holiday (대체공휴일) under Article 3 and "election" is an election day.
+     * Sundays are public holidays under Article 2(1) and are handled as weekend days. */
+    var WD_HOLIDAYS = {
+      "2026": [
+        ["2026-01-01", "New Year's Day", "신정", ""],
+        ["2026-02-16", "Seollal holiday", "설날 연휴", ""],
+        ["2026-02-17", "Seollal (Lunar New Year)", "설날", ""],
+        ["2026-02-18", "Seollal holiday", "설날 연휴", ""],
+        ["2026-03-01", "Independence Movement Day", "삼일절", ""],
+        ["2026-03-02", "Substitute holiday (Independence Movement Day)", "대체공휴일", "sub"],
+        ["2026-05-01", "Labour Day", "노동절", ""],
+        ["2026-05-05", "Children's Day", "어린이날", ""],
+        ["2026-05-24", "Buddha's Birthday", "부처님오신날", ""],
+        ["2026-05-25", "Substitute holiday (Buddha's Birthday)", "대체공휴일", "sub"],
+        ["2026-06-03", "Local election day", "전국동시지방선거일", "election"],
+        ["2026-06-06", "Memorial Day", "현충일", ""],
+        ["2026-07-17", "Constitution Day", "제헌절", ""],
+        ["2026-08-15", "Liberation Day", "광복절", ""],
+        ["2026-08-17", "Substitute holiday (Liberation Day)", "대체공휴일", "sub"],
+        ["2026-09-24", "Chuseok holiday", "추석 연휴", ""],
+        ["2026-09-25", "Chuseok (Harvest Festival)", "추석", ""],
+        ["2026-09-26", "Chuseok holiday", "추석 연휴", ""],
+        ["2026-10-03", "National Foundation Day", "개천절", ""],
+        ["2026-10-05", "Substitute holiday (National Foundation Day)", "대체공휴일", "sub"],
+        ["2026-10-09", "Hangul Day", "한글날", ""],
+        ["2026-12-25", "Christmas Day", "기독탄신일", ""]
+      ],
+      "2027": [
+        ["2027-01-01", "New Year's Day", "신정", ""],
+        ["2027-02-06", "Seollal holiday", "설날 연휴", ""],
+        ["2027-02-07", "Seollal (Lunar New Year)", "설날", ""],
+        ["2027-02-08", "Seollal holiday", "설날 연휴", ""],
+        ["2027-02-09", "Substitute holiday (Seollal)", "대체공휴일", "sub"],
+        ["2027-03-01", "Independence Movement Day", "삼일절", ""],
+        ["2027-05-01", "Labour Day", "노동절", ""],
+        ["2027-05-03", "Substitute holiday (Labour Day)", "대체공휴일", "sub"],
+        ["2027-05-05", "Children's Day", "어린이날", ""],
+        ["2027-05-13", "Buddha's Birthday", "부처님오신날", ""],
+        ["2027-06-06", "Memorial Day", "현충일", ""],
+        ["2027-07-17", "Constitution Day", "제헌절", ""],
+        ["2027-07-19", "Substitute holiday (Constitution Day)", "대체공휴일", "sub"],
+        ["2027-08-15", "Liberation Day", "광복절", ""],
+        ["2027-08-16", "Substitute holiday (Liberation Day)", "대체공휴일", "sub"],
+        ["2027-09-14", "Chuseok holiday", "추석 연휴", ""],
+        ["2027-09-15", "Chuseok (Harvest Festival)", "추석", ""],
+        ["2027-09-16", "Chuseok holiday", "추석 연휴", ""],
+        ["2027-10-03", "National Foundation Day", "개천절", ""],
+        ["2027-10-04", "Substitute holiday (National Foundation Day)", "대체공휴일", "sub"],
+        ["2027-10-09", "Hangul Day", "한글날", ""],
+        ["2027-10-11", "Substitute holiday (Hangul Day)", "대체공휴일", "sub"],
+        ["2027-12-25", "Christmas Day", "기독탄신일", ""],
+        ["2027-12-27", "Substitute holiday (Christmas Day)", "대체공휴일", "sub"]
+      ]
+    };
+
+    var wdIdx = {};
+    (function () {
+      for (var y in WD_HOLIDAYS) {
+        if (!Object.prototype.hasOwnProperty.call(WD_HOLIDAYS, y)) continue;
+        var list = WD_HOLIDAYS[y];
+        for (var i = 0; i < list.length; i++) wdIdx[list[i][0]] = list[i];
+      }
+    })();
+
+    var wdParse = function (str) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ""));
+      if (!m) return null;
+      var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      var ms = Date.UTC(y, mo - 1, d);
+      var chk = new Date(ms);
+      if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== d) return null;
+      return ms;
+    };
+
+    var wdIso = function (ms) {
+      var d = new Date(ms);
+      return d.getUTCFullYear() + "-" +
+        (d.getUTCMonth() + 1 < 10 ? "0" : "") + (d.getUTCMonth() + 1) + "-" +
+        (d.getUTCDate() < 10 ? "0" : "") + d.getUTCDate();
+    };
+
+    var wdMed = function (ms) {
+      var d = new Date(ms);
+      return d.getUTCDate() + " " + WD_MONTH[d.getUTCMonth()].slice(0, 3) + " " + d.getUTCFullYear();
+    };
+
+    var wdLong = function (ms) {
+      var d = new Date(ms);
+      return WD_DOW[d.getUTCDay()] + " " + d.getUTCDate() + " " +
+        WD_MONTH[d.getUTCMonth()] + " " + d.getUTCFullYear();
+    };
+
+    /* Count a closed date range. Saturdays count as working days only when asked. */
+    var wdStats = function (startMs, endMs, satWork) {
+      var out = {
+        days: 0, monFri: 0, sat: 0, sun: 0, working: 0,
+        weekdayHolidays: 0, satHolidays: 0, sunHolidays: 0, holidays: [], unknown: 0
+      };
+      for (var t = startMs; t <= endMs; t += WD_MS) {
+        var d = new Date(t);
+        var dow = d.getUTCDay();
+        var year = d.getUTCFullYear();
+        var h = wdIdx[wdIso(t)];
+        out.days++;
+        if (year !== 2026 && year !== 2027) out.unknown++;
+        if (dow === 6) out.sat++;
+        else if (dow === 0) out.sun++;
+        else out.monFri++;
+        if (h) {
+          out.holidays.push([t, h]);
+          if (dow === 0) out.sunHolidays++;
+          else if (dow === 6) out.satHolidays++;
+          else out.weekdayHolidays++;
+        }
+        if (((dow >= 1 && dow <= 5) || (dow === 6 && satWork)) && !h) out.working++;
+      }
+      return out;
+    };
+
+    var wdEmpty = function (msg) {
+      setText("wd-result", "–");
+      setText("wd-result-sub", msg);
+      setText("wd-calendar", "–");
+      setText("wd-weekdays", "–");
+      setText("wd-holiday-days", "–");
+      setText("wd-weekend", "–");
+      setText("wd-off-days", "–");
+      setText("wd-weeks", "–");
+    };
+
+    var wdUpdate = function () {
+      var satEl = wd.querySelector('input[name="wd-sat"]:checked');
+      var satWork = !!(satEl && satEl.value === "yes");
+      var startEl = $("wd-start");
+      var endEl = $("wd-end");
+      var note = $("wd-range-note");
+      var start = wdParse(startEl ? startEl.value : "");
+      var end = wdParse(endEl ? endEl.value : "");
+
+      if (start === null || end === null) {
+        wdEmpty("Enter a start date and an end date");
+        if (note) note.textContent = "Both dates are counted: 1 January to 31 January is 31 calendar days.";
+        return;
+      }
+      if (end < start) {
+        wdEmpty("The end date is before the start date");
+        if (note) note.textContent = "Check the two dates: the range runs from the first date to the second, in that order.";
+        return;
+      }
+      if (Math.round((end - start) / WD_MS) > 3661) {
+        wdEmpty("Choose a range of ten years or less");
+        if (note) note.textContent = "A longer range is a data problem rather than a date problem — split it into years.";
+        return;
+      }
+
+      var r = wdStats(start, end, satWork);
+
+      setText("wd-result", int(r.working));
+      setText("wd-result-sub", wdMed(start) + " – " + wdMed(end) + " · " + int(r.days) + " calendar days");
+      setText("wd-calendar", int(r.days));
+      setText("wd-weekdays", int(r.monFri));
+      setText("wd-holiday-days", int(satWork ? r.weekdayHolidays + r.satHolidays : r.weekdayHolidays));
+      setText("wd-weekend", int(r.sat) + " + " + int(r.sun));
+      setText("wd-off-days", int(r.days - r.working));
+      setText("wd-weeks", (r.working / 5).toFixed(1) + " weeks");
+
+      var resultEl = $("wd-result");
+      if (resultEl) resultEl.className = r.working > 0 ? "value" : "value is-warn";
+
+      if (note) {
+        var parts = [];
+        var shown = 0;
+        for (var i = 0; i < r.holidays.length && shown < 6; i++) {
+          parts.push(wdMed(r.holidays[i][0]) + " — " + r.holidays[i][1][1]);
+          shown++;
+        }
+        var text = "";
+        if (r.holidays.length === 0) {
+          text = "No public holiday falls in this range, so every Monday to Friday in it is a working day" +
+            (satWork ? " and so is every Saturday." : ".");
+        } else {
+          text = r.holidays.length + (r.holidays.length === 1 ? " public holiday falls" : " public holidays fall") +
+            " in this range: " + parts.join(" · ");
+          if (r.holidays.length > shown) text += " and " + (r.holidays.length - shown) + " more";
+          text += ".";
+        }
+        if (r.unknown > 0) {
+          text += " " + int(r.unknown) + " day(s) of this range are outside 2026–2027, so any public holiday there is not counted.";
+        }
+        if (satWork && r.satHolidays > 0) {
+          text += " Saturdays that are public holidays are still days off.";
+        }
+        note.textContent = text;
+      }
+    };
+
+    onInput(["wd-start", "wd-end"], wdUpdate);
+    var wdSat = wd.querySelectorAll('input[name="wd-sat"]');
+    for (var wds = 0; wds < wdSat.length; wds++) {
+      wdSat[wds].addEventListener("change", wdUpdate);
+      wdSat[wds].addEventListener("input", wdUpdate);
+    }
+  }
+
+  /* ---------- 8. Korean working days in a whole year ---------- */
+  var wdYearSec = $("wd-year-sec");
+  if (wdYearSec) {
+    var WD_MONTH_NAME = ["January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"];
+
+    var wdYearUpdate = function () {
+      var el = wdYearSec.querySelector('input[name="wd-year"]:checked');
+      var year = el ? parseInt(el.value, 10) : 2027;
+      var start = Date.UTC(year, 0, 1);
+      var end = Date.UTC(year, 11, 31);
+      var r = wdStats(start, end, false);
+
+      var subs = 0;
+      for (var i = 0; i < r.holidays.length; i++) {
+        if (r.holidays[i][1][3] === "sub") subs++;
+      }
+
+      setText("wd-year-heading", "Working days in " + year);
+      setText("wd-year-working", int(r.working));
+      setText("wd-year-off", int(r.days - r.working));
+      setText("wd-year-holidays", int(r.holidays.length) + " · " + int(r.weekdayHolidays) + " on weekdays");
+      setText("wd-year-sub", int(subs) + (subs === 1 ? " substitute holiday" : " substitute holidays"));
+      setText("wd-year-share", Math.round((r.working / r.days) * 100) + "% working");
+
+      var body = $("wd-month-body");
+      if (body) {
+        var html = "";
+        for (var m = 0; m < 12; m++) {
+          var mStart = Date.UTC(year, m, 1);
+          var mEnd = Date.UTC(year, m + 1, 0);
+          var mr = wdStats(mStart, mEnd, false);
+          html += "<tr><td>" + WD_MONTH_NAME[m] + "</td><td>" + int(mr.days) + "</td><td>" +
+            int(mr.sat + mr.sun) + "</td><td>" + int(mr.weekdayHolidays) + "</td><td>" +
+            int(mr.working) + "</td></tr>";
+        }
+        html += "<tr><td><strong>Year</strong></td><td><strong>" + int(r.days) + "</strong></td><td><strong>" +
+          int(r.sat + r.sun) + "</strong></td><td><strong>" + int(r.weekdayHolidays) + "</strong></td><td><strong>" +
+          int(r.working) + "</strong></td></tr>";
+        body.innerHTML = html;
+      }
+
+      var note = $("wd-year-note");
+      if (note) {
+        note.textContent = year + " has " + int(r.holidays.length) + " named public holidays, " +
+          int(r.weekdayHolidays) + " of them on a Monday to Friday, and " + int(r.days - r.working) +
+          " days off in a five-day week. Sundays are public holidays too, which is why they are counted once, as weekends.";
+      }
+    };
+
+    var wdYearRadios = wdYearSec.querySelectorAll('input[name="wd-year"]');
+    for (var wyr = 0; wyr < wdYearRadios.length; wyr++) {
+      wdYearRadios[wyr].addEventListener("change", wdYearUpdate);
+      wdYearRadios[wyr].addEventListener("input", wdYearUpdate);
+    }
+    wdYearUpdate();
+  }
+
+  /* ---------- Next public holiday (countdown line) ---------- */
+  if (wd || wdYearSec) {
+    (function () {
+      var now = new Date();
+      var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      var best = null;
+      for (var key in wdIdx) {
+        if (!Object.prototype.hasOwnProperty.call(wdIdx, key)) continue;
+        var ms = wdParse(key);
+        if (ms === null || ms < today) continue;
+        if (best === null || ms < best.ms) best = { ms: ms, item: wdIdx[key] };
+      }
+      if (best) {
+        var gap = Math.round((best.ms - today) / WD_MS);
+        setText("wd-next", best.item[1] + " (" + best.item[2] + ")");
+        setText("wd-next-when", wdLong(best.ms) + (gap === 0 ? " · today" : " · in " + int(gap) + (gap === 1 ? " day" : " days")));
+      } else {
+        setText("wd-next", "—");
+        setText("wd-next-when", "This list covers 2026 and 2027 only");
+      }
+    })();
+  }
 })();
