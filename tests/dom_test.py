@@ -640,6 +640,84 @@ def main():
     check("empty date guarded", r["empty"], "–")
     check("outside 2026-2027 flagged", "outside 2026" in r["unknownNote"], True)
 
+    print("Korea salary after tax calculator")
+    ns_page = os.path.join(ROOT, "korea-net-salary-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      out.result = __get('ns-result');
+      out.sub = __get('ns-result-sub');
+      out.gross = __get('ns-gross');
+      out.taxable = __get('ns-taxable');
+      out.nps = __get('ns-nps');
+      out.health = __get('ns-health');
+      out.ltc = __get('ns-ltc');
+      out.emp = __get('ns-emp');
+      out.tax = __get('ns-income-tax');
+      out.local = __get('ns-local-tax');
+      out.deducted = __get('ns-deducted');
+      out.annualNet = __get('ns-annual-net');
+      out.base = __get('ns-base');
+      out.marginal = __get('ns-marginal');
+      out.effective = __get('ns-effective');
+      out.cap = __get('ns-table-cap');
+      out.table = document.getElementById('ns-table-body').innerHTML;
+      __set('ns-dependents', '2');
+      out.dep2 = __get('ns-result');
+      out.dep2tax = __get('ns-income-tax');
+      __set('ns-dependents', '1');
+      __set('ns-nontax', '0');
+      out.noAllow = __get('ns-result');
+      __set('ns-nontax', '200000');
+      __checkRadio('ns-mode-monthly');
+      out.modeValue = document.getElementById('ns-amount').value;
+      out.modeResult = __get('ns-result');
+      __set('ns-amount', '2000000');
+      out.lowResult = __get('ns-result');
+      out.lowNote = __get('ns-note');
+      __set('ns-amount', '8333333');
+      out.capped = __get('ns-nps');
+      __checkRadio('ns-mode-annual');
+      out.backValue = document.getElementById('ns-amount').value;
+      __set('ns-amount', '0');
+      out.zero = __get('ns-result');
+      out.zeroSub = __get('ns-result-sub');
+      return out;
+    })()
+    """
+    r = run(ns_page, script)
+    check("take-home a month", r["result"], "₩2,912,440")
+    check("take-home sub", r["sub"],
+          "a month · ₩34,949,281 a year · 87.4% of ₩40,000,000 before tax")
+    check("monthly gross", r["gross"], "₩3,333,333")
+    check("taxable pay", r["taxable"], "₩3,133,333")
+    check("national pension", r["nps"], "−₩148,810")
+    check("health insurance", r["health"], "−₩112,640")
+    check("long-term care", r["ltc"], "−₩14,800")
+    check("employment insurance", r["emp"], "−₩28,200")
+    check("income tax a month", r["tax"], "−₩105,858")
+    check("local income tax", r["local"], "−₩10,586")
+    check("total taken off", r["deducted"], "−₩420,893")
+    check("take-home for the year", r["annualNet"], "₩34,949,281")
+    check("tax base", r["base"], "₩21,556,600")
+    check("marginal rate", r["marginal"], "15%")
+    check("tax on gross", r["effective"], "3.5% of gross")
+    check("table caption", r["cap"], "1 dependent · ₩200,000 a month tax free · 2026 rates")
+    check("table has ₩30m row", "₩2,245,120" in r["table"], True)
+    check("table has ₩100m row", "₩6,587,100" in r["table"], True)
+    check("table has 10 rows", r["table"].count("<tr>"), 10)
+    check("two dependents", r["dep2"], "₩2,933,065")
+    check("two dependents tax", r["dep2tax"], "−₩87,108")
+    check("no tax-free allowance", r["noAllow"], "₩2,866,406")
+    check("mode switch converts", r["modeValue"], "3333333")
+    check("mode switch keeps result", r["modeResult"].startswith("₩2,912,4"), True)
+    check("24m take-home", r["lowResult"], "₩1,810,821")
+    check("standard credit chosen", "standard tax credit" in r["lowNote"], True)
+    check("pension capped", r["capped"], "−₩313,020")
+    check("mode switch back multiplies", r["backValue"], "99999996")
+    check("zero salary guarded", r["zero"], "–")
+    check("zero salary message", r["zeroSub"], "Enter a salary to start")
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

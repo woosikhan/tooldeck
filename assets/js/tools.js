@@ -960,4 +960,221 @@
       }
     })();
   }
+
+  /* ---------- 8. Korea salary after tax (연봉 실수령액) ---------- */
+  var ns = $("ns-calc");
+  if (ns) {
+    /* 2026 rates: NPS 9.5% (employee 4.75%, base capped 6,590,000 from 2026-07-01),
+       health 7.19% (employee 3.595%), long-term care 13.14% of the health premium,
+       employment insurance 1.8% (employee 0.9%). Payroll rounds each down to 10 won. */
+    var NS_NPS = 0.0475, NS_NPS_HI = 6590000, NS_NPS_LO = 410000,
+      NS_HEALTH = 0.03595, NS_LTC = 0.1314, NS_EMP = 0.009;
+    var NS_BRACKETS = [
+      [14000000, 0.06, 0],
+      [50000000, 0.15, 1260000],
+      [88000000, 0.24, 5760000],
+      [150000000, 0.35, 15440000],
+      [300000000, 0.38, 19940000],
+      [500000000, 0.40, 25940000],
+      [1000000000, 0.42, 35940000],
+      [Infinity, 0.45, 65940000]
+    ];
+    var NS_TABLE = [24000000, 30000000, 36000000, 40000000, 45000000,
+      50000000, 60000000, 70000000, 80000000, 100000000];
+
+    var nsTen = function (v) { return Math.floor(v / 10) * 10; };
+
+    var nsWon = function (v) {
+      if (!isFinite(v)) return "–";
+      return (v < 0 ? "−₩" : "₩") + Math.round(Math.abs(v)).toLocaleString("en-US");
+    };
+
+    var nsWork = function (g) {
+      var d;
+      if (g <= 5000000) d = g * 0.7;
+      else if (g <= 15000000) d = 3500000 + (g - 5000000) * 0.4;
+      else if (g <= 45000000) d = 7500000 + (g - 15000000) * 0.15;
+      else if (g <= 100000000) d = 12000000 + (g - 45000000) * 0.05;
+      else d = 14750000 + (g - 100000000) * 0.02;
+      return Math.min(d, 20000000);
+    };
+
+    var nsBracket = function (base) {
+      for (var i = 0; i < NS_BRACKETS.length; i++) {
+        if (base <= NS_BRACKETS[i][0]) return NS_BRACKETS[i];
+      }
+      return NS_BRACKETS[NS_BRACKETS.length - 1];
+    };
+
+    /* 소득세법 제59조②: the wage-earner credit is capped by 총급여. */
+    var nsLimit = function (g) {
+      if (g <= 33000000) return 740000;
+      if (g <= 70000000) return Math.max(740000 - (g - 33000000) * 0.008, 660000);
+      if (g <= 120000000) return Math.max(660000 - (g - 70000000) * 0.5, 500000);
+      return Math.max(500000 - (g - 120000000) * 0.5, 200000);
+    };
+
+    var nsCreditOf = function (calc) {
+      return calc <= 1300000 ? calc * 0.55 : 715000 + (calc - 1300000) * 0.3;
+    };
+
+    var nsModel = function (gross, nonTax, dep) {
+      var taxable = Math.max(0, gross - nonTax);
+      var npsBase = Math.min(Math.max(Math.floor(taxable / 1000) * 1000, NS_NPS_LO), NS_NPS_HI);
+      var nps = nsTen(npsBase * NS_NPS);
+      var health = nsTen(taxable * NS_HEALTH);
+      var ltc = nsTen(health * NS_LTC);
+      var emp = nsTen(taxable * NS_EMP);
+      var g = taxable * 12;
+      var work = nsWork(g);
+      var income = Math.max(0, g - work);
+      var pension = nps * 12;
+      var premiums = (health + ltc + emp) * 12;
+
+      /* Two lawful routes: deduct the health/care/employment premiums you paid, or
+         take the 130,000 standard tax credit instead. The lower tax wins. */
+      var route = function (usePremiums, useStandard) {
+        var base = Math.max(0, income - 1500000 * dep - pension - (usePremiums ? premiums : 0));
+        var br = nsBracket(base);
+        var calc = Math.max(0, base * br[1] - br[2]);
+        var credit = Math.min(nsCreditOf(calc), nsLimit(g));
+        var owed = Math.max(0, calc - credit - (useStandard ? 130000 : 0));
+        return { base: base, rate: br[1], calc: calc, credit: credit, owed: owed };
+      };
+      var a = route(true, false);
+      var b = route(false, true);
+      var pick = a.owed <= b.owed ? a : b;
+      var method = a.owed <= b.owed ? "premiums" : "standard";
+
+      return {
+        gross: gross,
+        taxable: taxable,
+        annualGross: g,
+        nps: nps, health: health, ltc: ltc, emp: emp,
+        insTotal: nps + health + ltc + emp,
+        work: work,
+        income: income,
+        base: pick.base,
+        rate: pick.rate,
+        calc: pick.calc,
+        credit: pick.credit,
+        method: method,
+        incomeTax: Math.round(pick.owed),
+        localTax: Math.round(pick.owed * 0.1),
+        capped: Math.floor(taxable / 1000) * 1000 > NS_NPS_HI,
+        floored: taxable > 0 && taxable < NS_NPS_LO
+      };
+    };
+
+    var nsModeNow = function () {
+      var el = ns.querySelector('input[name="ns-mode"]:checked');
+      return el ? el.value : "annual";
+    };
+
+    var nsUpdate = function () {
+      var mode = nsModeNow();
+      var amount = Math.max(0, num($("ns-amount"), 0));
+      var nonTax = Math.max(0, num($("ns-nontax"), 0));
+      var dep = Math.max(1, Math.min(6, Math.round(num($("ns-dependents"), 1))));
+      var monthlyGross = mode === "annual" ? amount / 12 : amount;
+      var resultEl = $("ns-result");
+      var subEl = $("ns-result-sub");
+      var note = $("ns-note");
+
+      if (monthlyGross <= 0) {
+        if (resultEl) resultEl.textContent = "–";
+        if (subEl) subEl.textContent = "Enter a salary to start";
+        var blank = ["ns-gross", "ns-taxable", "ns-nps", "ns-health", "ns-ltc", "ns-emp",
+          "ns-income-tax", "ns-local-tax", "ns-deducted", "ns-annual-net", "ns-base",
+          "ns-marginal", "ns-effective"];
+        for (var z = 0; z < blank.length; z++) setText(blank[z], "–");
+        if (note) note.textContent = "Pension, health, care and employment insurance, then income tax and the 10% local income tax — all at 2026 rates.";
+        return;
+      }
+
+      var r = nsModel(monthlyGross, nonTax, dep);
+      var taxMonthly = (r.incomeTax + r.localTax) / 12;
+      var netMonthly = monthlyGross - r.insTotal - taxMonthly;
+      var annualGross = monthlyGross * 12;
+      var share = annualGross > 0 ? Math.round((netMonthly / monthlyGross) * 1000) / 10 : 0;
+
+      if (resultEl) resultEl.textContent = nsWon(netMonthly);
+      if (subEl) {
+        subEl.textContent = "a month · " + nsWon(netMonthly * 12) + " a year · " +
+          share + "% of " + nsWon(annualGross) + " before tax";
+      }
+
+      setText("ns-gross", nsWon(monthlyGross));
+      setText("ns-taxable", nsWon(r.taxable));
+      setText("ns-nps", "−" + nsWon(r.nps));
+      setText("ns-health", "−" + nsWon(r.health));
+      setText("ns-ltc", "−" + nsWon(r.ltc));
+      setText("ns-emp", "−" + nsWon(r.emp));
+      setText("ns-income-tax", "−" + nsWon(r.incomeTax / 12));
+      setText("ns-local-tax", "−" + nsWon(r.localTax / 12));
+      setText("ns-deducted", "−" + nsWon(r.insTotal + taxMonthly));
+      setText("ns-annual-net", nsWon(netMonthly * 12));
+      setText("ns-base", nsWon(r.base));
+      setText("ns-marginal", Math.round(r.rate * 100) + "%");
+      setText("ns-effective", annualGross > 0
+        ? (Math.round(((r.incomeTax + r.localTax) / annualGross) * 1000) / 10) + "% of gross"
+        : "–");
+
+      if (note) {
+        var parts = [];
+        if (r.incomeTax + r.localTax === 0) {
+          parts.push("At this salary the deductions leave no income tax at all — only the four insurances come off. " +
+            "The basic deduction, the pension you pay and the wage-earner credit cover the whole bill.");
+        } else if (r.method === "standard") {
+          parts.push("At this salary the ₩130,000 standard tax credit saves more than deducting the insurance premiums does, so the estimate takes the credit and leaves the premiums in the tax base.");
+        } else {
+          parts.push("Deducting the insurance premiums you paid saves more than the ₩130,000 standard tax credit here, so the premiums come out of the tax base and the credit is not used — Korean payroll settles it the same way, whichever is cheaper.");
+        }
+        if (r.capped) {
+          parts.push("National pension is capped: the base stops at ₩6,590,000, so the pension line stays at ₩313,020 however high the salary goes.");
+        }
+        if (r.floored) {
+          parts.push("The pension base is below the ₩410,000 floor, so it is charged on ₩410,000 — ₩19,470 a month.");
+        }
+        parts.push("Income tax here is the tax for the whole year divided by twelve, which is what the year-end settlement finally charges. Your payslip withholds the 간이세액표 amount instead — a prepayment that can be a little higher or lower.");
+        note.textContent = parts.join(" ");
+      }
+
+      var body = $("ns-table-body");
+      if (body) {
+        var html = "";
+        for (var t = 0; t < NS_TABLE.length; t++) {
+          var annual = NS_TABLE[t];
+          var row = nsModel(annual / 12, nonTax, dep);
+          var rowTax = (row.incomeTax + row.localTax) / 12;
+          var rowNet = annual / 12 - row.insTotal - rowTax;
+          html += "<tr><td>" + nsWon(annual) + "</td><td>" + nsWon(annual / 12) + "</td><td>−" +
+            nsWon(row.insTotal) + "</td><td>−" + nsWon(rowTax) + "</td><td><strong>" +
+            nsWon(rowNet) + "</strong></td><td>" + Math.round((rowNet / (annual / 12)) * 100) + "%</td></tr>";
+        }
+        body.innerHTML = html;
+      }
+      setText("ns-table-cap", dep + (dep === 1 ? " dependent" : " dependents") +
+        " · " + nsWon(nonTax) + " a month tax free · 2026 rates");
+    };
+
+    /* Switching the pay basis keeps the number: it converts instead of resetting. */
+    var nsLastMode = nsModeNow();
+    var nsModeRadios = ns.querySelectorAll('input[name="ns-mode"]');
+    for (var nm = 0; nm < nsModeRadios.length; nm++) {
+      nsModeRadios[nm].addEventListener("change", function () {
+        var now = nsModeNow();
+        if (now !== nsLastMode) {
+          var v = Math.max(0, num($("ns-amount"), 0));
+          if ($("ns-amount")) {
+            $("ns-amount").value = String(now === "monthly" ? Math.round(v / 12) : Math.round(v * 12));
+          }
+          nsLastMode = now;
+        }
+        nsUpdate();
+      });
+    }
+    onInput(["ns-amount", "ns-nontax", "ns-dependents"], nsUpdate);
+    nsUpdate();
+  }
 })();

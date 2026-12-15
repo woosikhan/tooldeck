@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Salary After Tax Calculator 2026 — 연봉 실수령액 (Net Pay)</title>
+<meta name="description" content="From an annual or monthly salary, see what a Korean payslip keeps: national pension, health and long-term care insurance, employment insurance, income tax and the 10% local tax at 2026 rates. Free, instant, no signup.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/korea-net-salary-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Korea salary after tax calculator — what a 2026 payslip keeps">
+<meta property="og:description" content="₩40,000,000 a year leaves about ₩2,912,000 a month after the four insurances, income tax and the local tax. Work out your own figure at 2026 rates.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/korea-net-salary-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea salary after tax calculator 2026 (연봉 실수령액)">
+<meta name="twitter:description" content="Pension, health, long-term care, employment insurance, income tax and local tax — what a Korean salary really pays out at 2026 rates.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261215a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Salary After Tax Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/korea-net-salary-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Turn a Korean annual or monthly salary into take-home pay at 2026 rates: national pension, health and long-term care insurance, employment insurance, income tax and local income tax, with every step of the arithmetic shown.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much is taken out of a ₩40,000,000 salary in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "About ₩420,900 a month at 2026 rates for a single person with a ₩200,000 monthly meal allowance: ₩304,450 of national pension, health, long-term care and employment insurance, plus ₩116,443 of income tax and local income tax. That leaves ₩2,912,440 a month, or ₩34,949,281 over the year — 87.4% of the salary." }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is this different from my payslip?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Korean employers withhold income tax by the 근로소득 간이세액표, a table that is a prepayment, not the final bill. This calculator works out the tax you actually owe for the year and divides it by twelve. The two can differ by tens of thousands of won a month in either direction, and the year-end settlement in February trues it up — a refund if too much was withheld, an extra payment if too little. You can ask payroll to withhold 80% or 120% of the table amount." }
+    },
+    {
+      "@type": "Question",
+      "name": "What does 실수령액 mean?",
+      "acceptedAnswer": { "@type": "Answer", "text": "실수령액 is the amount that reaches your bank account — 세전 급여 (gross pay) minus the four insurances, income tax and local income tax. Koreans usually quote a salary as 연봉, the annual gross figure, so 실수령액 is the number that answers \"what will I actually live on each month?\"." }
+    },
+    {
+      "@type": "Question",
+      "name": "How much of a Korean salary is tax free?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A meal allowance (식대) of up to ₩200,000 a month is not taxed and not counted for the four insurances, and a car allowance for business driving of up to ₩200,000 a month is treated the same way. Beyond those, everything is taxable, but the annual tax is calculated after a work deduction, a ₩1,500,000 basic deduction per person, the national pension you paid and a wage-earner tax credit." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do foreign employees working in Korea pay the same deductions?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Income tax and the local income tax are the same for everyone resident in Korea. Health and long-term care insurance are compulsory at workplaces. National pension is where foreigners differ: under a social security agreement, or where you are covered by a pension scheme at home, you may be exempt — ask your employer's payroll, because this calculator always charges it. The 2026 employee rates are 4.75% pension, 3.595% health, 0.4724% long-term care and 0.9% employment insurance." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is severance pay included in a Korean annual salary?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Usually not — a contract will say 퇴직금 별도 (severance separate) or 퇴직금 포함 (severance included). If the annual figure includes it, the monthly salary is the annual figure divided by 13, not 12, and every deduction scales with it. Korean severance is one month of average pay per year of service, and it is paid on top of the monthly salary when the employment ends." }
+    },
+    {
+      "@type": "Question",
+      "name": "What changes in 2027?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The national pension rate goes up. The 2025 pension reform raised the total rate by 0.5 percentage points a year for eight years, from 9% in 2025 to 13% in 2033, so from January 2027 the employee share is 5.00% and the employer's is 5.00%. On a ₩40,000,000 salary that is about ₩7,840 more a month out of the employee's pay. Health insurance, long-term care and the tax brackets are unchanged for 2027 so far." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Salary after tax</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Korea salary after tax calculator</h1>
+      <p class="lead">A Korean job offer quotes 연봉 — the yearly figure before anything is taken off. What reaches the account is 실수령액: the salary minus national pension, health insurance, long-term care, employment insurance, income tax and the local income tax. Enter either figure below and every line comes out separately, at the 2026 rates. A ₩40,000,000 salary pays out about <strong>₩2,912,000 a month</strong> for a single person claiming the usual ₩200,000 meal allowance.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="ns-calc" class="tool" aria-label="Korea salary after tax calculator">
+      <div class="panel">
+        <div class="field">
+          <span class="label" id="ns-mode-label">What do you know?</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="ns-mode-label">
+            <input type="radio" name="ns-mode" id="ns-mode-annual" value="annual" checked>
+            <label for="ns-mode-annual">Annual salary</label>
+            <input type="radio" name="ns-mode" id="ns-mode-monthly" value="monthly">
+            <label for="ns-mode-monthly">Monthly salary</label>
+          </div>
+          <span class="hint">Switching converts the figure you typed, so ₩40,000,000 a year becomes ₩3,333,333 a month rather than starting over.</span>
+        </div>
+
+        <div class="field">
+          <label for="ns-amount">Salary before tax <span class="hint" style="display:inline;font-weight:400">(₩ per year or per month)</span></label>
+          <div class="input-group">
+            <input type="number" id="ns-amount" value="40000000" min="0" step="10000" inputmode="numeric">
+            <span class="affix">₩</span>
+          </div>
+          <span class="hint">The gross figure on the contract: basic salary plus every regular allowance, before deductions. A bonus paid once or twice a year is not in this number — add a twelfth of it to see its effect.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="ns-dependents">People supported <span class="hint" style="display:inline;font-weight:400">(including you)</span></label>
+            <select id="ns-dependents">
+              <option value="1" selected>1 — just me</option>
+              <option value="2">2 — me and one more</option>
+              <option value="3">3 — me and two more</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+            <span class="hint">Each person gives a ₩1,500,000 deduction from the year's taxable income, so a spouse or a parent with income under ₩1,000,000 a year is worth about ₩225,000 of tax at a 15% rate. It does not change the four insurances.</span>
+          </div>
+          <div class="field">
+            <label for="ns-nontax">Tax-free allowance each month <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+            <div class="input-group">
+              <input type="number" id="ns-nontax" value="200000" min="0" step="10000" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+            <span class="hint">Most Korean payslips carry 식대, a meal allowance of up to ₩200,000 a month, which is left out of both the tax and the insurances. Enter 0 if your contract has no tax-free element.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">What reaches your account</span>
+          <div class="value" id="ns-result">₩2,912,440</div>
+          <span class="sub" id="ns-result-sub">a month · ₩34,949,281 a year · 87.4% of ₩40,000,000 before tax</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Gross pay a month</span><span class="v" id="ns-gross">₩3,333,333</span></li>
+          <li><span class="k">Taxable pay a month</span><span class="v" id="ns-taxable">₩3,133,333</span></li>
+          <li><span class="k">National pension 4.75%</span><span class="v" id="ns-nps">−₩148,810</span></li>
+          <li><span class="k">Health insurance 3.595%</span><span class="v" id="ns-health">−₩112,640</span></li>
+          <li><span class="k">Long-term care 13.14% of health</span><span class="v" id="ns-ltc">−₩14,800</span></li>
+          <li><span class="k">Employment insurance 0.9%</span><span class="v" id="ns-emp">−₩28,200</span></li>
+          <li><span class="k">Income tax (year ÷ 12)</span><span class="v" id="ns-income-tax">−₩105,858</span></li>
+          <li><span class="k">Local income tax 10%</span><span class="v" id="ns-local-tax">−₩10,586</span></li>
+          <li><span class="k">Taken off a month</span><span class="v" id="ns-deducted">−₩420,893</span></li>
+          <li><span class="k">Take-home for the year</span><span class="v" id="ns-annual-net">₩34,949,281</span></li>
+          <li><span class="k">Tax base (과세표준)</span><span class="v" id="ns-base">₩21,556,600</span></li>
+          <li><span class="k">Top tax rate / tax on gross</span><span class="v"><span id="ns-marginal">15%</span> · <span id="ns-effective">3.5% of gross</span></span></li>
+        </ul>
+        <div class="note" id="ns-note">Deducting the insurance premiums you paid saves more than the ₩130,000 standard tax credit here, so the premiums come out of the tax base. Income tax is the tax for the whole year divided by twelve — what the year-end settlement finally charges, not the table your payslip withholds.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="ns-table-sec" class="tool" aria-label="Take-home pay by salary">
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Take-home pay at different salaries</span>
+          <div class="value" style="font-size:1.15rem">Salary → what is left each month</div>
+          <span class="sub" id="ns-table-cap">1 dependent · ₩200,000 a month tax free · 2026 rates</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Annual salary</th><th>Gross a month</th><th>Four insurances</th><th>Income + local tax</th><th>Take-home a month</th><th>Kept</th></tr>
+            </thead>
+            <tbody id="ns-table-body">
+              <tr><td>₩24,000,000</td><td>₩2,000,000</td><td>−₩174,900</td><td>−₩14,279</td><td><strong>₩1,810,821</strong></td><td>91%</td></tr>
+              <tr><td>₩30,000,000</td><td>₩2,500,000</td><td>−₩223,490</td><td>−₩31,390</td><td><strong>₩2,245,120</strong></td><td>90%</td></tr>
+              <tr><td>₩36,000,000</td><td>₩3,000,000</td><td>−₩272,070</td><td>−₩72,103</td><td><strong>₩2,655,827</strong></td><td>89%</td></tr>
+              <tr><td>₩40,000,000</td><td>₩3,333,333</td><td>−₩304,450</td><td>−₩116,443</td><td><strong>₩2,912,440</strong></td><td>87%</td></tr>
+              <tr><td>₩45,000,000</td><td>₩3,750,000</td><td>−₩344,940</td><td>−₩171,867</td><td><strong>₩3,233,193</strong></td><td>86%</td></tr>
+              <tr><td>₩50,000,000</td><td>₩4,166,667</td><td>−₩385,400</td><td>−₩227,496</td><td><strong>₩3,553,770</strong></td><td>85%</td></tr>
+              <tr><td>₩60,000,000</td><td>₩5,000,000</td><td>−₩466,430</td><td>−₩344,752</td><td><strong>₩4,188,818</strong></td><td>84%</td></tr>
+              <tr><td>₩70,000,000</td><td>₩5,833,333</td><td>−₩547,360</td><td>−₩462,023</td><td><strong>₩4,823,950</strong></td><td>83%</td></tr>
+              <tr><td>₩80,000,000</td><td>₩6,666,667</td><td>−₩628,340</td><td>−₩634,625</td><td><strong>₩5,403,702</strong></td><td>81%</td></tr>
+              <tr><td>₩100,000,000</td><td>₩8,333,333</td><td>−₩717,020</td><td>−₩1,029,213</td><td><strong>₩6,587,100</strong></td><td>79%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">The table follows the two settings above — the people supported and the tax-free allowance — so raising a dependent or adding a meal allowance moves every row. The share you keep falls as the salary rises, because each tax bracket takes a larger slice of the pay above its threshold and, from ₩6,590,000 a month, the pension stops growing altogether.</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>What comes off a Korean salary</h2>
+    <p>Six lines are taken off a normal Korean payslip, and they are worked out in a fixed order. The four insurances are percentages of the pay, each rounded down to the last ten won; the income tax is an annual calculation, and the local income tax is simply a tenth of it.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Line</th><th>Employee pays</th><th>Employer pays</th><th>Charged on</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>National pension (국민연금)</td><td>4.75%</td><td>4.75%</td><td>Pay up to ₩6,590,000 a month (floor ₩410,000)</td></tr>
+          <tr><td>Health insurance (건강보험)</td><td>3.595%</td><td>3.595%</td><td>All pay — the total rate is 7.19%</td></tr>
+          <tr><td>Long-term care (장기요양보험)</td><td>13.14% of the health premium</td><td>13.14% of it</td><td>Attached to the health premium, not to pay</td></tr>
+          <tr><td>Employment insurance (고용보험)</td><td>0.9%</td><td>0.9%, plus 0.25–0.85% for job-security programmes</td><td>All pay — the unemployment-benefit rate is 1.8% in total</td></tr>
+          <tr><td>Industrial accident (산재보험)</td><td>nothing</td><td>by industry, around 0.7–3%</td><td>The employer pays it alone</td></tr>
+          <tr><td>Income tax (소득세)</td><td>6–45% on the annual tax base</td><td>—</td><td>Paid monthly as an estimate, settled in February</td></tr>
+          <tr><td>Local income tax (지방소득세)</td><td>10% of the income tax</td><td>—</td><td>Same base, one tenth of the line above</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The employee's four insurances add up to <strong>9.7174%</strong> of taxable pay, so the pension, health, care and employment lines together take about one month's pay out of every ten. The employer pays roughly the same again on top, which is why the true cost of a hire in Korea is closer to 120% of the salary — that money never appears on a payslip, and none of it reaches the employee.</p>
+
+    <h2>How the income tax is worked out, step by step</h2>
+    <p>Income tax is the only line that needs a calculation rather than a percentage. It is assessed on the whole year, in this order, and every figure below is the one the calculator uses.</p>
+    <ol>
+      <li><strong>총급여 — total pay.</strong> The year's gross pay minus the tax-free allowances. For a ₩40,000,000 salary with a ₩200,000 meal allowance that is ₩40,000,000 − ₩2,400,000 = ₩37,600,000.</li>
+      <li><strong>근로소득공제 — work deduction.</strong> 70% of the first ₩5,000,000, 40% of the next ₩10,000,000, 15% up to ₩45,000,000, 5% up to ₩100,000,000 and 2% above that, capped at ₩20,000,000. On ₩37,600,000 it is ₩7,500,000 + 15% of ₩22,600,000 = ₩10,890,000, leaving 근로소득금액 of ₩26,710,000.</li>
+      <li><strong>Deductions.</strong> ₩1,500,000 per person supported, plus the national pension actually paid (₩1,785,720 for the year at this salary), plus the health, care and employment premiums paid (₩1,867,680). That is ₩5,153,400, so the 과세표준 — tax base — is ₩21,556,600.</li>
+      <li><strong>Tax rate.</strong> 6% up to ₩14,000,000, 15% up to ₩50,000,000, 24% up to ₩88,000,000, then 35%, 38%, 40%, 42% and 45%. ₩21,556,600 × 15% − ₩1,260,000 = <strong>₩1,973,490</strong>.</li>
+      <li><strong>근로소득세액공제 — wage-earner credit.</strong> 55% of the tax if it is under ₩1,300,000, otherwise ₩715,000 plus 30% of the excess, and capped by total pay: ₩740,000 below ₩33,000,000, falling to ₩660,000 by ₩43,000,000, ₩500,000 by ₩70,000,000 and ₩200,000 at the top. Here the cap is ₩740,000 − 0.8% of ₩4,600,000 = ₩703,200, so ₩1,270,290 remains.</li>
+      <li><strong>Local income tax.</strong> 10% of ₩1,270,290 is ₩127,029, making ₩1,397,319 for the year — <strong>₩116,443 a month</strong>.</li>
+    </ol>
+    <p>One choice sits inside step 3. The law gives either the health, care and employment premiums as a deduction <em>or</em> a flat ₩130,000 standard tax credit (표준세액공제), not both. At most salaries the premiums are worth more — at ₩40,000,000 they save about ₩280,000 of tax against ₩130,000 — but at a low salary the credit wins, and the calculator takes whichever produces less tax, as payroll software does.</p>
+
+    <h2>Why your payslip will not match this number</h2>
+    <p>Korean payroll does not withhold the tax in step 4 above. It withholds the figure printed in the 근로소득 간이세액표, a table indexed by monthly pay and the number of people supported, built to land close to the final bill for a typical household. The table smooths: it under-withholds some salaries and over-withholds others, so at the year-end settlement in February the difference is refunded or collected.</p>
+    <p>At ₩30,000,000 the table withholds ₩29,160 of income tax a month and the settled figure here is ₩28,536 — a refund of a few thousand won a year. At ₩40,000,000 the table withholds ₩84,620 and the settled figure is ₩105,858, so a single person claiming nothing but the basic deduction should expect to pay in about ₩280,000 at the settlement (₩255,000 of it national tax). Two things change that: any credit-card, medical, education or rent spending you claim in January lowers the settled tax, and you may ask payroll to withhold 80% or 120% of the table amount (소득세 원천징수 비율) so that February is neither a windfall nor a bill.</p>
+
+    <h2>A worked example: ₩40,000,000, one person, ₩200,000 meal allowance</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Figure</th></tr></thead>
+        <tbody>
+          <tr><td>Monthly gross pay</td><td>₩3,333,333</td></tr>
+          <tr><td>Taxable pay after the meal allowance</td><td>₩3,133,333</td></tr>
+          <tr><td>National pension 4.75%</td><td>₩148,810</td></tr>
+          <tr><td>Health insurance 3.595%</td><td>₩112,640</td></tr>
+          <tr><td>Long-term care, 13.14% of the health premium</td><td>₩14,800</td></tr>
+          <tr><td>Employment insurance 0.9%</td><td>₩28,200</td></tr>
+          <tr><td>Income tax, ₩1,270,290 a year</td><td>₩105,858</td></tr>
+          <tr><td>Local income tax, ₩127,029 a year</td><td>₩10,586</td></tr>
+          <tr><td><strong>Take-home a month</strong></td><td><strong>₩2,912,440</strong></td></tr>
+          <tr><td>Take-home over the year</td><td>₩34,949,281</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The employer's side of the same salary, for anyone pricing a hire: 4.75% pension, 3.595% health, 0.4724% care and 1.15% employment insurance adds about ₩312,000 a month, plus industrial accident insurance by industry and a severance provision of one month's pay per year of service — around another ₩278,000 a month. The salary costs the company roughly ₩3,920,000 a month, and the employee sees ₩2,912,000 of it.</p>
+
+    <h2>If you are not Korean</h2>
+    <ul>
+      <li><strong>The tax is the same.</strong> A resident of Korea pays the same income tax and local income tax whether the salary is paid in won or abroad, and health insurance is compulsory at any workplace.</li>
+      <li><strong>The pension may not be.</strong> Foreign employees from countries with a social security agreement, or who are covered by a pension scheme at home, can be exempt from the national pension — the 4.75% line then disappears and take-home pay rises by that amount. Payroll knows whether the exemption applies to you; this calculator always charges it.</li>
+      <li><strong>Check what the contract calls the salary.</strong> 퇴직금 별도 means severance comes on top of the annual figure; 퇴직금 포함 means the annual figure already carries it and the monthly salary is the annual figure divided by 13. Korean severance is one month of average pay for each year of service.</li>
+      <li><strong>Ask for the meal allowance separately.</strong> A contract that pays ₩200,000 as 식대 keeps about ₩46,000 a month more in your pocket than the same ₩200,000 folded into basic salary, because the allowance sits outside both the insurances and the tax.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> It charges the four insurances at the standard workplace rates, the basic deduction, the pension and premium deductions and the wage-earner credit — and nothing else. It does not know about the child tax credit (₩250,000 for one child aged 9 or over, ₩550,000 for two), credit-card and debit-card spending deductions, medical, education, insurance or monthly-rent credits, housing-savings deductions, a second income, or a bonus paid unevenly through the year. Each of those lowers the settled tax and raises take-home pay. It also assumes the pension is charged on this salary, which for a foreign employee under a social security agreement it may not be. Treat the figure as a close planning estimate, not a payslip and not tax advice.</p>
+    </div>
+
+    <h2>Sources for the 2026 figures</h2>
+    <p>The rates are the ones in force for pay from January 2026. National pension: 9.5% in total, the employee's 4.75%, with the base salary floor of ₩410,000 and ceiling of ₩6,590,000 set for 1 July 2026 to 30 June 2027, and the 2025 reform lifting the rate by 0.5 percentage points a year to 13% in 2033 — published by the National Pension Service. Health insurance 7.19% and long-term care 0.9448% of pay (13.14% of the health premium) — the National Health Insurance Service's 2026 premium notice. Employment insurance 1.8% for unemployment benefit, 0.9% each — the 4대사회보험 정보연계센터 2026 model calculation, which also shows the health and care lines for a ₩2,000,000 salary as ₩71,900 and ₩9,440, the figures this page reproduces.</p>
+    <p>The tax side is the Income Tax Act as in force in 2026: article 47 (work deduction), article 50 (basic deduction), article 52 (insurance premium deduction), article 55 (the 6–45% rate table, unchanged since 2023), article 59 (wage-earner credit and its cap) and article 59-4 (the ₩130,000 standard tax credit). Payroll rounds each insurance premium down to the last ₩10, as the National Pension Act and the National Health Insurance Act require.</p>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>How much is taken out of a ₩40,000,000 salary in Korea?</summary>
+        <p>About ₩420,900 a month at 2026 rates for a single person with a ₩200,000 meal allowance: ₩304,450 of national pension, health, long-term care and employment insurance, and ₩116,443 of income tax and local income tax. That leaves ₩2,912,440 a month, or ₩34,949,281 over the year — 87.4% of the salary.</p>
+      </details>
+      <details>
+        <summary>Why is this different from my payslip?</summary>
+        <p>Because the payslip withholds 근로소득 간이세액표 — a table that prepays the tax, not the final figure. This page works out the tax you actually owe for the year and divides it by twelve. The gap runs to tens of thousands of won a month either way and is settled in February; you can ask payroll to withhold 80% or 120% of the table amount if you would rather even it out.</p>
+      </details>
+      <details>
+        <summary>What does 실수령액 mean?</summary>
+        <p>The amount that reaches your bank account: gross pay minus the four insurances, income tax and local income tax. Koreans quote salaries as 연봉, the annual gross figure, so 실수령액 is the number that answers "what will I live on each month?"</p>
+      </details>
+      <details>
+        <summary>How much of the salary is tax free?</summary>
+        <p>A meal allowance (식대) of up to ₩200,000 a month is outside both the tax and the insurances, and a car allowance for business driving of up to ₩200,000 a month is treated the same. Everything else is taxable, though the annual tax is calculated only after the work deduction, ₩1,500,000 per person supported, the pension paid and the wage-earner credit.</p>
+      </details>
+      <details>
+        <summary>Do foreign employees pay the same?</summary>
+        <p>Income tax and local income tax: yes. Health and long-term care insurance: yes, at any workplace. National pension is the exception — an employee covered by a social security agreement or by a pension scheme at home can be exempt, which removes the 4.75% line and adds about ₩149,000 a month to take-home pay on a ₩40,000,000 salary. Ask payroll whether it applies to you.</p>
+      </details>
+      <details>
+        <summary>Is severance pay included in the annual salary?</summary>
+        <p>Usually it is separate — the contract says 퇴직금 별도. If it says 퇴직금 포함, divide the annual figure by 13 to get the monthly salary, because one month of the thirteen is the severance provision. Korean severance is one month of average pay per year of service and is paid when the employment ends.</p>
+      </details>
+      <details>
+        <summary>What changes in 2027?</summary>
+        <p>The national pension rate rises: the 2025 reform adds 0.5 percentage points a year to the 9% rate of 2025 until it reaches 13% in 2033, so from January 2027 the employee pays 5.00% instead of 4.75%. On a ₩40,000,000 salary that is about ₩7,840 less a month. Health insurance, long-term care and the tax brackets are so far unchanged for 2027.</p>
+      </details>
+      <details>
+        <summary>Does this include the child tax credit or my card spending?</summary>
+        <p>No. The estimate stops at the wage-earner credit and the standard deduction, so anyone with children, a credit card, medical spending, private education or monthly rent will end up paying less than shown — and often getting a refund in February. Add those credits on top of these figures rather than expecting the page to know them.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../korea-severance-calculator/">
+        <h3>Korea severance pay</h3>
+        <p>What the same job owes you when it ends: 30 days of average pay for every year of service.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-working-days-calculator/">
+        <h3>Korean public holidays &amp; working days</h3>
+        <p>The working days a month actually holds in 2026 and 2027 — what a part-month salary and a deadline are built on.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The 2027 Money Reset Workbook</h3>
+        <p>Knowing the number is the easy half. This is the other half: a money audit of the year just gone, twelve monthly budget pages with the take-home figure already in place, a debt payoff plan and savings challenges — 83 printable pages, A4 and US Letter.</p>
+        <p class="promo__price">$8.99 · PDF, 83 pages</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/2027-money-reset-workbook" rel="sponsored noopener" target="_blank">Get the workbook →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 15 December 2026 · 2026 rates checked against the National Pension Service, the National Health Insurance Service's 2026 premium notice and the 4대사회보험 정보연계센터 model calculation; tax steps from the Income Tax Act as in force in 2026.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261215a"></script>
+<script src="../assets/js/site.js?v=20261215a"></script>
+<script src="../assets/js/tools.js?v=20261215a"></script>
+</body>
+</html>
