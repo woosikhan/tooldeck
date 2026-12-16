@@ -791,7 +791,7 @@ def main():
     check("hourly with holiday", r["effhourly"], "₩12,396")
     check("year in total", r["year"], "₩25,882,560")
     check("15-hour test met", r["status"], "40 hours — met")
-    check("note on the fifty", "fiftieth of the contracted week" in r["note"], True)
+    check("note on the fifth", "fifth of the contracted week" in r["note"], True)
     check("table 20h row", "₩1,073,280" in r["table"], True)
     check("table 12h row pays nothing", "<td>12 h</td><td>0 h</td><td>₩0</td>" in r["table"], True)
     check("table rows", r["table"].count("<tr>"), 8)

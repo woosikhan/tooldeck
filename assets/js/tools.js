@@ -1285,7 +1285,7 @@
         } else if (weekly < 15) {
           parts.push("A contracted week under 15 hours is outside the paid holiday altogether (article 18(3)), so nothing is owed for this week. The test is the average of the last four weeks, so a short week inside a longer arrangement can still count if the average holds 15.");
         } else {
-          parts.push("The paid day off is a fiftieth of the contracted week — " + whNum(weekly) + " ÷ 5 — and never more than an 8-hour day.");
+          parts.push("The paid day off is a fifth of the contracted week — " + whNum(weekly) + " ÷ 5 — and never more than an 8-hour day.");
           if (weekly > 40) {
             parts.push("Hours above 40 are overtime: they carry a 50% premium in a workplace of five or more, but they do not raise the holiday above 8 hours.");
           }
