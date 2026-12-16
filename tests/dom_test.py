@@ -818,6 +818,128 @@ def main():
     check("zero wage guarded", r["zero"], "–")
     check("zero wage message", r["zeroSub"], "Enter an hourly wage and your contracted hours")
 
+    # ---- Annual leave (연차) and the unused-leave allowance ----
+    al_page = os.path.join(ROOT, "korea-annual-leave-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      function grab() {
+        return {
+          result: __get('al-result'), sub: __get('al-result-sub'), service: __get('al-service'),
+          basis: __get('al-basis'), cycle: __get('al-cycle'), grant: __get('al-grant'),
+          extra: __get('al-extra'), next: __get('al-next'), first: __get('al-firstyear'),
+          status: __get('al-status'), note: __get('al-note')
+        };
+      }
+      __set('al-hire', '2023-03-01'); __set('al-refer', '2026-12-16');
+      out.def = grab();
+      __set('al-hire', '2026-03-01');
+      out.firstYear = grab();
+      __set('al-hire', '2005-12-16');
+      out.cap = grab();
+      __checkRadio('al-basis-calendar');
+      out.calCap = grab();
+      __set('al-hire', '2021-03-01'); __set('al-refer', '2022-06-01');
+      out.prop = grab();
+      __set('al-refer', '2026-12-16');
+      out.cal = grab();
+      __checkRadio('al-basis-hire');
+      __set('al-hire', '2026-12-16');
+      out.sameDay = grab();
+      __set('al-hire', '2027-01-01');
+      out.reversed = grab();
+      __set('al-hire', '');
+      out.empty = grab();
+      __set('al-hire', '2023-03-01'); __set('al-refer', '2026-12-16');
+      out.pay = {
+        result: __get('al-pay-result'), sub: __get('al-pay-sub'), hourly: __get('al-pay-hourly'),
+        daily: __get('al-pay-daily'), note: __get('al-pay-note'),
+        monthlyShown: document.getElementById('al-monthly-field').style.display
+      };
+      __checkRadio('al-wage-hourly');
+      out.hourlyMode = {
+        result: __get('al-pay-result'), daily: __get('al-pay-daily'),
+        hourlyShown: document.getElementById('al-hourly-field').style.display,
+        monthlyShown: document.getElementById('al-monthly-field').style.display
+      };
+      __set('al-hourly', '15000');
+      out.hourly = { result: __get('al-pay-result'), sub: __get('al-pay-sub'), daily: __get('al-pay-daily') };
+      __set('al-unused', '0');
+      out.zeroDays = __get('al-pay-result');
+      __set('al-unused', '15');
+      __set('al-hourly', '0');
+      out.noWage = __get('al-pay-result');
+      out.noWageSub = __get('al-pay-sub');
+      __set('al-hourly', '15000');
+      __set('al-unused', '30');
+      out.over = __get('al-pay-result');
+      out.overNote = __get('al-pay-note');
+      __set('al-unused', '15');
+      __fireOn(document.getElementById('al-today').i, 'click');
+      out.today = document.getElementById('al-refer').value;
+      return out;
+    })()
+    """
+    print("\nAnnual leave calculator")
+    r = run(al_page, script)
+    check("leave this year", r["def"]["result"], "16 days")
+    check("leave sub", r["def"]["sub"],
+          "for the leave year 1 Mar 2026 – 28 Feb 2027 · 3 years of service")
+    check("service length", r["def"]["service"], "1,386 days · 3 years 9 months")
+    check("basis label", r["def"]["basis"], "Your hire date")
+    check("leave year", r["def"]["cycle"], "1 Mar 2026 – 28 Feb 2027")
+    check("granted days", r["def"]["grant"], "16 days")
+    check("service bonus", r["def"]["extra"], "+1 day from service")
+    check("next grant", r["def"]["next"], "1 Mar 2027 · 16 days")
+    check("first-year field idle", r["def"]["first"], "—")
+    check("three years status", r["def"]["status"], "3 years — 15 plus 1")
+    check("note on the two-year step", "every two full years" in r["def"]["note"], True)
+    check("first-year days", r["firstYear"]["result"], "9 days")
+    check("first-year counter", r["firstYear"]["first"], "9 days of 11 monthly days")
+    check("first-year status", r["firstYear"]["status"], "9 days — one a month")
+    check("first-year next grant", r["firstYear"]["next"], "1 Mar 2027 · 15 days")
+    check("first-year note", "9 days so far, 11 at most" in r["firstYear"]["note"], True)
+    check("21 years at the cap", r["cap"]["result"], "25 days")
+    check("cap status", r["cap"]["status"], "25 days — at the cap")
+    check("cap bonus days", r["cap"]["extra"], "+10 days from service")
+    check("cap note", "statutory ceiling of 25 days" in r["cap"]["note"], True)
+    check("calendar years counted at 1 Jan", r["calCap"]["result"], "24 days")
+    check("calendar cycle", r["calCap"]["cycle"], "1 Jan 2026 – 31 Dec 2026")
+    check("calendar basis label", r["calCap"]["basis"], "Calendar year (1 Jan – 31 Dec)")
+    check("calendar service status", r["calCap"]["status"], "20 years — 15 plus 9")
+    check("calendar next grant", r["calCap"]["next"], "1 Jan 2027 · 25 days")
+    check("first calendar year proportional", r["prop"]["result"], "12.6 days")
+    check("proportional status", r["prop"]["status"], "first calendar year — 12.6 of 15 days")
+    check("proportional note", "306 days worked in 2021 ÷ 365 = 12.6 days" in r["prop"]["note"], True)
+    check("proportional next grant", r["prop"]["next"], "1 Jan 2023 · 15 days")
+    check("calendar year in service", r["cal"]["result"], "16 days")
+    check("calendar in-service status", r["cal"]["status"], "4 years — 15 plus 1")
+    check("calendar next rises", r["cal"]["next"], "1 Jan 2027 · 17 days")
+    check("same day", r["sameDay"]["result"], "0 days")
+    check("same day sub", "under a month of service" in r["sameDay"]["sub"], True)
+    check("reversed dates guarded", r["reversed"]["result"], "–")
+    check("reversed dates message", r["reversed"]["sub"], "The date to measure at is before the hire date")
+    check("empty date guarded", r["empty"]["result"], "–")
+    check("empty date message", r["empty"]["sub"],
+          "Enter your hire date and the date to measure the leave at")
+    check("allowance", r["pay"]["result"], "₩1,722,488")
+    check("allowance sub", r["pay"]["sub"], "15 days × ₩114,833 a day")
+    check("ordinary hourly wage", r["pay"]["hourly"], "₩14,354")
+    check("one day's ordinary wage", r["pay"]["daily"], "₩114,833")
+    check("monthly field shown", r["pay"]["monthlyShown"], "")
+    check("dividend note", "÷ 209 hours" in r["pay"]["note"], True)
+    check("hourly mode total", r["hourlyMode"]["result"], "₩1,800,000")
+    check("hourly mode day", r["hourlyMode"]["daily"], "₩120,000")
+    check("hourly field shown", r["hourlyMode"]["hourlyShown"], "")
+    check("monthly field hidden", r["hourlyMode"]["monthlyShown"], "none")
+    check("hourly mode sub", r["hourly"]["sub"], "15 days × ₩120,000 a day")
+    check("no unused days", r["zeroDays"], "₩0")
+    check("no wage guarded", r["noWage"], "–")
+    check("no wage message", r["noWageSub"], "Enter the ordinary wage your contract pays")
+    check("more than 25 days", r["over"], "₩3,600,000")
+    check("carried-days note", "carried across leave years" in r["overNote"], True)
+    check("today button", len(r["today"]) == 10 and r["today"][4] == "-", True)
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

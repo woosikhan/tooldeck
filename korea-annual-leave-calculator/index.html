@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Annual Leave Calculator 2026 — 연차 계산기 &amp; 연차수당</title>
+<meta name="description" content="How many paid leave days a Korean job has given you: 15 a year, one a month in the first year, an extra day every two years up to 25 — and what the unused days are worth in 연차수당.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/korea-annual-leave-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Korea annual leave calculator — 연차 days and what unused leave pays">
+<meta property="og:description" content="Enter a hire date and a Korean job's paid leave adds up: 15 days a year, 11 in the first year, one more every two years, 25 at most. Then see what the days you did not take are worth.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/korea-annual-leave-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea annual leave calculator 2026 (연차 · 연차수당)">
+<meta name="twitter:description" content="The days a Korean job owes you, by hire date and by calendar year, plus the ordinary-wage arithmetic behind 연차수당 for the days left unused.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261216c">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Annual Leave Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/korea-annual-leave-calculator/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Work out 연차, the paid annual leave a Korean job gives: the days granted for the current leave year from a hire date or a calendar year, the next grant, and the 연차수당 an unused day is worth at a given ordinary wage.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How many annual leave days does a Korean job give?",
+      "acceptedAnswer": { "@type": "Answer", "text": "15 days for a year worked with 80% attendance or better, and 15 again each year after that. From three years of service one day is added for every two further years — 16 days at 3 years, 17 at 5, 18 at 7 — up to a ceiling of 25 days, which is reached at 21 years. In the first year, before any full year is complete, one day arises for each full month of perfect attendance, at most 11." }
+    },
+    {
+      "@type": "Question",
+      "name": "How is 연차수당 (unused leave pay) calculated?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Unused days × one day's ordinary wage. For a monthly salary the hourly ordinary wage is the monthly ordinary wage ÷ 209 hours (the convention for a 40-hour five-day week), and one day is that × 8 hours. At ₩3,000,000 a month one day is ₩114,833, so 15 unused days come to ₩1,722,488." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do unused leave days expire?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes — a day must be used within one year of the date it arose, and the first-year monthly days must be used before the first anniversary of the hire date. What survives the expiry is money: the allowance arises the day after the leave right lapses, and it can be claimed for three years. Where the employer properly ran the use-promotion procedure of article 61, the days lapse without any allowance." }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the first year work?",
+      "acceptedAnswer": { "@type": "Answer", "text": "For anyone hired on or after 30 May 2017, one day of paid leave arises the day after each full month of perfect attendance, up to 11 days before the first anniversary. Those days can only be taken during the first year. On the anniversary, if attendance over the year was 80% or better, 15 days arise for the second year." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the leave year start on my hire date or on 1 January?",
+      "acceptedAnswer": { "@type": "Answer", "text": "On the hire date unless the workplace's rules fix a calendar year for everyone, which is lawful and common. Under a calendar year the first grant is proportional — 15 days × the days worked in the hire year ÷ 365 — and from the following 1 January it is a full year's grant." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does a shop with three employees owe annual leave?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Not by statute. Article 60 is not among the provisions applied to workplaces with four or fewer employees, so paid annual leave and its allowance are not owed there unless the contract or workplace rules grant them. The weekly paid holiday of article 55(1) does apply in those workplaces." }
+    },
+    {
+      "@type": "Question",
+      "name": "What if I work only 12 hours a week?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No annual leave arises. Article 18(3) leaves out anyone whose contracted hours average under 15 a week over four weeks — the same line that removes weekly holiday pay. Above 15 hours the 15-day rules apply in proportion to the contract's day, not to a full-time day." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Annual leave</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Korea annual leave calculator</h1>
+      <p class="lead">A Korean job owes 15 paid leave days for a year worked — <em>연차 유급휴가</em> — one day for each full month of the first year, and one more day for every two years after the third, up to 25. Put in your hire date and the calculator gives the leave year you are in, the days it carries, and when the next grant lands. Then price the days you did not take: <strong>연차수당</strong> is one day's ordinary wage each.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="al-calc" class="tool" aria-label="Korea annual leave calculator">
+      <div class="panel">
+        <div class="row">
+          <div class="field">
+            <label for="al-hire">Hire date <span class="hint" style="display:inline;font-weight:400">(your first day)</span></label>
+            <input type="date" id="al-hire" value="2023-03-01">
+            <span class="hint">The date the contract started, which is the day the first leave month runs from — not the date the ARC was issued.</span>
+          </div>
+          <div class="field">
+            <label for="al-refer">Leave as at <span class="hint" style="display:inline;font-weight:400">(today or your last day)</span></label>
+            <input type="date" id="al-refer" value="2026-12-16">
+            <span class="hint">Use your last working day to see the leave a resignation settles. <button type="button" class="btn btn--ghost" id="al-today" style="padding:0;font-size:inherit">use today</button></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" id="al-basis-label">When does your leave year start?</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="al-basis-label">
+            <input type="radio" name="al-basis" id="al-basis-hire" value="hire" checked>
+            <label for="al-basis-hire">On my hire date</label>
+            <input type="radio" name="al-basis" id="al-basis-calendar" value="calendar">
+            <label for="al-basis-calendar">Calendar year (1 Jan)</label>
+          </div>
+          <span class="hint">The default is the hire anniversary. Many Korean workplaces fix 1 January for everyone in their rules; the first grant is then proportional to the days you worked in the year you joined.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Annual leave granted (연차)</span>
+          <div class="value" id="al-result">16 days</div>
+          <span class="sub" id="al-result-sub">for the leave year 1 Mar 2026 – 28 Feb 2027 · 3 years of service</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Service to this date</span><span class="v" id="al-service">1,386 days · 3 years 9 months</span></li>
+          <li><span class="k">Leave year runs</span><span class="v" id="al-cycle">1 Mar 2026 – 28 Feb 2027</span></li>
+          <li><span class="k">Basis</span><span class="v" id="al-basis">Your hire date</span></li>
+          <li><span class="k">Days granted this leave year</span><span class="v" id="al-grant">16 days</span></li>
+          <li><span class="k">Added for long service</span><span class="v" id="al-extra">+1 day from service</span></li>
+          <li><span class="k">Next grant</span><span class="v" id="al-next">1 Mar 2027 · 16 days</span></li>
+          <li><span class="k">First-year monthly days</span><span class="v" id="al-firstyear">—</span></li>
+          <li><span class="k">Where that sits</span><span class="v" id="al-status">3 years — 15 plus 1</span></li>
+        </ul>
+        <div class="note" id="al-note">One day is added for every two full years of service after the first: 16 days from 3 years, 17 from 5, 18 from 7, and 25 from 21 years. The leave year runs from your hire anniversary, and an unused day lapses a year after it arises unless the employer was at fault.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="al-pay" class="tool" aria-label="Unused annual leave allowance calculator">
+      <div class="panel">
+        <div class="field">
+          <label for="al-unused">Unused leave days <span class="hint" style="display:inline;font-weight:400">(days you did not take)</span></label>
+          <input type="number" id="al-unused" value="15" min="0" max="60" step="0.5" inputmode="decimal">
+          <span class="hint">Days left when the leave year ended, or the days left on your last working day if you are resigning.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="al-wage-label">Ordinary wage you are paid</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="al-wage-label">
+            <input type="radio" name="al-wage" id="al-wage-monthly" value="monthly" checked>
+            <label for="al-wage-monthly">Monthly salary</label>
+            <input type="radio" name="al-wage" id="al-wage-hourly" value="hourly">
+            <label for="al-wage-hourly">Hourly wage</label>
+          </div>
+          <span class="hint">Ordinary wage is the fixed pay for the work — the basic salary and fixed allowances, without overtime or bonuses.</span>
+        </div>
+
+        <div class="row">
+          <div class="field" id="al-monthly-field">
+            <label for="al-monthly">Monthly ordinary wage <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+            <div class="input-group">
+              <input type="number" id="al-monthly" value="3000000" min="0" step="10000" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+            <span class="hint">Divided by 209 hours, the month a 40-hour five-day week is paid for.</span>
+          </div>
+          <div class="field" id="al-hourly-field" style="display:none">
+            <label for="al-hourly">Ordinary hourly wage <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+            <div class="input-group">
+              <input type="number" id="al-hourly" value="15000" min="0" step="100" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+            <span class="hint">Use this for a part-time contract, where the 209-hour month does not fit.</span>
+          </div>
+          <div class="field">
+            <label for="al-dayhours">Hours in a working day <span class="hint" style="display:inline;font-weight:400">(contracted)</span></label>
+            <input type="number" id="al-dayhours" value="8" min="1" max="12" step="0.5" inputmode="decimal">
+            <span class="hint">One day's leave pays the hours you would have worked — 8 in a full-time job.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Unused leave allowance (연차수당)</span>
+          <div class="value" id="al-pay-result">₩1,722,488</div>
+          <span class="sub" id="al-pay-sub">15 days × ₩114,833 a day</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">One day's ordinary wage</span><span class="v" id="al-pay-daily">₩114,833</span></li>
+          <li><span class="k">Ordinary hourly wage used</span><span class="v" id="al-pay-hourly">₩14,354</span></li>
+        </ul>
+        <div class="note" id="al-pay-note">Monthly ordinary wage ₩3,000,000 ÷ 209 hours = ₩14,354 an hour, × 8 hours = ₩114,833 for one day. 209 is the convention for a 40-hour five-day week: 174 worked hours plus 35 paid weekly holidays. Where the workplace's rules set average wage instead of ordinary wage, the amount is higher: average wage takes the last three months' pay, bonuses and allowances included.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="Annual leave by years of service">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">Leave by length of service</span>
+          <div class="value" style="font-size:1.15rem">The grant does not grow every year</div>
+          <span class="sub">Days for the leave year that follows each anniversary</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Years completed</th><th>Days for the next year</th><th>What changed</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Under 1 year</td><td>1 a month, 11 at most</td><td>The monthly rule</td></tr>
+              <tr><td>1 year</td><td>15 days</td><td>The first full year</td></tr>
+              <tr><td>2 years</td><td>15 days</td><td>No change</td></tr>
+              <tr><td>3 years</td><td>16 days</td><td>+1 day</td></tr>
+              <tr><td>5 years</td><td>17 days</td><td>+1 day</td></tr>
+              <tr><td>7 years</td><td>18 days</td><td>+1 day</td></tr>
+              <tr><td>9 years</td><td>19 days</td><td>+1 day</td></tr>
+              <tr><td>11 years</td><td>20 days</td><td>+1 day</td></tr>
+              <tr><td>13 years</td><td>21 days</td><td>+1 day</td></tr>
+              <tr><td>15 years</td><td>22 days</td><td>+1 day</td></tr>
+              <tr><td>17 years</td><td>23 days</td><td>+1 day</td></tr>
+              <tr><td>19 years</td><td>24 days</td><td>+1 day</td></tr>
+              <tr><td>21 years</td><td><strong>25 days</strong></td><td>The ceiling</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">The extra day is for every two years of continuous service beyond the first, and it appears in the year the count is completed — so the fourth leave year, which begins at the third anniversary, is the first with 16 days.</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>What 연차 is</h2>
+    <p>Korean labour law gives every worker 15 paid days of leave for a year worked: <em>사용자는 1년간 80퍼센트 이상 출근한 근로자에게 15일의 유급휴가를 주어야 한다</em> — article 60(1) of the Labour Standards Act. The days are <em>연차 유급휴가</em>, paid annual leave, and the pay for days not taken is <em>연차수당</em>, the unused-leave allowance. The right belongs to the worker; it is not a gift the employer may reduce, and a contract that gives less is void to that extent.</p>
+    <p>Three numbers carry almost all of it: <strong>15</strong> days for a full year, <strong>1</strong> day for each month of the first year, and <strong>25</strong> as the ceiling once long service has added its days.</p>
+
+    <h2>The first year: one day a month, eleven at most</h2>
+    <p>Before a worker has completed a year, leave accrues monthly. Article 60(2) gives one day for each month of perfect attendance, and because the first such day arrives after the first full month, a worker reaches the first anniversary with at most 11 days. The rule applies to anyone hired on or after 30 May 2017; before that the first year had no statutory leave at all.</p>
+    <p>Those first-year days are the ones most often lost. Article 60(7) lets them be taken only until the first year of work ends, and the day after that they lapse — a worker who took none of them in the first year is owed money for 11 days, not leave.</p>
+
+    <h2>The extra day every two years</h2>
+    <p>From three years of continuous service, article 60(4) adds one day for every two years beyond the first, and the total cannot pass 25 days. That produces the staircase in the table above: 15 days for the first two full years, 16 from the third, 17 from the fifth, and 25 from the twenty-first. The step is slow on purpose — it rewards staying, not seniority in the abstract, and it restarts if the service is broken.</p>
+    <p>Attendance matters at the gate: 15 days require an attendance rate of 80% or better across the year. A worker below that line falls back to the monthly rule of article 60(2) for that year — one day a month — which is a smaller entitlement and worth checking on a payslip.</p>
+
+    <h2>When the leave year starts</h2>
+    <p>The default is the worker's own anniversary: leave for the second year arises on the first anniversary, the third year's on the second, and so on. Many Korean workplaces instead fix 1 January for everyone in their rules, which the Labour Ministry accepts for the annual 15 days — the monthly first-year days still run from each person's own hire date.</p>
+    <p>Under a calendar year the first grant has to be proportional, because the worker was not there for the whole of the previous year: <strong>15 days × the days worked in the hire year ÷ 365</strong>. The Ministry's own example is a worker hired on 1 March 2021 who receives 12.6 days on 1 January 2022 (15 × 306 ÷ 365). Employers round that figure differently — some up, some to one decimal — and the calculator shows one decimal.</p>
+
+    <h2>What an unused day is worth</h2>
+    <p>Leave that lapses turns into money. The measure is <strong>one day's ordinary wage</strong> — <em>통상임금</em>, the fixed pay for the work — per unused day, unless the workplace's rules name average wage instead, which is higher because it takes in bonuses and allowances over the last three months.</p>
+    <p>The arithmetic for a monthly salary runs in two steps. The hourly ordinary wage is the monthly figure ÷ 209 hours, the month a 40-hour five-day week is paid for (174 worked hours plus 35 paid weekly holidays). One day is that × the contracted hours of a day, 8 in a full-time job. At ₩3,000,000 a month: ₩14,354 an hour, ₩114,833 a day, ₩1,722,488 for 15 days. The Ministry's labour consultation service states the same method: monthly pay ÷ 209 for a 40-hour week, times the day's hours, times the unused days.</p>
+    <p>When it is paid: the allowance arises the day after the leave right expires, and where nothing else is agreed it falls due at the first regular payday after that. On resignation, unused days are settled with the final pay, which article 36 requires within 14 days of the last working day.</p>
+    <p>How long it can be claimed: three years. Article 49 sets a three-year limitation on wage claims, and the Ministry reads the clock as starting on the day after the leave right lapsed.</p>
+
+    <h2>Worked example: three years in, 15 days unused</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Figure</th></tr></thead>
+        <tbody>
+          <tr><td>Hire date</td><td>1 March 2023</td></tr>
+          <tr><td>Measured at</td><td>16 December 2026 — 3 years 9 months, 1,386 days</td></tr>
+          <tr><td>Leave year in progress</td><td>1 Mar 2026 – 28 Feb 2027</td></tr>
+          <tr><td>Days granted, 3 years of service</td><td>15 + 1 = <strong>16 days</strong></td></tr>
+          <tr><td>Next grant, 1 March 2027</td><td>16 days again, until the fifth year</td></tr>
+          <tr><td>Monthly ordinary wage</td><td>₩3,000,000</td></tr>
+          <tr><td>Hourly ordinary wage, ÷ 209</td><td>₩14,354</td></tr>
+          <tr><td>One day's ordinary wage, × 8</td><td>₩114,833</td></tr>
+          <tr><td><strong>15 unused days</strong></td><td><strong>₩1,722,488</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>How leave can legally disappear without pay</h2>
+    <p>Article 61 lets an employer extinguish unused leave without paying for it, but only by following a written procedure: with six months of the leave year left, the employer must tell each worker in writing how many days are unused and ask them to set the dates within ten days; if the worker does not answer, the employer sets the dates and notifies them in writing by two months before the year ends. For the first-year monthly days the deadlines are three months and one month before the anniversary.</p>
+    <p>Done properly, the days lapse and no allowance is owed. Done informally — a notice on the staff board, a line in a payslip, a message that does not ask for dates — it is not a use-promotion at all, and the allowance survives. In a dispute this is usually the first document to ask for.</p>
+    <p>The other exception runs the worker's way: where the leave could not be taken because of the employer — no cover, a refused request, a shutdown — it does not lapse at all under the proviso to article 60(7), and can still be taken later.</p>
+
+    <h2>Who is left out</h2>
+    <ul>
+      <li><strong>Workplaces with four or fewer employees.</strong> Article 60 is not on the list of provisions applied to small workplaces (enforcement decree article 7, schedule 1), so paid annual leave and its allowance are not owed there by statute — though a contract or workplace rules can grant them, and the weekly paid holiday of article 55(1) does apply.</li>
+      <li><strong>Anyone under 15 contracted hours a week.</strong> Article 18(3) removes the annual leave for a worker whose hours average under 15 over four weeks, the same line as weekly holiday pay.</li>
+      <li><strong>Attendance under 80%.</strong> The 15-day grant needs 80% attendance across the year; below it, only the monthly rule applies.</li>
+      <li><strong>Days already paid out or promoted away.</strong> Leave that was settled as an allowance in an earlier year, or lapsed after a proper use-promotion, is not owed twice.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> It uses the dates and the wage you enter and assumes the ordinary case: continuous service from the hire date, attendance of 80% or better, no unpaid leave that suspends the service count, and no workplace rule that is more generous than the statute. It does not track days already used or paid out, it does not add overtime, night or holiday premiums into the ordinary wage, and it does not know whether a use-promotion took place. It is arithmetic for planning and for checking a payslip, not legal advice — for a real dispute, the labour office (1350) or a labour attorney decides.</p>
+    </div>
+
+    <h2>Sources</h2>
+    <p>Labour Standards Act (시행 10 December 2026, 법률 제21784호) article 60(1) (15 days at 80% attendance), 60(2) (one day a month under a year), 60(4) (one day per two years past the first, 25 at most), 60(6) (periods counted as attendance), 60(7) (lapse after a year, unless the employer was at fault); article 61 (use-promotion, including the six-month, two-month, three-month and one-month deadlines); article 49 (three-year limitation on wage claims); article 36 (settlement within 14 days of the last working day); article 18(3) (under 15 hours a week); article 11(2) with enforcement decree article 7 and schedule 1 (workplaces with four or fewer employees).</p>
+    <p>Ministry of Employment and Labour interpretations: the monthly first-year rule applies to hires from 30 May 2017; leave under article 60(2) can be used until the first year of work ends; a calendar-year basis is permitted for the annual grant, with the first year proportional (the 1 March 2021 hire receiving 12.6 days on 1 January 2022); the allowance is one day's ordinary wage per unused day, paid at the first regular payday after the right lapses, and claimable for three years — labour consultation service 1350 answers of 18 December 2025, 7 January 2026 and 19 November 2026, and the Ministry's published FAQ on the starting point of the limitation period.</p>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>How many annual leave days does a Korean job give?</summary>
+        <p>15 days for a year worked at 80% attendance or better, and again each year after. From three years one day is added every two years — 16 at 3 years, 17 at 5, 18 at 7 — up to 25, reached at 21 years. In the first year, one day a month, 11 at most.</p>
+      </details>
+      <details>
+        <summary>How is 연차수당 calculated?</summary>
+        <p>Unused days × one day's ordinary wage. For a monthly salary: monthly ordinary wage ÷ 209 hours × the day's hours × the unused days. ₩3,000,000 a month gives ₩114,833 a day, so 15 days come to ₩1,722,488.</p>
+      </details>
+      <details>
+        <summary>Do unused days expire?</summary>
+        <p>Yes, a year after they arise — and the first-year monthly days by the first anniversary. The money that replaces them arises the day after and can be claimed for three years, unless the employer properly ran the article 61 use-promotion, which ends the claim.</p>
+      </details>
+      <details>
+        <summary>Is 209 hours the right divisor for everyone?</summary>
+        <p>For a 40-hour five-day week, yes — 174 worked hours plus 35 paid weekly holidays. For a part-time contract the month has fewer hours, so use the hourly mode here or the hourly ordinary wage from the payslip.</p>
+      </details>
+      <details>
+        <summary>What does my employer owe if I resign?</summary>
+        <p>The unused days of the leave years still open, at one day's ordinary wage each, settled with the final pay within 14 days. Days from a year that lapsed earlier are already an allowance claim, not leave.</p>
+      </details>
+      <details>
+        <summary>Does a three-person shop owe leave?</summary>
+        <p>Not by statute: article 60 does not apply to workplaces with four or fewer employees. The weekly paid holiday of article 55(1) does, and a contract can grant annual leave on top.</p>
+      </details>
+      <details>
+        <summary>What if I work 12 hours a week?</summary>
+        <p>No annual leave arises at all — under 15 contracted hours a week on average over four weeks takes the right away under article 18(3).</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../korea-weekly-holiday-pay-calculator/">
+        <h3>Korea weekly holiday pay (주휴수당)</h3>
+        <p>The paid day off inside every Korean pay week — and how it turns a 40-hour week into the 209 hours a month salary is measured in.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-severance-calculator/">
+        <h3>Korea severance pay calculator</h3>
+        <p>What the same job owes when it ends: 30 days of average pay for each year of service, with the one-year rule.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>Korea Expat Starter Handbook 2027</h3>
+        <p>Leave is only one of the things a first Korean job settles for you. The residency card, the bank account, the health insurance and the year-end tax settlement are the others, and the handbook walks them in the order they arrive — with the official links and a printable first-30-days checklist. A4 PDF, 16 pages.</p>
+        <p class="promo__price">$9 · PDF, 16 pages</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/korea-expat-handbook-2027" rel="sponsored noopener" target="_blank">Get the handbook →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 16 December 2026 · Labour Standards Act as in force on 10 December 2026 (법률 제21784호), with the Ministry of Employment and Labour's interpretations on the monthly first-year rule, the calendar-year basis, the 209-hour divisor and the three-year limitation.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261216c"></script>
+<script src="../assets/js/site.js?v=20261216c"></script>
+<script src="../assets/js/tools.js?v=20261216c"></script>
+</body>
+</html>

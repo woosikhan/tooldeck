@@ -138,6 +138,7 @@ def main():
         "wd": "korea-working-days-calculator/index.html",
         "ns": "korea-net-salary-calculator/index.html",
         "wh": "korea-weekly-holiday-pay-calculator/index.html",
+        "al": "korea-annual-leave-calculator/index.html",
     }
     for prefix, rel_path in groups.items():
         page = pages.get(os.path.join(ROOT, rel_path))

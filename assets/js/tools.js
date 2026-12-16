@@ -1332,4 +1332,248 @@
     onInput(["wh-wage", "wh-hours", "wh-days"], whUpdate);
     whUpdate();
   }
+
+  /* ---------- 10. Korea annual leave (연차) and the unused-leave allowance ---------- */
+  var al = $("al-calc");
+  if (al) {
+    /* Labour Standards Act art. 60. 15 days for a year at 80% attendance or better (60(1));
+       one day for each full month of perfect attendance under a year, 11 at most (60(2));
+       one more day for every two years of service past the first, 25 at most (60(4));
+       leave lapses a year after it arises unless the employer was at fault (60(7)).
+       The allowance is one day's ordinary wage per unused day — for a monthly salary,
+       ordinary wage ÷ 209 hours for a 40-hour week (MOEL 1350, 18 Dec 2025) × the day. */
+    var AL_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var AL_FIELDS = ["al-service", "al-basis", "al-cycle", "al-grant", "al-extra", "al-next",
+      "al-firstyear", "al-status"];
+
+    var alWon = function (v) {
+      if (!isFinite(v)) return "–";
+      return (v < 0 ? "−₩" : "₩") + Math.round(Math.abs(v)).toLocaleString("en-US");
+    };
+
+    var alNum = function (v) {
+      if (!isFinite(v)) return "–";
+      var s = (Math.round(v * 10) / 10).toFixed(1);
+      return s.slice(-2) === ".0" ? s.slice(0, -2) : s;
+    };
+
+    var alDays = function (n) { return alNum(n) + (Math.round(n * 10) / 10 === 1 ? " day" : " days"); };
+
+    var alDate = function (dt) {
+      return dt.getDate() + " " + AL_MON[dt.getMonth()] + " " + dt.getFullYear();
+    };
+
+    var alParse = function (s) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+      if (!m) return null;
+      var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), da = parseInt(m[3], 10);
+      var dt = new Date(y, mo - 1, da);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== da) return null;
+      return dt;
+    };
+
+    var alUTC = function (dt) { return Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()); };
+    var alCount = function (a, b) { return Math.round((alUTC(b) - alUTC(a)) / 86400000); };
+
+    var alAddYears = function (dt, n) {
+      var y = dt.getFullYear() + n;
+      var last = new Date(y, dt.getMonth() + 1, 0).getDate();
+      return new Date(y, dt.getMonth(), Math.min(dt.getDate(), last));
+    };
+    var alAddDays = function (dt, n) {
+      return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+    };
+    var alMonths = function (hire, ref) {
+      var m = (ref.getFullYear() - hire.getFullYear()) * 12 + (ref.getMonth() - hire.getMonth());
+      if (ref.getDate() < hire.getDate()) m -= 1;
+      return Math.max(0, m);
+    };
+
+    /* 15 days from the first full year, one more per two years after it, never above 25 */
+    var alGrant = function (years) {
+      return Math.min(25, 15 + Math.floor((Math.max(1, years) - 1) / 2));
+    };
+
+    var alSpan = function (years, months) {
+      var parts = [];
+      if (years > 0) parts.push(years + (years === 1 ? " year" : " years"));
+      if (months > 0) parts.push(months + (months === 1 ? " month" : " months"));
+      return parts.length ? parts.join(" ") : "under a month";
+    };
+
+    var alToday = function () {
+      var t = new Date();
+      var mm = t.getMonth() + 1, dd = t.getDate();
+      return t.getFullYear() + "-" + (mm < 10 ? "0" : "") + mm + "-" + (dd < 10 ? "0" : "") + dd;
+    };
+
+    var alBlank = function (sub, noteText) {
+      setText("al-result", "–");
+      setText("al-result-sub", sub);
+      for (var i = 0; i < AL_FIELDS.length; i++) setText(AL_FIELDS[i], "–");
+      setText("al-note", noteText);
+    };
+
+    var alUpdate = function () {
+      var hireEl = $("al-hire"), refEl = $("al-refer");
+      var hire = alParse(hireEl ? hireEl.value : "");
+      var ref = alParse(refEl ? refEl.value : "");
+      var basisEl = document.querySelector('input[name="al-basis"]:checked');
+      var basis = basisEl && basisEl.value === "calendar" ? "calendar" : "hire";
+
+      if (!hire || !ref) {
+        alBlank("Enter your hire date and the date to measure the leave at",
+          "Put in the two dates and the leave year, the days granted and the next grant all appear here.");
+        return;
+      }
+      var served = alCount(hire, ref);
+      if (served < 0) {
+        alBlank("The date to measure at is before the hire date",
+          "The hire date comes first — swap the two dates and the figure appears.");
+        return;
+      }
+
+      var months = alMonths(hire, ref);
+      var years = Math.floor(months / 12);
+      var remMonths = months % 12;
+      setText("al-service", int(served) + " days · " + alSpan(years, remMonths));
+      setText("al-basis", basis === "calendar" ? "Calendar year (1 Jan – 31 Dec)" : "Your hire date");
+
+      var leaveDays, cycleStart, cycleEnd, extra, firstYear, status, nextStart, nextDays, note;
+
+      if (basis === "calendar" && hire.getFullYear() < ref.getFullYear()) {
+        cycleStart = new Date(ref.getFullYear(), 0, 1);
+        cycleEnd = new Date(ref.getFullYear(), 11, 31);
+        nextStart = new Date(ref.getFullYear() + 1, 0, 1);
+        var nextYears = Math.floor(alMonths(hire, nextStart) / 12);
+        nextDays = alGrant(nextYears);
+        firstYear = "—";
+        if (hire.getFullYear() === ref.getFullYear() - 1) {
+          var worked = alCount(hire, new Date(hire.getFullYear(), 11, 31)) + 1;
+          leaveDays = (15 * worked) / 365;
+          extra = "—";
+          status = "first calendar year — " + alNum(leaveDays) + " of 15 days";
+          note = "Under a calendar year the first grant is proportional: 15 days × the " + int(worked) +
+            " days worked in " + hire.getFullYear() + " ÷ 365 = " + alNum(leaveDays) +
+            " days. From 1 January " + (ref.getFullYear() + 1) + " the leave becomes a full year's worth. Employers round this figure differently — some up, some to one decimal.";
+        } else {
+          var yJan = Math.floor(alMonths(hire, cycleStart) / 12);
+          leaveDays = alGrant(yJan);
+          var addC = leaveDays - 15;
+          extra = addC > 0 ? "+" + addC + (addC === 1 ? " day" : " days") + " from service" : "—";
+          status = yJan >= 21 ? "25 days — at the cap" :
+            yJan >= 3 ? yJan + " years — 15 plus " + addC : yJan + (yJan === 1 ? " year" : " years") + " — 15 days";
+          note = "On a calendar-year basis the figure is fixed on 1 January from the service you had then — " +
+            alSpan(yJan, 0) + " — and runs to 31 December. The extra day starts in the year you complete three years, and 25 days is the ceiling from 21 years.";
+        }
+      } else if (years === 0) {
+        cycleStart = hire;
+        cycleEnd = alAddDays(alAddYears(hire, 1), -1);
+        leaveDays = Math.min(11, months);
+        extra = "—";
+        firstYear = alDays(leaveDays) + " of 11 monthly days";
+        status = alDays(leaveDays) + " — one a month";
+        nextStart = alAddYears(hire, 1);
+        nextDays = 15;
+        note = "Under a year, one day arises for each full month of perfect attendance — " + alDays(months) +
+          " so far, 11 at most — and those days can be taken only until the first anniversary of the hire date, when the first full year of 15 days begins.";
+      } else {
+        cycleStart = alAddYears(hire, years);
+        cycleEnd = alAddDays(alAddYears(hire, years + 1), -1);
+        leaveDays = alGrant(years);
+        var add = leaveDays - 15;
+        extra = add > 0 ? "+" + add + (add === 1 ? " day" : " days") + " from service" : "—";
+        firstYear = "—";
+        status = years >= 21 ? "25 days — at the cap" :
+          years >= 3 ? years + " years — 15 plus " + add : years + (years === 1 ? " year" : " years") + " — 15 days";
+        nextStart = alAddYears(hire, years + 1);
+        nextDays = alGrant(years + 1);
+        note = years >= 21
+          ? "At " + alSpan(years, remMonths) + " the grant has reached the statutory ceiling of 25 days, which it holds from 21 years on."
+          : "One day is added for every two full years of service after the first: 16 days from 3 years, 17 from 5, 18 from 7, and 25 from 21 years. The leave year runs from your hire anniversary, and an unused day lapses a year after it arises unless the employer was at fault.";
+      }
+
+      var spanSub = years > 0 ? years + (years === 1 ? " year" : " years") + " of service" :
+        months > 0 ? months + (months === 1 ? " month" : " months") + " of service" : "under a month of service";
+      setText("al-result", alDays(leaveDays));
+      setText("al-result-sub", "for the leave year " + alDate(cycleStart) + " – " + alDate(cycleEnd) + " · " + spanSub);
+      setText("al-cycle", alDate(cycleStart) + " – " + alDate(cycleEnd));
+      setText("al-grant", alDays(leaveDays));
+      setText("al-extra", extra);
+      setText("al-next", alDate(nextStart) + " · " + alDays(nextDays));
+      setText("al-firstyear", firstYear);
+      setText("al-status", status);
+      setText("al-note", note);
+    };
+
+    /* one day's ordinary wage × the days left unused */
+    var alPayUpdate = function () {
+      if (!$("al-unused")) return;
+      var unused = Math.max(0, num($("al-unused"), 0));
+      var modeEl = document.querySelector('input[name="al-wage"]:checked');
+      var mode = modeEl && modeEl.value === "hourly" ? "hourly" : "monthly";
+      var monthly = Math.max(0, num($("al-monthly"), 0));
+      var hourlyIn = Math.max(0, num($("al-hourly"), 0));
+      var dayHours = Math.min(12, Math.max(1, num($("al-dayhours"), 8)));
+      var monthlyField = $("al-monthly-field"), hourlyField = $("al-hourly-field");
+      if (monthlyField) monthlyField.style.display = mode === "monthly" ? "" : "none";
+      if (hourlyField) hourlyField.style.display = mode === "hourly" ? "" : "none";
+
+      var hourly = mode === "hourly" ? hourlyIn : monthly / 209;
+      var noteEl = $("al-pay-note");
+      if (!(hourly > 0)) {
+        setText("al-pay-result", "–");
+        setText("al-pay-sub", "Enter the ordinary wage your contract pays");
+        setText("al-pay-hourly", "–");
+        setText("al-pay-daily", "–");
+        if (noteEl) noteEl.textContent = "Add the wage and the days and the allowance appears — the ordinary wage, not the average wage, unless your workplace's rules say otherwise.";
+        return;
+      }
+
+      var daily = hourly * dayHours;
+      var total = daily * unused;
+      setText("al-pay-result", alWon(total));
+      setText("al-pay-sub", alDays(unused) + " × " + alWon(daily) + " a day");
+      setText("al-pay-hourly", alWon(hourly));
+      setText("al-pay-daily", alWon(daily));
+
+      if (noteEl) {
+        var parts = [];
+        if (mode === "monthly") {
+          parts.push("Monthly ordinary wage " + alWon(monthly) + " ÷ 209 hours = " + alWon(hourly) +
+            " an hour, × " + alNum(dayHours) + " hours = " + alWon(daily) + " for one day.");
+          parts.push("209 is the convention for a 40-hour five-day week: 174 worked hours plus 35 paid weekly holidays.");
+          if (dayHours !== 8) {
+            parts.push("A " + alNum(dayHours) + "-hour day with a monthly salary assumes the same 209-hour month; if your contract's week is shorter than 40 hours, switch to the hourly mode for an exact figure.");
+          }
+        } else {
+          parts.push("Your hourly ordinary wage " + alWon(hourlyIn) + " × " + alNum(dayHours) +
+            " hours = " + alWon(daily) + " for one day. Use this mode when the contract's week is shorter than 40 hours, because the 209-hour divisor assumes a full week.");
+        }
+        if (unused > 25) {
+          parts.push("More than 25 days means days carried across leave years — no single year grants more than 25.");
+        }
+        parts.push("Where the workplace's rules set average wage instead of ordinary wage, the amount is higher: average wage takes the last three months' pay, bonuses and allowances included.");
+        noteEl.textContent = parts.join(" ");
+      }
+    };
+
+    var alTodayBtn = $("al-today");
+    if (alTodayBtn) {
+      alTodayBtn.addEventListener("click", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if ($("al-refer")) $("al-refer").value = alToday();
+        alUpdate();
+      });
+    }
+
+    var alRadios = document.querySelectorAll('input[name="al-basis"]');
+    for (var ar = 0; ar < alRadios.length; ar++) alRadios[ar].addEventListener("change", alUpdate);
+    var alWageRadios = document.querySelectorAll('input[name="al-wage"]');
+    for (var aw = 0; aw < alWageRadios.length; aw++) alWageRadios[aw].addEventListener("change", alPayUpdate);
+
+    if ($("al-refer") && !$("al-refer").value) $("al-refer").value = alToday();
+    onInput(["al-hire", "al-refer"], alUpdate);
+    onInput(["al-unused", "al-monthly", "al-hourly", "al-dayhours"], alPayUpdate);
+  }
 })();
