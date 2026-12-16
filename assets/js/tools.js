@@ -1177,4 +1177,159 @@
     onInput(["ns-amount", "ns-nontax", "ns-dependents"], nsUpdate);
     nsUpdate();
   }
+
+  /* ---------- 9. Korea weekly holiday pay (주휴수당) ---------- */
+  var wh = $("wh-calc");
+  if (wh) {
+    /* 2026 minimum wage 10,320 an hour (MOEL notice 2025-47). A month is 365/7/12 =
+       4.345238 weeks; worked and holiday hours are each rounded to the whole hour,
+       which is what puts a 40-hour week on the gazetted 209 hours (174 + 35). */
+    var WH_M = 365 / 7 / 12;
+
+    var whWon = function (v) {
+      if (!isFinite(v)) return "–";
+      return (v < 0 ? "−₩" : "₩") + Math.round(Math.abs(v)).toLocaleString("en-US");
+    };
+
+    var whNum = function (v) {
+      if (!isFinite(v)) return "–";
+      var s = (Math.round(v * 10) / 10).toFixed(1);
+      return s.slice(-2) === ".0" ? s.slice(0, -2) : s;
+    };
+
+    var whHours = function (v) { return whNum(v) + " h"; };
+
+    var whAttended = function () {
+      var el = wh.querySelector('input[name="wh-attend"]:checked');
+      return !el || el.value !== "no";
+    };
+
+    /* paid holiday hours = contracted week ÷ 5, capped at 8 (Labour Standards Act
+       art. 55(1); decree art. 30(1) for attendance; art. 18(3) for the 15-hour line). */
+    var whModel = function (wage, weekly, days, attended) {
+      var holidayHours = (attended && weekly >= 15) ? Math.min(8, weekly / 5) : 0;
+      var monthWork = Math.round(weekly * WH_M);
+      var monthHoliday = Math.round(holidayHours * WH_M);
+      var monthHours = monthWork + monthHoliday;
+      return {
+        weekly: weekly,
+        holidayHours: holidayHours,
+        weekWork: weekly * wage,
+        weekHoliday: holidayHours * wage,
+        monthWork: monthWork,
+        monthHoliday: monthHoliday,
+        monthHours: monthHours,
+        monthTotal: monthHours * wage,
+        monthHolidayPay: monthHoliday * wage,
+        year: monthHours * wage * 12,
+        effHourly: monthWork > 0 ? (monthHours * wage) / monthWork : 0,
+        /* the Supreme Court's 2022다291153 route: week ÷ contracted days, floor of 5 */
+        rulingHours: weekly >= 15 ? Math.min(8, weekly / Math.max(5, days)) : 0
+      };
+    };
+
+    var WH_TABLE = [12, 14, 15, 20, 25, 30, 35, 40];
+
+    var whUpdate = function () {
+      var wage = Math.max(0, num($("wh-wage"), 0));
+      var hoursDay = Math.max(0, Math.min(24, num($("wh-hours"), 0)));
+      var days = Math.max(1, Math.min(7, Math.round(num($("wh-days"), 5))));
+      var attended = whAttended();
+      var resultEl = $("wh-result");
+      var subEl = $("wh-result-sub");
+      var note = $("wh-note");
+      var weekly = hoursDay * days;
+
+      if (wage <= 0 || hoursDay <= 0) {
+        if (resultEl) resultEl.textContent = "–";
+        if (subEl) subEl.textContent = "Enter an hourly wage and your contracted hours";
+        var blank = ["wh-weekhours", "wh-holidayhours", "wh-weekwork", "wh-weekholiday",
+          "wh-weektotal", "wh-monthwork", "wh-monthholiday", "wh-monthholidaypay",
+          "wh-monthtotal", "wh-effhourly", "wh-year", "wh-status"];
+        for (var z = 0; z < blank.length; z++) setText(blank[z], "–");
+        if (note) note.textContent = "Enter an hourly wage and the hours your contract sets, and the paid day off appears with the week and the month around it.";
+        return;
+      }
+
+      var r = whModel(wage, weekly, days, attended);
+      var weekTotal = r.weekWork + r.weekHoliday;
+
+      if (resultEl) resultEl.textContent = whWon(r.weekHoliday);
+      if (subEl) {
+        subEl.textContent = whNum(r.holidayHours) + " paid hours · " + whWon(r.monthHolidayPay) +
+          " of the month · " + whWon(weekTotal) + " for a week with the hours worked";
+      }
+
+      setText("wh-weekhours", whHours(weekly) + " — " + whNum(hoursDay) + " h × " + days +
+        (days === 1 ? " day" : " days"));
+      setText("wh-holidayhours", whHours(r.holidayHours));
+      setText("wh-weekwork", whWon(r.weekWork));
+      setText("wh-weekholiday", whWon(r.weekHoliday));
+      setText("wh-weektotal", whWon(weekTotal));
+      setText("wh-monthwork", whHours(r.monthWork));
+      setText("wh-monthholiday", whHours(r.monthHoliday));
+      setText("wh-monthholidaypay", whWon(r.monthHolidayPay));
+      setText("wh-monthtotal", whWon(r.monthTotal));
+      setText("wh-effhourly", whWon(r.effHourly));
+      setText("wh-year", whWon(r.year));
+
+      if (!attended) setText("wh-status", whNum(weekly) + " hours — a day missed");
+      else if (weekly < 15) setText("wh-status", whNum(weekly) + " hours — under the 15-hour line");
+      else if (weekly > 40) setText("wh-status", whNum(weekly) + " hours — met, first 40 count");
+      else setText("wh-status", whNum(weekly) + " hours — met");
+
+      if (note) {
+        var parts = [];
+        if (!attended) {
+          parts.push("You marked a scheduled day you did not work, so this week earns no holiday pay at all — the paid day off is for a week whose scheduled days were all worked, whatever the contract's hours.");
+        } else if (weekly < 15) {
+          parts.push("A contracted week under 15 hours is outside the paid holiday altogether (article 18(3)), so nothing is owed for this week. The test is the average of the last four weeks, so a short week inside a longer arrangement can still count if the average holds 15.");
+        } else {
+          parts.push("The paid day off is a fiftieth of the contracted week — " + whNum(weekly) + " ÷ 5 — and never more than an 8-hour day.");
+          if (weekly > 40) {
+            parts.push("Hours above 40 are overtime: they carry a 50% premium in a workplace of five or more, but they do not raise the holiday above 8 hours.");
+          }
+        }
+        if (days > 5 && weekly >= 15 && attended) {
+          parts.push("A contract that fixes " + days + " days a week points to the Supreme Court's 2025 ruling (2022다291153), which divides the week by the contracted days instead: " +
+            whNum(r.rulingHours) + " paid hours and " + whWon(r.rulingHours * wage) + " a week — lower than the proportional figure shown here. Many payroll systems still use the proportional figure; ask yours which it applies.");
+        } else if (days < 5 && weekly >= 15 && attended) {
+          parts.push("With fewer than five contracted days the 2025 ruling still divides the week by five, so the proportional figure here stands.");
+        }
+        parts.push("The month is 4.345 weeks (365 ÷ 7 ÷ 12) with hours rounded to the whole — the convention that gives a 40-hour week its 209 hours.");
+        note.textContent = parts.join(" ");
+      }
+
+      var body = $("wh-table-body");
+      if (body) {
+        var html = "";
+        for (var t = 0; t < WH_TABLE.length; t++) {
+          var hours = WH_TABLE[t];
+          var row = whModel(wage, hours, 5, true);
+          html += "<tr><td>" + hours + " h</td><td>" + whHours(row.holidayHours) + "</td><td>" +
+            whWon(row.weekHoliday) + "</td><td>" + whWon(row.weekWork + row.weekHoliday) +
+            "</td><td>" + (hours === 40 ? "<strong>" + whWon(row.monthTotal) + "</strong>" : whWon(row.monthTotal)) +
+            "</td></tr>";
+        }
+        body.innerHTML = html;
+      }
+      setText("wh-table-cap", whWon(wage) + " an hour · 5-day week · paid to the won");
+    };
+
+    var whMin = $("wh-minwage");
+    if (whMin) {
+      whMin.addEventListener("click", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if ($("wh-wage")) $("wh-wage").value = "10320";
+        whUpdate();
+      });
+    }
+
+    var whRadios = wh.querySelectorAll('input[name="wh-attend"]');
+    for (var wr = 0; wr < whRadios.length; wr++) {
+      whRadios[wr].addEventListener("change", whUpdate);
+    }
+    onInput(["wh-wage", "wh-hours", "wh-days"], whUpdate);
+    whUpdate();
+  }
 })();

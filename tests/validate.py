@@ -137,6 +137,7 @@ def main():
         "sv": "korea-severance-calculator/index.html",
         "wd": "korea-working-days-calculator/index.html",
         "ns": "korea-net-salary-calculator/index.html",
+        "wh": "korea-weekly-holiday-pay-calculator/index.html",
     }
     for prefix, rel_path in groups.items():
         page = pages.get(os.path.join(ROOT, rel_path))

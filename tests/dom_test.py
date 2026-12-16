@@ -718,6 +718,106 @@ def main():
     check("zero salary guarded", r["zero"], "–")
     check("zero salary message", r["zeroSub"], "Enter a salary to start")
 
+    # ---- Weekly holiday pay (주휴수당) ----
+    wh_page = os.path.join(ROOT, "korea-weekly-holiday-pay-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      out.result = __get('wh-result');
+      out.sub = __get('wh-result-sub');
+      out.weekhours = __get('wh-weekhours');
+      out.holidayhours = __get('wh-holidayhours');
+      out.weekwork = __get('wh-weekwork');
+      out.weekholiday = __get('wh-weekholiday');
+      out.weektotal = __get('wh-weektotal');
+      out.monthwork = __get('wh-monthwork');
+      out.monthholiday = __get('wh-monthholiday');
+      out.monthholidaypay = __get('wh-monthholidaypay');
+      out.monthtotal = __get('wh-monthtotal');
+      out.effhourly = __get('wh-effhourly');
+      out.year = __get('wh-year');
+      out.status = __get('wh-status');
+      out.note = __get('wh-note');
+      out.table = document.getElementById('wh-table-body').innerHTML;
+      out.cap = __get('wh-table-cap');
+      __set('wh-hours', '5'); __set('wh-days', '4');
+      out.p20 = __get('wh-result');
+      out.p20month = __get('wh-monthtotal');
+      out.p20status = __get('wh-status');
+      out.p20note = __get('wh-note');
+      __set('wh-hours', '4'); __set('wh-days', '3');
+      out.short = __get('wh-result');
+      out.shortStatus = __get('wh-status');
+      out.shortNote = __get('wh-note');
+      __set('wh-hours', '8'); __set('wh-days', '6');
+      out.over = __get('wh-result');
+      out.overStatus = __get('wh-status');
+      out.overNote = __get('wh-note');
+      __set('wh-hours', '6');
+      out.sixday = __get('wh-result');
+      out.sixdayMonth = __get('wh-monthtotal');
+      out.sixdayNote = __get('wh-note');
+      __set('wh-hours', '8'); __set('wh-days', '5');
+      __checkRadio('wh-attend-no');
+      out.absent = __get('wh-result');
+      out.absentStatus = __get('wh-status');
+      out.absentNote = __get('wh-note');
+      __checkRadio('wh-attend-yes');
+      __set('wh-wage', '5000');
+      out.lowWage = __get('wh-result');
+      __fireOn(document.getElementById('wh-minwage').i, 'click');
+      out.minValue = document.getElementById('wh-wage').value;
+      out.minResult = __get('wh-result');
+      __set('wh-wage', '0');
+      out.zero = __get('wh-result');
+      out.zeroSub = __get('wh-result-sub');
+      return out;
+    })()
+    """
+    print("\nWeekly holiday pay calculator")
+    r = run(wh_page, script)
+    check("holiday pay a week", r["result"], "₩82,560")
+    check("weekly holiday sub", r["sub"],
+          "8 paid hours · ₩361,200 of the month · ₩495,360 for a week with the hours worked")
+    check("contracted week", r["weekhours"], "40 h — 8 h × 5 days")
+    check("holiday hours", r["holidayhours"], "8 h")
+    check("pay for hours worked", r["weekwork"], "₩412,800")
+    check("holiday line a week", r["weekholiday"], "₩82,560")
+    check("week in total", r["weektotal"], "₩495,360")
+    check("hours a month", r["monthwork"], "174 h")
+    check("holiday hours a month", r["monthholiday"], "35 h")
+    check("holiday pay a month", r["monthholidaypay"], "₩361,200")
+    check("month in total", r["monthtotal"], "₩2,156,880")
+    check("hourly with holiday", r["effhourly"], "₩12,396")
+    check("year in total", r["year"], "₩25,882,560")
+    check("15-hour test met", r["status"], "40 hours — met")
+    check("note on the fifty", "fiftieth of the contracted week" in r["note"], True)
+    check("table 20h row", "₩1,073,280" in r["table"], True)
+    check("table 12h row pays nothing", "<td>12 h</td><td>0 h</td><td>₩0</td>" in r["table"], True)
+    check("table rows", r["table"].count("<tr>"), 8)
+    check("table caption", r["cap"], "₩10,320 an hour · 5-day week · paid to the won")
+    check("20 hour week", r["p20"], "₩41,280")
+    check("20 hour month", r["p20month"], "₩1,073,280")
+    check("20 hour status", r["p20status"], "20 hours — met")
+    check("under five days keeps the fifth", "divides the week by five" in r["p20note"], True)
+    check("12 hours pays nothing", r["short"], "₩0")
+    check("12 hour status", r["shortStatus"], "12 hours — under the 15-hour line")
+    check("12 hour note", "outside the paid holiday altogether" in r["shortNote"], True)
+    check("48 hours pays the cap", r["over"], "₩82,560")
+    check("48 hour status", r["overStatus"], "48 hours — met, first 40 count")
+    check("overtime note", "do not raise the holiday above 8 hours" in r["overNote"], True)
+    check("six-day 36 hours", r["sixday"], "₩74,304")
+    check("six-day month", r["sixdayMonth"], "₩1,929,840")
+    check("six-day ruling figure", "6 paid hours and ₩61,920 a week" in r["sixdayNote"], True)
+    check("absence removes the week", r["absent"], "₩0")
+    check("absence status", r["absentStatus"], "40 hours — a day missed")
+    check("absence note", "earns no holiday pay at all" in r["absentNote"], True)
+    check("lower wage", r["lowWage"], "₩40,000")
+    check("minimum wage button", r["minValue"], "10320")
+    check("minimum wage button restores", r["minResult"], "₩82,560")
+    check("zero wage guarded", r["zero"], "–")
+    check("zero wage message", r["zeroSub"], "Enter an hourly wage and your contracted hours")
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")
