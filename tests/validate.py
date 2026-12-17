@@ -21,6 +21,7 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.ids = set()
+        self.id_list = []
         self.links = []
         self.title = ""
         self.meta = {}
@@ -33,6 +34,7 @@ class Page(HTMLParser):
         a = dict(attrs)
         if "id" in a:
             self.ids.add(a["id"])
+            self.id_list.append(a["id"])
         if tag == "a" and "href" in a:
             self.links.append(a["href"])
         if tag == "link" and a.get("rel") == "canonical":
@@ -101,6 +103,13 @@ def main():
             errors.append(f"{rel}: missing og:title")
         if p.h1 != 1:
             errors.append(f"{rel}: expected exactly one h1, found {p.h1}")
+
+        seen = {}
+        for ident in p.id_list:
+            seen[ident] = seen.get(ident, 0) + 1
+        for ident, count in seen.items():
+            if count > 1:
+                errors.append(f"{rel}: duplicate id '{ident}' used {count} times")
 
         for href in p.links:
             target = resolve(href, path)

@@ -1628,7 +1628,7 @@
       var route = routeEl ? routeEl.value : "other";
       var basisEl = document.querySelector('input[name="cd-basis"]:checked');
       var basis = basisEl ? basisEl.value : "simplified15";
-      var dutyRate = Math.max(0, num($("cd-duty"), 13));
+      var dutyRate = Math.max(0, num($("cd-duty-rate"), 13));
 
       var dutyField = $("cd-duty-field");
       if (dutyField) dutyField.style.display = basis === "item" ? "" : "none";
@@ -1713,6 +1713,6 @@
     for (var cr = 0; cr < cdRoutes.length; cr++) cdRoutes[cr].addEventListener("change", cdUpdate);
     var cdBases = document.querySelectorAll('input[name="cd-basis"]');
     for (var cb = 0; cb < cdBases.length; cb++) cdBases[cb].addEventListener("change", cdUpdate);
-    onInput(["cd-price", "cd-ship", "cd-ins", "cd-fx", "cd-duty"], cdUpdate);
+    onInput(["cd-price", "cd-ship", "cd-ins", "cd-fx", "cd-duty-rate"], cdUpdate);
   }
 })();

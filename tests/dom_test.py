@@ -966,9 +966,9 @@ def main():
       out.clothing = grab();
       __checkRadio('cd-basis-item');
       out.item = grab();
-      __set('cd-duty', '0');
+      __set('cd-duty-rate', '0');
       out.zeroDuty = grab();
-      __set('cd-duty', '13'); __checkRadio('cd-basis-15');
+      __set('cd-duty-rate', '13'); __checkRadio('cd-basis-15');
       __set('cd-price', '150');
       out.atLine = grab();
       __set('cd-price', '');
