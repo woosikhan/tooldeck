@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspect Ratio Calculator — resize and crop without stretching (16:9, 4:5, 9:16)</title>
+<meta name="description" content="Read the ratio out of any pixel size, keep it while you resize, fit it inside a box with letterboxing, or crop a photo to 4:5 or 9:16 — exact whole-pixel sizes, no stretching.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/aspect-ratio-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Aspect ratio calculator — resize and crop without stretching">
+<meta property="og:description" content="1920 × 1080 is 16:9. A width of 1080 then means a height of 608, a 1080 square box leaves 236 px of bars, and a 4:5 crop takes 528 px off each side. All of it worked out to the pixel.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/aspect-ratio-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aspect ratio calculator (16:9, 4:5, 9:16) — resize, fit and crop">
+<meta name="twitter:description" content="The ratio behind any two pixel sizes, a resize that keeps it exactly, the letterbox inside a fixed box, and the largest centred crop of another shape.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261217a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Aspect Ratio Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/aspect-ratio-calculator/",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Read the aspect ratio of any image or video size, resize while keeping the ratio, fit a ratio inside a fixed box with letterbox bars, and work out the largest centred crop of a photo to another shape such as 4:5 or 9:16.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I find the aspect ratio of an image?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Divide the width by the height: 1920 ÷ 1080 = 1.778, which is 16:9. Written as a ratio, both numbers are divided by their greatest common divisor, so 1920 × 1080 becomes 16:9 exactly. When the two numbers share no divisor the simplified form looks odd (a 1927 × 1080 photo is 1927:1080) but the decimal is still 1.784, and the calculator names the nearest common shape." }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I resize an image without stretching it?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Keep width ÷ height the same. Decide one side and compute the other: a 16:9 video at 1080 wide is 1080 × 9 ÷ 16 = 608 tall. Stretching happens when both sides are set by hand to numbers that do not hold the ratio — 1080 × 1080 from a 16:9 source squashes every face in it." }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I fit a 16:9 video in a square post?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Either letterbox it — inside 1080 × 1080 a 16:9 frame is 1080 × 608, with 236 px of empty space above and below — or crop it to 1:1, which keeps 1080 × 1080 out of the middle and loses the sides. Letterboxing keeps the whole frame, cropping keeps the full width of the screen. Which one you want depends on whether the edges carry information." }
+    },
+    {
+      "@type": "Question",
+      "name": "What ratio should a portrait post be?",
+      "acceptedAnswer": { "@type": "Answer", "text": "4:5 is the tallest shape most feeds show without cropping (1080 × 1350). 9:16 is the full-screen vertical shape used by Stories, Reels, Shorts and TikTok (1080 × 1920). 1:1 is still the safest square. The calculator gives exact pixels for any of them from the width you have." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is 2.39:1?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The widescreen cinema shape — 2.39 times as wide as it is tall, often written 2.39:1 or 239:100. Put 239 and 100 into the ratio fields and every resized pair comes out in that shape; at 1920 wide it is 803 px tall." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does rounding to whole pixels matter?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Barely. A 16:9 frame at 1081 wide wants 608.06 px, so the honest answer is 608 and the ratio drifts by 0.01% — invisible, and every player and feed rounds the same way. The calculator rounds to the nearest pixel and tells you which figure it used." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Aspect ratio</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Aspect ratio calculator</h1>
+      <p class="lead">One number sits behind every thumbnail, short, reel and listing image: <strong>width ÷ height</strong>. Get it wrong and the platform crops your subject or squashes it. This calculator reads the ratio out of any two sizes, resizes while keeping it, fits it inside a fixed box with the bars worked out, and gives the largest centred crop of a photo in another shape — all in whole pixels.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="ar-calc" class="tool" aria-label="What aspect ratio is this">
+      <div class="panel">
+        <div class="row">
+          <div class="field">
+            <label for="ar-w">Width <span class="hint" style="display:inline;font-weight:400">(px)</span></label>
+            <input type="number" id="ar-w" value="1920" min="1" step="1" inputmode="numeric">
+            <span class="hint">The image or video width as the file reports it.</span>
+          </div>
+          <div class="field">
+            <label for="ar-h">Height <span class="hint" style="display:inline;font-weight:400">(px)</span></label>
+            <input type="number" id="ar-h" value="1080" min="1" step="1" inputmode="numeric">
+            <span class="hint">The height of the same frame — not the screen it is shown on.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">The ratio</span>
+          <div class="value" id="ar-ratio">16:9</div>
+          <span class="sub" id="ar-decimal">1.778 : 1</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Pixels</span><span class="v" id="ar-megapixels">2.07 MP</span></li>
+          <li><span class="k">Shape</span><span class="v" id="ar-orientation">Landscape (wider than tall)</span></li>
+          <li><span class="k">Nearest common ratio</span><span class="v" id="ar-closest">16:9 — exact</span></li>
+        </ul>
+        <div class="note" id="ar-note">Simplified by the greatest common divisor: both sides divide by 120, which leaves 16:9. Any multiple of it keeps the same shape — that is what resizing without distortion means.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="ar-scale" class="tool" aria-label="Resize to an aspect ratio">
+      <div class="panel">
+        <div class="field">
+          <span class="label">The ratio you are working to</span>
+          <div class="row">
+            <div class="field" style="margin-bottom:0">
+              <label for="ar-rw">Width part</label>
+              <input type="number" id="ar-rw" value="16" min="0.01" step="0.01" inputmode="decimal">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label for="ar-rh">Height part</label>
+              <input type="number" id="ar-rh" value="9" min="0.01" step="0.01" inputmode="decimal">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn--ghost" data-ar-preset="16:9">16:9</button>
+            <button type="button" class="btn btn--ghost" data-ar-preset="9:16">9:16</button>
+            <button type="button" class="btn btn--ghost" data-ar-preset="4:5">4:5</button>
+            <button type="button" class="btn btn--ghost" data-ar-preset="1:1">1:1</button>
+            <button type="button" class="btn btn--ghost" data-ar-preset="4:3">4:3</button>
+            <button type="button" class="btn btn--ghost" data-ar-preset="3:2">3:2</button>
+            <button type="button" class="btn btn--ghost" data-ar-preset="21:9">21:9</button>
+            <button type="button" class="btn btn--ghost" data-ar-preset="239:100">2.39:1</button>
+          </div>
+          <span class="hint">Tap a shape to load it. Decimals are allowed, so 239:100 gives cinema widescreen.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="ar-neww">New width <span class="hint" style="display:inline;font-weight:400">(px)</span></label>
+            <input type="number" id="ar-neww" value="1920" min="1" step="1" inputmode="numeric">
+            <span class="hint">Type a width and the height follows.</span>
+          </div>
+          <div class="field">
+            <label for="ar-newh">New height <span class="hint" style="display:inline;font-weight:400">(px)</span></label>
+            <input type="number" id="ar-newh" value="1080" min="1" step="1" inputmode="numeric">
+            <span class="hint">Or type a height and the width follows.</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="ar-box-w">Box width <span class="hint" style="display:inline;font-weight:400">(px)</span></label>
+            <input type="number" id="ar-box-w" value="1080" min="1" step="1" inputmode="numeric">
+            <span class="hint">The space the image has to sit in — a square post, a fixed banner.</span>
+          </div>
+          <div class="field">
+            <label for="ar-box-h">Box height <span class="hint" style="display:inline;font-weight:400">(px)</span></label>
+            <input type="number" id="ar-box-h" value="1080" min="1" step="1" inputmode="numeric">
+            <span class="hint">Change it and the fit and the bars are worked out again.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Same shape, new size</span>
+          <div class="value" id="ar-dim">1,920 × 1,080 px</div>
+          <span class="sub" id="ar-megapixels-out">2.07 MP</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Fitted inside the box</span><span class="v" id="ar-fit-dim">1,080 × 608 px</span></li>
+          <li><span class="k">Left over</span><span class="v" id="ar-fit-bars">236 px of space above and below</span></li>
+        </ul>
+        <div class="note" id="ar-scale-note">A 16:9 frame is 1.778 times as wide as it is tall, so 1,920 px wide comes to 1,080 px tall.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section id="ar-crop" class="tool" aria-label="Crop to an aspect ratio">
+      <div class="panel">
+        <div class="row">
+          <div class="field">
+            <label for="ar-src-w">Source width <span class="hint" style="display:inline;font-weight:400">(px)</span></label>
+            <input type="number" id="ar-src-w" value="1920" min="1" step="1" inputmode="numeric">
+            <span class="hint">The photo you have.</span>
+          </div>
+          <div class="field">
+            <label for="ar-src-h">Source height <span class="hint" style="display:inline;font-weight:400">(px)</span></label>
+            <input type="number" id="ar-src-h" value="1080" min="1" step="1" inputmode="numeric">
+            <span class="hint">…and its height.</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="ar-crop-rw">Crop ratio — width part</label>
+            <input type="number" id="ar-crop-rw" value="4" min="0.01" step="0.01" inputmode="decimal">
+            <span class="hint">4:5 is the tall feed post, 9:16 the full-screen vertical.</span>
+          </div>
+          <div class="field">
+            <label for="ar-crop-rh">Crop ratio — height part</label>
+            <input type="number" id="ar-crop-rh" value="5" min="0.01" step="0.01" inputmode="decimal">
+            <span class="hint">Leave both and you get the largest 4:5 cut from the middle.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Largest centred crop</span>
+          <div class="value" id="ar-crop-dim">864 × 1,080 px</div>
+          <span class="sub" id="ar-crop-cut">528 px cut from each side</span>
+        </div>
+        <div class="note" id="ar-crop-note">Centring the 4:5 crop on 1,920 × 1,080 px keeps 864 × 1,080 px and loses 1,056 px of width.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="Common shapes and their sizes">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">Shapes worth knowing</span>
+          <div class="value" style="font-size:1.15rem">What each ratio is for</div>
+          <span class="sub">Sizes are the ones the services commonly ask for — check the current spec before a paid upload</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Ratio</th><th>Decimal</th><th>Typical size</th><th>Where it is used</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>16:9</strong></td><td>1.778</td><td>1920 × 1080</td><td>Landscape video and its thumbnails; the shape of most players</td></tr>
+              <tr><td><strong>9:16</strong></td><td>0.563</td><td>1080 × 1920</td><td>Shorts, Reels, Stories, TikTok — full-screen vertical</td></tr>
+              <tr><td><strong>1:1</strong></td><td>1.000</td><td>1080 × 1080</td><td>Square feed posts, avatars, product grids</td></tr>
+              <tr><td><strong>4:5</strong></td><td>0.800</td><td>1080 × 1350</td><td>The tallest portrait post most feeds show whole</td></tr>
+              <tr><td><strong>4:3</strong></td><td>1.333</td><td>1440 × 1080</td><td>Older television, phone photos in 4:3 mode</td></tr>
+              <tr><td><strong>3:2</strong></td><td>1.500</td><td>1620 × 1080</td><td>35 mm still photography, e-book covers</td></tr>
+              <tr><td><strong>21:9</strong></td><td>2.333</td><td>2520 × 1080</td><td>Ultrawide monitors and banners</td></tr>
+              <tr><td><strong>2.39:1</strong></td><td>2.390</td><td>1920 × 803</td><td>Anamorphic cinema widescreen</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">The ratio is a shape, not a size: 16:9 covers 640 × 360, 1280 × 720 and 3840 × 2160 alike. Pick the ratio first, then the pixels the service asks for, and let the calculator keep the two sides honest.</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>What a ratio actually is</h2>
+    <p>An aspect ratio is one division: the width divided by the height. 1920 ÷ 1080 = 1.7778, and because both numbers divide by 120, the same shape is written <strong>16:9</strong>. A ratio says nothing about how many pixels there are — 640 × 360 and 3840 × 2160 are both 16:9, one with 0.23 megapixels and one with 8.3.</p>
+    <p>That is why resizing and cropping are different operations. Resizing changes the pixel count and keeps the ratio, so nothing is lost or distorted. Cropping keeps the pixel size and changes the ratio, throwing away the edges. Squashing, the third thing that happens by accident, changes both at once and is never what you wanted.</p>
+
+    <h2>Reading a ratio out of a size</h2>
+    <p>Reduce the two numbers by their greatest common divisor and the shape appears: 1920 and 1080 share 120, so 16:9. When the numbers share nothing — a 1927 × 1080 photo reduced is 1927:1080 — the ratio is still perfectly usable, and the decimal tells you what it is: 1.784, which is a rounded 16:9 rather than an exact one.</p>
+    <p>The decimal is the figure to work with. 1.778 is 16:9, 0.563 is 9:16, 0.8 is 4:5, 1 is square. Convert either way and the shape is unambiguous.</p>
+
+    <h2>Resizing without stretching</h2>
+    <p>Decide one side, compute the other: <strong>height = width ÷ ratio</strong>, or <strong>width = height × ratio</strong>. A 16:9 frame at 1080 wide is 1080 ÷ 1.778 = 607.5, so 608 px tall. At 4:5 and 1080 wide it is 1080 ÷ 0.8 = 1350 px tall. The calculator does the division in both directions — type the width, or type the height, and the other follows.</p>
+    <p>Round to whole pixels; the drift is a hundredth of a percent and every renderer rounds the same way. What you must not do is set both sides by hand to numbers that do not hold the ratio, which is what produces the squashed faces on a 16:9 clip pasted into a square post.</p>
+
+    <h2>Fitting inside a box: letterbox or crop</h2>
+    <p>When a frame has to sit in a space of another shape there are only two honest answers.</p>
+    <p><strong>Letterbox</strong> — keep the whole frame and let the box show bars. Inside 1080 × 1080 a 16:9 frame is 1080 × 608, with 236 px of empty space above and below. Nothing is lost; on a phone the bars are simply the shape of the screen disagreeing with the shape of the video.</p>
+    <p><strong>Crop</strong> — fill the box and lose the edges. Cutting 16:9 down to 1:1 keeps a 1080 × 1080 square from the middle of the frame and discards 420 px of each side. The subject fills the post; whatever was at the edges is gone.</p>
+    <p>Which one to choose is a question about the content, not the arithmetic: if the edges carry information — text, a face, a product — letterbox; if the middle carries it, crop. The calculator gives both numbers so the choice can be made before exporting rather than after.</p>
+
+    <h2>Worked example: 1920 × 1080 to a 4:5 post</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Figure</th></tr></thead>
+        <tbody>
+          <tr><td>The frame you have</td><td>1920 × 1080 px, 16:9, 2.07 MP</td></tr>
+          <tr><td>Target ratio</td><td>4:5, which is 0.8 : 1</td></tr>
+          <tr><td>Source is wider than the target, so the height decides</td><td>1080 px tall</td></tr>
+          <tr><td>Crop width</td><td>1080 × 0.8 = <strong>864 px</strong></td></tr>
+          <tr><td>Cut from each side</td><td>(1920 − 864) ÷ 2 = <strong>528 px</strong></td></tr>
+          <tr><td>Result</td><td>864 × 1080 px — a 4:5 post that uses the full height</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Do the same job by resizing instead and you get 864 × 1080 with everything squeezed into a narrower frame — the same pixels, a different picture. The crop is the one that keeps proportions.</p>
+
+    <h2>Ratios that come up again and again</h2>
+    <ul>
+      <li><strong>16:9</strong> — the default for landscape video, and what a video player is shaped like. 1920 × 1080 is its common size, 3840 × 2160 the same shape with four times the pixels.</li>
+      <li><strong>9:16</strong> — the vertical video shape: Shorts, Reels, Stories, TikTok. 1080 × 1920.</li>
+      <li><strong>4:5</strong> — the tallest portrait shape a feed usually shows without cropping; 1080 × 1350.</li>
+      <li><strong>1:1</strong> — square, the shape that behaves the same in every feed.</li>
+      <li><strong>3:2 and 4:3</strong> — still cameras; 3:2 is 35 mm film, 4:3 is the older television and most phone sensors at their native shape.</li>
+      <li><strong>21:9 and 2.39:1</strong> — ultrawide monitors and cinema widescreen.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> It is arithmetic on the numbers you enter, so it cannot see what is inside the frame: whether the crop keeps the face, whether the subject sits off-centre, whether the platform adds its own safe margins over the edges (most do, for captions and buttons), or whether the source is sharp enough to be enlarged. It also does not resample anything — it tells you the size to export at, and your editor does the export.</p>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../character-counter/">
+        <h3>Character &amp; word counter</h3>
+        <p>The other half of a post that gets truncated: character, word and sentence counts against each platform's limit.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../youtube-rpm-calculator/">
+        <h3>YouTube RPM earnings</h3>
+        <p>Once the video is the right shape: what a thousand views pays, and how many views a target income needs.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The AI Prompt Vault for Small Business</h3>
+        <p>A correctly sized image is half a post; the words are the other half. 150 copy-and-paste AI prompts for the marketing, the listing text, the replies and the follow-ups — each with a "use when" line and square brackets marking exactly what to change. 83-page PDF, 79-page A4 PDF and EPUB.</p>
+        <p class="promo__price">$14 · PDF + EPUB</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/ai-prompt-vault-small-business" rel="sponsored noopener" target="_blank">Get the prompt vault →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 17 December 2026 · The arithmetic follows from width ÷ height and the greatest common divisor; the sizes in the table are the ones the services commonly ask for, and a service's own specification is what decides a paid upload.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261217a"></script>
+<script src="../assets/js/site.js?v=20261217a"></script>
+<script src="../assets/js/tools.js?v=20261217a"></script>
+</body>
+</html>

@@ -1715,4 +1715,191 @@
     for (var cb = 0; cb < cdBases.length; cb++) cdBases[cb].addEventListener("change", cdUpdate);
     onInput(["cd-price", "cd-ship", "cd-ins", "cd-fx", "cd-duty-rate"], cdUpdate);
   }
+
+  /* ---------- 12. Aspect ratio: read it, scale it, crop to it ---------- */
+  var ar = $("ar-calc");
+  if (ar) {
+    /* Pure arithmetic: a ratio is one number divided by the other, and a resize keeps
+       that number. The common-ratio list is the set of shapes cameras, players and
+       social feeds actually use, so a figure like 1.778 is named 16:9 for you. */
+    var AR_COMMON = [[1, 1], [5, 4], [4, 3], [3, 2], [16, 10], [16, 9], [21, 9], [239, 100],
+      [4, 5], [2, 3], [3, 4], [9, 16], [1, 2], [5, 8]];
+
+    var arGcd = function (a, b) {
+      a = Math.round(Math.abs(a)); b = Math.round(Math.abs(b));
+      while (b) { var t = a % b; a = b; b = t; }
+      return a || 1;
+    };
+
+    var arFmt = function (v, digits) {
+      if (!isFinite(v)) return "–";
+      var d = typeof digits === "number" ? digits : 0;
+      var s = v.toFixed(d);
+      if (d > 0) s = s.replace(/\.?0+$/, "");
+      return s;
+    };
+
+    var arPx = function (v) {
+      if (!isFinite(v)) return "–";
+      return Math.round(v).toLocaleString("en-US");
+    };
+
+    var arDims = function (w, h) { return arPx(w) + " × " + arPx(h) + " px"; };
+
+    var arMegapixels = function (w, h) {
+      if (!(w > 0) || !(h > 0)) return "–";
+      return arFmt((w * h) / 1000000, 2) + " MP";
+    };
+
+    var arClosest = function (dec) {
+      var best = null;
+      for (var i = 0; i < AR_COMMON.length; i++) {
+        var a = AR_COMMON[i][0], b = AR_COMMON[i][1];
+        var r = a / b;
+        var off = Math.abs(r - dec) / dec;
+        if (!best || off < best.off) best = { a: a, b: b, r: r, off: off };
+      }
+      return best;
+    };
+
+    var arLabel = function (a, b) { return a + ":" + b; };
+
+    var arOrientation = function (w, h) {
+      if (w === h) return "Square";
+      return w > h ? "Landscape (wider than tall)" : "Portrait (taller than wide)";
+    };
+
+    var arBlank = function (ids, sub, noteId, noteText) {
+      for (var i = 0; i < ids.length; i++) setText(ids[i], "–");
+      if (sub) setText(sub, "–");
+      if (noteId) setText(noteId, noteText);
+    };
+
+    /* --- 12a. what ratio is this? --- */
+    var arRead = function () {
+      var w = num($("ar-w"), 0), h = num($("ar-h"), 0);
+      if (!(w > 0) || !(h > 0)) {
+        arBlank(["ar-ratio", "ar-decimal", "ar-megapixels", "ar-orientation", "ar-closest"], null, "ar-note",
+          "Put in the width and height in pixels — the ratio, the megapixels and the shape that matches appear here.");
+        return;
+      }
+      var g = arGcd(w, h);
+      setText("ar-ratio", arLabel(Math.round(w / g), Math.round(h / g)));
+      setText("ar-decimal", arFmt(w / h, 3) + " : 1");
+      setText("ar-megapixels", arMegapixels(w, h));
+      setText("ar-orientation", arOrientation(w, h));
+      var near = arClosest(w / h);
+      var offPct = near.off * 100;
+      var exact = Math.abs(near.a / near.b - w / h) < 1e-9;
+      setText("ar-closest", exact ? arLabel(near.a, near.b) + " — exact"
+        : arLabel(near.a, near.b) + " — off by " + arFmt(offPct, 1) + "%");
+      setText("ar-note", exact
+        ? "Simplified by the greatest common divisor: both sides divide by " + arPx(g) + ", which leaves " + arLabel(Math.round(w / g), Math.round(h / g)) + ". Any multiple of it keeps the same shape — that is what resizing without distortion means."
+        : "Reduced in whole numbers this is " + arLabel(Math.round(w / g), Math.round(h / g)) +"; the nearest shape in common use is " + arLabel(near.a, near.b) + ", which differs by " + arFmt(offPct, 1) + "%. Force it to " + arLabel(near.a, near.b) + " and a little is cropped or added.");
+    };
+
+    /* --- 12b. resize to a ratio --- */
+    var arRatio = function () {
+      var a = num($("ar-rw"), 0), b = num($("ar-rh"), 0);
+      return a > 0 && b > 0 ? { a: a, b: b, r: a / b } : null;
+    };
+
+    var arScale = function (source, value) {
+      var ratio = arRatio();
+      var wEl = $("ar-neww"), hEl = $("ar-newh");
+      if (!ratio) {
+        arBlank(["ar-dim", "ar-fit-dim", "ar-fit-bars", "ar-scale-note"], null, null, null);
+        setText("ar-scale-note", "Give the ratio as two numbers — 16:9, 4:5, 2.39:1 all work.");
+        setText("ar-dim", "–"); setText("ar-fit-dim", "–");
+        return;
+      }
+      if (source === "width") {
+        var w = num(wEl, 0);
+        if (w > 0 && hEl) hEl.value = String(Math.round(w / ratio.r));
+      } else if (source === "height") {
+        var h = num(hEl, 0);
+        if (h > 0 && wEl) wEl.value = String(Math.round(h * ratio.r));
+      } else {
+        var w2 = num(wEl, 0);
+        if (w2 > 0 && hEl) hEl.value = String(Math.round(w2 / ratio.r));
+      }
+
+      var outW = num(wEl, 0), outH = num(hEl, 0);
+      setText("ar-dim", outW > 0 && outH > 0 ? arDims(outW, outH) : "–");
+      setText("ar-megapixels-out", arMegapixels(outW, outH));
+
+      /* the same ratio fitted inside a box */
+      var boxW = num($("ar-box-w"), 0), boxH = num($("ar-box-h"), 0);
+      if (boxW > 0 && boxH > 0) {
+        var fitW = boxW, fitH = Math.round(boxW / ratio.r);
+        if (fitH > boxH) { fitH = boxH; fitW = Math.round(boxH * ratio.r); }
+        setText("ar-fit-dim", arDims(fitW, fitH));
+        var barX = Math.max(0, Math.round((boxW - fitW) / 2));
+        var barY = Math.max(0, Math.round((boxH - fitH) / 2));
+        setText("ar-fit-bars", barX === 0 && barY === 0 ? "fills the box"
+          : barX > 0 ? arPx(barX) + " px of space at each side" : arPx(barY) + " px of space above and below");
+      } else {
+        setText("ar-fit-dim", "–");
+        setText("ar-fit-bars", "–");
+      }
+
+      var ratioText = arLabel(arFmt(ratio.a, 2), arFmt(ratio.b, 2));
+      setText("ar-scale-note", "A " + ratioText + " frame is " + arFmt(ratio.r, 3) + " times as wide as it is tall, so " +
+        arPx(outW) + " px wide comes to " + Math.round(outW / ratio.r) + " px tall. Every pixel keeps its shape; only the count changes. " +
+        "Round to the nearest whole pixel and the ratio drifts by a fraction of one percent, which no player or feed shows.");
+    };
+
+    /* --- 12c. crop to a ratio --- */
+    var arCrop = function () {
+      var w = num($("ar-src-w"), 0), h = num($("ar-src-h"), 0);
+      var a = num($("ar-crop-rw"), 0), b = num($("ar-crop-rh"), 0);
+      if (!(w > 0) || !(h > 0) || !(a > 0) || !(b > 0)) {
+        setText("ar-crop-dim", "–");
+        setText("ar-crop-cut", "–");
+        setText("ar-crop-note", "Give the source size and the ratio you need — the largest crop of that shape appears here.");
+        return;
+      }
+      var target = a / b;
+      var source = w / h;
+      var cropW, cropH, cutX = 0, cutY = 0;
+      if (Math.abs(source - target) < 1e-9) {
+        cropW = w; cropH = h;
+      } else if (source > target) {
+        cropH = h; cropW = Math.round(h * target); cutX = Math.round((w - cropW) / 2);
+      } else {
+        cropW = w; cropH = Math.round(w / target); cutY = Math.round((h - cropH) / 2);
+      }
+      setText("ar-crop-dim", arDims(cropW, cropH));
+      setText("ar-crop-cut", cropW === w && cropH === h ? "nothing to cut"
+        : cutX > 0 ? arPx(cutX) + " px cut from each side" : arPx(cutY) + " px cut from top and bottom");
+      setText("ar-crop-note", (cropW === w && cropH === h)
+        ? "The source is already " + arLabel(a, b) + ", so a crop keeps all of it."
+        : "Centring the " + arLabel(a, b) + " crop on " + arDims(w, h) + " keeps " + arDims(cropW, cropH) +
+          " and loses " + (cutX > 0 ? arPx(cutX * 2) + " px of width" : arPx(cutY * 2) + " px of height") +
+          ". Off-centre subjects need the crop moved, which this arithmetic cannot see — check the edges before you export.");
+    };
+
+    onInput(["ar-w", "ar-h"], arRead);
+    onInput(["ar-rw", "ar-rh"], function () { arScale("width"); });
+    onInput(["ar-box-w", "ar-box-h"], function () { arScale("none"); });
+    onInput(["ar-src-w", "ar-src-h", "ar-crop-rw", "ar-crop-rh"], arCrop);
+
+    /* typing a width sets the height and the other way round, so the two never disagree */
+    var arWidthEl = $("ar-neww"), arHeightEl = $("ar-newh");
+    if (arWidthEl) arWidthEl.addEventListener("input", function () { arScale("width"); });
+    if (arHeightEl) arHeightEl.addEventListener("input", function () { arScale("height"); });
+    if (arWidthEl) arScale("width");
+
+    var arPresets = document.querySelectorAll("[data-ar-preset]");
+    for (var ap = 0; ap < arPresets.length; ap++) {
+      arPresets[ap].addEventListener("click", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var parts = String(this.getAttribute("data-ar-preset") || "").split(":");
+        if (parts.length !== 2) return;
+        if ($("ar-rw")) $("ar-rw").value = parts[0];
+        if ($("ar-rh")) $("ar-rh").value = parts[1];
+        arScale("width");
+      });
+    }
+  }
 })();

@@ -1022,6 +1022,100 @@ def main():
     check("no rate guarded", r["noFx"]["result"], "–")
     check("no rate message", r["noFx"]["sub"], "Enter the exchange rate in won per US dollar")
 
+    # ---- Aspect ratio (resize, fit, crop) ----
+    ar_page = os.path.join(ROOT, "aspect-ratio-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      function read() {
+        return {
+          ratio: __get('ar-ratio'), decimal: __get('ar-decimal'), mp: __get('ar-megapixels'),
+          orient: __get('ar-orientation'), closest: __get('ar-closest'), note: __get('ar-note')
+        };
+      }
+      function scale() {
+        return {
+          dim: __get('ar-dim'), mp: __get('ar-megapixels-out'), fit: __get('ar-fit-dim'),
+          bars: __get('ar-fit-bars'), note: __get('ar-scale-note'),
+          w: document.getElementById('ar-neww').value, h: document.getElementById('ar-newh').value
+        };
+      }
+      function crop() {
+        return { dim: __get('ar-crop-dim'), cut: __get('ar-crop-cut'), note: __get('ar-crop-note') };
+      }
+      out.read = read();
+      __set('ar-w', '1080'); __set('ar-h', '1350');
+      out.portrait = read();
+      __set('ar-w', '1927'); __set('ar-h', '1080');
+      out.odd = read();
+      __set('ar-w', '0');
+      out.noSize = read();
+      __set('ar-w', '1920'); __set('ar-h', '1080');
+
+      out.scale = scale();
+      __set('ar-neww', '1280');
+      out.smaller = scale();
+      __set('ar-newh', '1440');
+      out.fromHeight = scale();
+      __clickSelector('[data-ar-preset="4:5"]');
+      out.preset = scale();
+      __set('ar-box-w', '1080'); __set('ar-box-h', '1350');
+      out.filled = scale();
+      __set('ar-rw', '0');
+      out.noRatio = scale();
+      __set('ar-rw', '16'); __set('ar-rh', '9');
+      __set('ar-box-h', '1080');
+
+      out.crop = crop();
+      __set('ar-src-w', '1080'); __set('ar-src-h', '1920');
+      __set('ar-crop-rw', '1'); __set('ar-crop-rh', '1');
+      out.squareCrop = crop();
+      __set('ar-src-w', '1920'); __set('ar-src-h', '1080');
+      __set('ar-crop-rw', '16'); __set('ar-crop-rh', '9');
+      out.sameShape = crop();
+      __set('ar-src-h', '0');
+      out.noSource = crop();
+      return out;
+    })()
+    """
+    r = run(ar_page, script)
+    check("16:9 read out of 1920 x 1080", r["read"]["ratio"], "16:9")
+    check("decimal ratio", r["read"]["decimal"], "1.778 : 1")
+    check("megapixels", r["read"]["mp"], "2.07 MP")
+    check("orientation", r["read"]["orient"], "Landscape (wider than tall)")
+    check("nearest common ratio", r["read"]["closest"], "16:9 — exact")
+    check("gcd note", "both sides divide by 120" in r["read"]["note"], True)
+    check("portrait 4:5", r["portrait"]["ratio"], "4:5")
+    check("portrait decimal", r["portrait"]["decimal"], "0.8 : 1")
+    check("portrait megapixels", r["portrait"]["mp"], "1.46 MP")
+    check("portrait orientation", r["portrait"]["orient"], "Portrait (taller than wide)")
+    check("odd size keeps its own ratio", r["odd"]["ratio"], "1927:1080")
+    check("odd size names the nearest shape", r["odd"]["closest"], "16:9 — off by 0.4%")
+    check("no size guarded", r["noSize"]["ratio"], "–")
+    check("16:9 at 1920 wide", r["scale"]["dim"], "1,920 × 1,080 px")
+    check("height follows width", r["scale"]["h"], "1080")
+    check("scaled megapixels", r["scale"]["mp"], "2.07 MP")
+    check("fit inside a square", r["scale"]["fit"], "1,080 × 608 px")
+    check("letterbox bars", r["scale"]["bars"], "236 px of space above and below")
+    check("scale note", "1.778 times as wide" in r["scale"]["note"], True)
+    check("1280 wide gives 720", r["smaller"]["dim"], "1,280 × 720 px")
+    check("1280 wide megapixels", r["smaller"]["mp"], "0.92 MP")
+    check("height drives the width", r["fromHeight"]["dim"], "2,560 × 1,440 px")
+    check("height field followed", r["fromHeight"]["w"], "2560")
+    check("4:5 preset", r["preset"]["dim"], "2,560 × 3,200 px")
+    check("4:5 preset height", r["preset"]["h"], "3200")
+    check("boxes that match fill", r["filled"]["bars"], "fills the box")
+    check("boxes that match", r["filled"]["fit"], "1,080 × 1,350 px")
+    check("no ratio guarded", r["noRatio"]["dim"], "–")
+    check("no ratio message", r["noRatio"]["note"], "Give the ratio as two numbers — 16:9, 4:5, 2.39:1 all work.")
+    check("4:5 crop of a landscape frame", r["crop"]["dim"], "864 × 1,080 px")
+    check("crop sides cut", r["crop"]["cut"], "528 px cut from each side")
+    check("crop note counts both sides", "loses 1,056 px of width" in r["crop"]["note"], True)
+    check("square crop of a portrait frame", r["squareCrop"]["dim"], "1,080 × 1,080 px")
+    check("square crop cuts top and bottom", r["squareCrop"]["cut"], "420 px cut from top and bottom")
+    check("same shape needs no crop", r["sameShape"]["cut"], "nothing to cut")
+    check("no source guarded", r["noSource"]["dim"], "–")
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")
