@@ -1135,7 +1135,7 @@ def main():
           eqPay: __get('ln-eq-pay'), eqInt: __get('ln-eq-int'), eqTotal: __get('ln-eq-total'), eqShare: __get('ln-eq-share'),
           prPay: __get('ln-pr-pay'), prInt: __get('ln-pr-int'), prTotal: __get('ln-pr-total'), prShare: __get('ln-pr-share'),
           blPay: __get('ln-bl-pay'), blInt: __get('ln-bl-int'), blTotal: __get('ln-bl-total'), blShare: __get('ln-bl-share'),
-          note: __get('ln-cmp-note')
+          gap: __get('ln-cmp-gap'), note: __get('ln-cmp-note')
         };
       }
       function rates() {
@@ -1159,6 +1159,7 @@ def main():
         };
       }
       function schedule() { return document.getElementById('ln-schedule-body').innerHTML; }
+      function scheduleSub() { return __get('ln-schedule-sub'); }
 
       __set('ln-stress', '1.5');
       __set('ln-cap', '40');
@@ -1168,9 +1169,11 @@ def main():
       out.prepay = prepay();
       out.dsr = dsr();
       out.schedule = schedule();
+      out.scheduleSub = scheduleSub();
 
       __checkRadio('ln-method-principal');
       out.principal = snap();
+      out.scheduleSubPrincipal = scheduleSub();
       out.cmpPrincipal = cmp();
       __checkRadio('ln-method-bullet');
       out.bullet = snap();
@@ -1297,6 +1300,9 @@ def main():
     check("no amount comparison guarded", r["noCmp"]["eqPay"], "–")
     check("no amount schedule cleared", r["noSchedule"], "")
 
+    check("comparison headline", r["cmp"]["gap"], "Equal principal saves ₩44,157,635 of interest over equal payment")
+    check("schedule sub names the plan", r["scheduleSub"], "Equal payment on ₩300,000,000 at 4.5% over 30 years")
+    check("schedule sub follows the method", r["scheduleSubPrincipal"], "Equal principal on ₩300,000,000 at 4.5% over 30 years")
     check("schedule has a row a year", r["schedule"].count("<tr>"), 30)
     check("schedule year one", "<tr><td>1</td><td>₩18,240,671</td><td>₩13,400,991</td><td>₩295,160,320</td></tr>" in r["schedule"], True)
     check("schedule last year clears the balance", "<tr><td>30</td><td>₩18,240,671</td><td>₩436,944</td><td>₩0</td></tr>" in r["schedule"], True)

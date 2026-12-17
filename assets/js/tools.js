@@ -1993,6 +1993,10 @@
       };
     };
 
+    var lnMethodName = function (m) {
+      return m === "principal" ? "Equal principal" : m === "bullet" ? "Interest only" : "Equal payment";
+    };
+
     var lnRead = function () {
       var P = Math.max(0, num($("ln-amount"), 0));
       var rate = Math.max(0, Math.min(50, num($("ln-rate"), 0)));
@@ -2076,6 +2080,7 @@
       var z;
       if (!(q.P > 0) || !(q.months > 0)) {
         for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("ln-cmp-gap", "–");
         setText("ln-cmp-note", "The comparison appears once there is an amount and a term.");
         return;
       }
@@ -2089,6 +2094,7 @@
         setText("ln-" + key + "-share", lnPct(s.share));
       };
       set("eq", eq); set("pr", pr); set("bl", bl);
+      setText("ln-cmp-gap", "Equal principal saves " + lnWon(eq.interest - pr.interest) + " of interest over equal payment");
       setText("ln-cmp-note", "Same " + lnWon(q.P) + " at " + q.rate + "% over " + q.years + " years: equal payment costs " +
         lnWon(eq.interest - pr.interest) + " more interest than equal principal, and " + lnWon(bl.interest - eq.interest) +
         " less than paying only interest. Equal principal is cheaper because the balance falls faster, but the first payment is " +
@@ -2102,9 +2108,11 @@
       if (!body) return;
       if (!(q.P > 0) || !(q.months > 0)) {
         body.innerHTML = "";
+        setText("ln-schedule-sub", "–");
         setText("ln-schedule-note", "The year-by-year balance appears once there is an amount and a term.");
         return;
       }
+      setText("ln-schedule-sub", lnMethodName(q.method) + " on " + lnWon(q.P) + " at " + q.rate + "% over " + q.years + " years");
       var s = lnSummary(q.P, q.rate, q.months, q.grace, q.method);
       var rows = s.rows;
       var years = Math.ceil(rows.length / 12);
@@ -2197,8 +2205,8 @@
       } else {
         note = "The fee is the sum you repay × the fee rate × the months left of the three years ÷ 36 — every bank writes the formula the same way, and none may charge it after 36 months. " +
           "Against a fee of " + lnWon(fee) + " sit the " + lnWon(interestLeft) + " of interest left in this plan";
-        if (amount > balance) note += ", though you cannot repay more than the " + lnWon(balance) + " still outstanding at that point — repay the whole balance and the fee is charged on it, not on the larger figure.";
-        else note += ", so clearing the balance this way is worth doing as long as the fee is the smaller number.";
+        if (amount >= balance) note += ", and clearing the balance removes all of that interest — the fee is charged on the " + lnWon(balance) + " outstanding, not on the larger sum.";
+        else note += ", so repaying part of the balance is worth doing as long as the fee is the smaller number.";
       }
       setText("ln-prepay-note", note);
     };
@@ -2242,7 +2250,7 @@
         : "nothing — the other repayments already use the whole cap");
 
       var note = "DSR is every loan's principal and interest for a year ÷ your income. Banks are held to 40% and the second-tier lenders to 50%, and the rule bites once your total borrowing passes ₩100,000,000 — below that the ratio is not applied to you. " +
-        "The stress rate is not interest you pay: it is added only to that calculation, so a 3.0% mortgage over 30 years is tested as if it cost " + (q.rate + stress).toFixed(2) + "%. ";
+        "The stress rate is not interest you pay: it is added only to that calculation, so this loan at " + q.rate.toFixed(2) + "% is tested as if it cost " + (q.rate + stress).toFixed(2) + "%. ";
       if (q.method === "bullet") {
         note += "Banks do not score an interest-only loan on the interest alone — they spread the principal across the remaining term, so the DSR a branch calculates will be higher than the first-year figure used here.";
       } else {
