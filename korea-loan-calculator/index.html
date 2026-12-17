@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea loan repayment calculator (대출 이자 계산기) — monthly payment, total interest, DSR</title>
+<meta name="description" content="What a Korean loan costs to repay: the monthly payment and total interest under 원리금균등, 원금균등 and 만기일시, the year-by-year balance, what a 1% rate move does, the prepayment fee and the DSR test.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/korea-loan-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Korea loan repayment calculator — monthly payment, total interest and DSR">
+<meta property="og:description" content="₩300,000,000 at 4.5% over 30 years costs ₩1,520,056 a month and ₩247,220,135 of interest under equal payment — ₩203,062,500 under equal principal, ₩405,000,000 when only interest is paid. See the plan, the rate risk and the DSR.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/korea-loan-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea loan repayment calculator (대출 이자 계산기)">
+<meta name="twitter:description" content="원리금균등, 원금균등 and 만기일시 side by side: the monthly payment, the total interest, the balance at any year, the prepayment fee and whether the DSR lets the loan through.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261218a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Loan Repayment Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/korea-loan-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Work out the monthly payment and total interest on a Korean loan under the three repayment methods (원리금균등분할상환, 원금균등분할상환, 만기일시상환), see the balance year by year, what a one point change in the rate does, what repaying early costs, and whether the loan fits inside DSR.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much is the monthly payment on a ₩300,000,000 loan at 4.5% for 30 years?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Under 원리금균등분할상환, the method most Korean mortgages use, ₩1,520,056 a month for 360 months. The interest over the whole term is ₩247,220,135, so the loan costs ₩547,220,135 in total — 82.4% of the amount borrowed goes to interest. Under 원금균등 the first payment is ₩1,958,333 and falls to ₩836,458, with ₩203,062,500 of interest. Under 만기일시 it is ₩1,125,000 a month and the whole ₩300,000,000 at the end, with ₩405,000,000 of interest." }
+    },
+    {
+      "@type": "Question",
+      "name": "Which is cheaper, 원리금균등 or 원금균등?",
+      "acceptedAnswer": { "@type": "Answer", "text": "원금균등 (equal principal) always costs less interest, because the balance falls faster and interest is charged on the balance. On ₩300,000,000 at 4.5% over 30 years the difference is ₩44,157,635. What it costs is the start: ₩1,958,333 a month against ₩1,520,056, and the payment has to be affordable in the first year, not the twentieth." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is 만기일시상환?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Interest only, every month, with the whole principal due on the maturity date. The monthly figure is just the balance × rate ÷ 12 — ₩1,125,000 on ₩300,000,000 at 4.5% — so it looks cheap, but nothing is repaid for 30 years and the interest over that term is ₩405,000,000, more than the loan itself. Korean lenders generally restrict it by term and by LTV for mortgages, and DSR scores it as if the principal were being repaid." }
+    },
+    {
+      "@type": "Question",
+      "name": "What DSR can I have in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Banks must keep a borrower's DSR at or below 40% and second-tier lenders at 50%, where DSR is all household loans' principal and interest for a year divided by annual income. The rule is applied once total borrowing passes ₩100,000,000. For the limit calculation banks add a stress rate — 3.0% on a mortgage in the Seoul metropolitan area or a regulated zone, 0.75% on a mortgage elsewhere, 1.5% on credit and other lending — which is not interest you pay, only a lower limit." }
+    },
+    {
+      "@type": "Question",
+      "name": "What does it cost to repay a Korean loan early?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A prepayment fee (중도상환수수료) is allowed only inside the first three years, and it falls with time: the sum repaid × the fee rate × the months left of the three years ÷ 36. Banks published rates between roughly 0.4% and 1.3% for mortgages in 2026, so ₩100,000,000 repaid after a year costs between about ₩267,000 and ₩867,000. After 36 months no fee may be charged at all." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does a longer term lower the monthly payment?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, and it raises the interest. Stretching the same ₩300,000,000 at 4.5% from 20 years to 30 lowers the equal payment but adds a large amount of interest over the extra decade, because the balance stays high for longer. The calculator shows the two numbers together, which is the only honest way to look at it." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Loan repayment</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Korea loan repayment calculator</h1>
+      <p class="lead">A Korean loan is quoted as three numbers — the amount, the annual rate and the term — but what you pay back depends on a fourth: how it is repaid. <strong>원리금균등</strong> takes the same amount every month, <strong>원금균등</strong> takes the same principal, and <strong>만기일시</strong> takes interest only and leaves the whole loan until the end. On ₩300,000,000 at 4.5% over 30 years that is <strong>₩247,220,135</strong> of interest, or ₩203,062,500, or ₩405,000,000. Below: the payment, the balance year by year, what a rate move would do, the fee for paying early, and the DSR test a bank applies before it lends.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="ln-calc" class="tool" aria-label="Loan repayment plan">
+      <div class="panel">
+        <div class="field">
+          <label for="ln-amount">How much you borrow <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+          <div class="input-group">
+            <input type="number" id="ln-amount" value="300000000" min="0" step="1000000" inputmode="numeric">
+            <span class="affix">₩</span>
+          </div>
+          <span class="hint">The principal on the contract — the 원금, not the deposit minus what you paid in cash. Add the guarantee fee or the brokerage to it only if you borrow that too.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="ln-rate">Annual rate <span class="hint" style="display:inline;font-weight:400">(%)</span></label>
+            <input type="number" id="ln-rate" value="4.5" min="0" max="50" step="0.01" inputmode="decimal">
+            <span class="hint">The nominal yearly rate on the contract, before any cashback. A variable loan is planned with the rate it starts at.</span>
+          </div>
+          <div class="field">
+            <label for="ln-years">Term <span class="hint" style="display:inline;font-weight:400">(years)</span></label>
+            <input type="number" id="ln-years" value="30" min="0" max="50" step="1" inputmode="numeric">
+            <span class="hint">Korean mortgages are usually 10, 20, 30 or 40 years; a credit loan 1 to 5. Halves work too — 2.5 is 30 months.</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="ln-grace">Payment holiday at the start <span class="hint" style="display:inline;font-weight:400">(months)</span></label>
+            <input type="number" id="ln-grace" value="0" min="0" step="1" inputmode="numeric">
+            <span class="hint">거치기간: months of interest only before repayment starts. 0 means the first month already repays principal.</span>
+          </div>
+          <div class="field">
+            <span class="label" id="ln-method-label">How it is repaid</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="ln-method-label">
+              <input type="radio" name="ln-method" id="ln-method-equal" value="equal" checked>
+              <label for="ln-method-equal">Equal payment</label>
+              <input type="radio" name="ln-method" id="ln-method-principal" value="principal">
+              <label for="ln-method-principal">Equal principal</label>
+              <input type="radio" name="ln-method" id="ln-method-bullet" value="bullet">
+              <label for="ln-method-bullet">Interest only</label>
+            </div>
+            <span class="hint">원리금균등 · 원금균등 · 만기일시. The three are compared under the calculator.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">The payment</span>
+          <div class="value" id="ln-monthly">₩1,520,056</div>
+          <span class="sub" id="ln-monthly-sub">a month · ₩547,220,135 over 30 years · interest is 82.4% of the loan</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Borrowed</span><span class="v" id="ln-borrowed">₩300,000,000</span></li>
+          <li><span class="k">Total interest</span><span class="v" id="ln-total-int">₩247,220,135</span></li>
+          <li><span class="k">Total repaid</span><span class="v" id="ln-total-paid">₩547,220,135</span></li>
+          <li><span class="k">Interest as a share of the loan</span><span class="v" id="ln-share">82.4%</span></li>
+          <li><span class="k">First month — interest</span><span class="v" id="ln-first-interest">₩1,125,000</span></li>
+          <li><span class="k">First month — principal</span><span class="v" id="ln-first-principal">₩395,056</span></li>
+          <li><span class="k">Last month</span><span class="v" id="ln-last-pay">₩1,520,056</span></li>
+          <li><span class="k">Year one — interest</span><span class="v" id="ln-year1-interest">₩13,400,991</span></li>
+          <li><span class="k">Year one — principal</span><span class="v" id="ln-year1-principal">₩4,839,680</span></li>
+          <li><span class="k">Payments</span><span class="v" id="ln-count">360 monthly payments</span></li>
+        </ul>
+        <div class="note" id="ln-note">Every month the interest is the balance still owed × the monthly rate (0.3750%), and what the payment does not cover comes off the principal. The first month takes ₩1,125,000 of interest and only ₩395,056 off the balance, so the first year pays ₩13,400,991 in interest and ₩4,839,680 off the loan.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="The three repayment methods compared">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">The same loan, repaid three ways</span>
+          <div class="value" style="font-size:1.15rem">Where the ₩44,157,635 goes</div>
+          <span class="sub">Same amount, same rate, same term — only the repayment method changes</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Method</th><th>First payment</th><th>Total interest</th><th>Total repaid</th><th>Interest ÷ loan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Equal payment</strong><br><span class="hint" style="display:inline">원리금균등</span></td><td id="ln-eq-pay">₩1,520,056</td><td id="ln-eq-int">₩247,220,135</td><td id="ln-eq-total">₩547,220,135</td><td id="ln-eq-share">82.4%</td></tr>
+              <tr><td><strong>Equal principal</strong><br><span class="hint" style="display:inline">원금균등</span></td><td id="ln-pr-pay">₩1,958,333</td><td id="ln-pr-int">₩203,062,500</td><td id="ln-pr-total">₩503,062,500</td><td id="ln-pr-share">67.7%</td></tr>
+              <tr><td><strong>Interest only</strong><br><span class="hint" style="display:inline">만기일시</span></td><td id="ln-bl-pay">₩1,125,000</td><td id="ln-bl-int">₩405,000,000</td><td id="ln-bl-total">₩705,000,000</td><td id="ln-bl-share">135.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" id="ln-cmp-note">Same ₩300,000,000 at 4.5% over 30 years: equal payment costs ₩44,157,635 more interest than equal principal, and ₩157,779,865 less than paying only interest. Equal principal is cheaper because the balance falls faster, but the first payment is ₩438,277 higher — that is the whole trade.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="Balance year by year">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">The balance, year by year</span>
+          <div class="value" style="font-size:1.15rem">What is left after each year</div>
+          <span class="sub">Equal payment on ₩300,000,000 at 4.5% over 30 years</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Year</th><th>Paid that year</th><th>of which interest</th><th>Balance at the end</th></tr>
+            </thead>
+            <tbody id="ln-schedule-body">
+              <tr><td>1</td><td>₩18,240,671</td><td>₩13,400,991</td><td>₩295,160,320</td></tr>
+              <tr><td>2</td><td>₩18,240,671</td><td>₩13,178,657</td><td>₩290,098,306</td></tr>
+              <tr><td>3</td><td>₩18,240,671</td><td>₩12,946,109</td><td>₩284,803,744</td></tr>
+              <tr><td>4</td><td>₩18,240,671</td><td>₩12,702,878</td><td>₩279,265,950</td></tr>
+              <tr><td>5</td><td>₩18,240,671</td><td>₩12,448,472</td><td>₩273,473,751</td></tr>
+              <tr><td>6</td><td>₩18,240,671</td><td>₩12,182,380</td><td>₩267,415,460</td></tr>
+              <tr><td>7</td><td>₩18,240,671</td><td>₩11,904,063</td><td>₩261,078,852</td></tr>
+              <tr><td>8</td><td>₩18,240,671</td><td>₩11,612,960</td><td>₩254,451,141</td></tr>
+              <tr><td>9</td><td>₩18,240,671</td><td>₩11,308,484</td><td>₩247,518,955</td></tr>
+              <tr><td>10</td><td>₩18,240,671</td><td>₩10,990,021</td><td>₩240,268,304</td></tr>
+              <tr><td>11</td><td>₩18,240,671</td><td>₩10,656,927</td><td>₩232,684,561</td></tr>
+              <tr><td>12</td><td>₩18,240,671</td><td>₩10,308,532</td><td>₩224,752,421</td></tr>
+              <tr><td>13</td><td>₩18,240,671</td><td>₩9,944,130</td><td>₩216,455,880</td></tr>
+              <tr><td>14</td><td>₩18,240,671</td><td>₩9,562,989</td><td>₩207,778,198</td></tr>
+              <tr><td>15</td><td>₩18,240,671</td><td>₩9,164,338</td><td>₩198,701,865</td></tr>
+              <tr><td>16</td><td>₩18,240,671</td><td>₩8,747,372</td><td>₩189,208,566</td></tr>
+              <tr><td>17</td><td>₩18,240,671</td><td>₩8,311,252</td><td>₩179,279,147</td></tr>
+              <tr><td>18</td><td>₩18,240,671</td><td>₩7,855,096</td><td>₩168,893,572</td></tr>
+              <tr><td>19</td><td>₩18,240,671</td><td>₩7,377,985</td><td>₩158,030,885</td></tr>
+              <tr><td>20</td><td>₩18,240,671</td><td>₩6,878,955</td><td>₩146,669,169</td></tr>
+              <tr><td>21</td><td>₩18,240,671</td><td>₩6,357,000</td><td>₩134,785,497</td></tr>
+              <tr><td>22</td><td>₩18,240,671</td><td>₩5,811,066</td><td>₩122,355,892</td></tr>
+              <tr><td>23</td><td>₩18,240,671</td><td>₩5,240,052</td><td>₩109,355,273</td></tr>
+              <tr><td>24</td><td>₩18,240,671</td><td>₩4,642,806</td><td>₩95,757,407</td></tr>
+              <tr><td>25</td><td>₩18,240,671</td><td>₩4,018,122</td><td>₩81,534,858</td></tr>
+              <tr><td>26</td><td>₩18,240,671</td><td>₩3,364,741</td><td>₩66,658,928</td></tr>
+              <tr><td>27</td><td>₩18,240,671</td><td>₩2,681,343</td><td>₩51,099,600</td></tr>
+              <tr><td>28</td><td>₩18,240,671</td><td>₩1,966,550</td><td>₩34,825,479</td></tr>
+              <tr><td>29</td><td>₩18,240,671</td><td>₩1,218,920</td><td>₩17,803,727</td></tr>
+              <tr><td>30</td><td>₩18,240,671</td><td>₩436,944</td><td>₩0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" id="ln-schedule-note">Halfway through — after 180 payments — ₩198,701,865 is still owed, 66.2% of what you borrowed, and ₩172,311,932 of the ₩247,220,135 interest has already been paid.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="What a rate change does">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">If the rate moves by one point</span>
+          <div class="value" style="font-size:1.15rem">The risk inside a variable loan</div>
+          <span class="sub">The same amount and term, repaid at the rate you entered and one point either side</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Rate</th><th>Payment a month</th><th>Total interest</th></tr></thead>
+            <tbody>
+              <tr><td id="ln-low-label">3.5%</td><td id="ln-low-pay">₩1,347,134</td><td id="ln-low-int">₩184,968,263</td></tr>
+              <tr><td><strong id="ln-base-label">4.5%</strong></td><td id="ln-base-pay">₩1,520,056</td><td id="ln-base-int">₩247,220,135</td></tr>
+              <tr><td id="ln-high-label">5.5%</td><td id="ln-high-pay">₩1,703,367</td><td id="ln-high-int">₩313,212,121</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" id="ln-rate-note">One point either way on the same loan: at 3.5% the month is ₩1,347,134, at 5.5% it is ₩1,703,367. Over the whole term the interest differs by ₩128,243,859 — why a fixed rate for longer is worth a small premium when the payment is near what you can carry.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section id="ln-prepay" class="tool" aria-label="Paying the loan off early">
+      <div class="panel">
+        <div class="row">
+          <div class="field">
+            <label for="ln-prepay-amount">Amount you repay early <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+            <div class="input-group">
+              <input type="number" id="ln-prepay-amount" value="100000000" min="0" step="1000000" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+            <span class="hint">Part of the balance, or all of it. The fee is charged on this sum, not on the whole loan.</span>
+          </div>
+          <div class="field">
+            <label for="ln-prepay-rate">Prepayment fee rate <span class="hint" style="display:inline;font-weight:400">(%)</span></label>
+            <input type="number" id="ln-prepay-rate" value="0.7" min="0" max="3" step="0.01" inputmode="decimal">
+            <span class="hint">On the contract as 중도상환수수료율. 2026 mortgage rates run from about 0.4% to 1.3% by bank and rate type; 0.7% is typical.</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ln-prepay-month">Months already paid <span class="hint" style="display:inline;font-weight:400">(1 → 36)</span></label>
+          <input type="number" id="ln-prepay-month" value="12" min="0" max="600" step="1" inputmode="numeric">
+          <span class="hint">The fee falls by a thirty-sixth for every month that passes, and disappears after 36.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">The fee</span>
+          <div class="value" id="ln-prepay-fee">₩466,667</div>
+          <span class="sub" id="ln-prepay-sub">the fee on ₩100,000,000 repaid 12 months in</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Balance outstanding then</span><span class="v" id="ln-prepay-balance">₩295,160,320</span></li>
+          <li><span class="k">Interest left in the plan</span><span class="v" id="ln-prepay-interest-left">₩233,819,144</span></li>
+          <li><span class="k">The fee as a share of the sum</span><span class="v" id="ln-prepay-fee-share">0.5% of the sum you repay</span></li>
+        </ul>
+        <div class="note" id="ln-prepay-note">The fee is the sum you repay × the fee rate × the months left of the three years ÷ 36 — every bank writes the formula the same way, and none may charge it after 36 months. Against a fee of ₩466,667 sit the ₩233,819,144 of interest left in this plan, so repaying part of the balance this way is worth doing as long as the fee is the smaller number.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section id="ln-dsr" class="tool" aria-label="DSR check">
+      <div class="panel">
+        <div class="row">
+          <div class="field">
+            <label for="ln-income">Your income a year <span class="hint" style="display:inline;font-weight:400">(₩, before tax)</span></label>
+            <div class="input-group">
+              <input type="number" id="ln-income" value="50000000" min="0" step="1000000" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+            <span class="hint">What the bank verifies — 원천징수영수증 for a salary, the tax return for the self-employed.</span>
+          </div>
+          <div class="field">
+            <label for="ln-other">Other loans' repayments a year <span class="hint" style="display:inline;font-weight:400">(₩)</span></label>
+            <div class="input-group">
+              <input type="number" id="ln-other" value="0" min="0" step="100000" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+            <span class="hint">Principal and interest together on everything else you owe, including the credit line a bank counts by its limit.</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="ln-stress">Stress rate added in the test</label>
+            <select id="ln-stress">
+              <option value="1.5" selected>1.5% — a loan that is not a mortgage</option>
+              <option value="3">3.0% — a mortgage in Seoul, Incheon, Gyeonggi or a regulated zone</option>
+              <option value="0.75">0.75% — a mortgage elsewhere in Korea</option>
+              <option value="0">none — for comparison only</option>
+            </select>
+            <span class="hint">Rates in force for the second half of 2026. It is not interest you pay; it lowers the limit.</span>
+          </div>
+          <div class="field">
+            <label for="ln-cap">The lender's DSR cap</label>
+            <select id="ln-cap">
+              <option value="40" selected>40% — a bank</option>
+              <option value="50">50% — a second-tier lender</option>
+            </select>
+            <span class="hint">Savings banks, insurers and card companies sit under the 50% line.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">DSR with the stress rate</span>
+          <div class="value" id="ln-dsr-pct">43.2%</div>
+          <span class="sub" id="ln-dsr-sub">with the 1.5% stress rate added · the cap here is 40%</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">DSR without the stress rate</span><span class="v" id="ln-dsr-plain">36.5%</span></li>
+          <li><span class="k">The cap in money</span><span class="v" id="ln-dsr-cap">₩20,000,000 a year</span></li>
+          <li><span class="k">This loan's first year</span><span class="v" id="ln-dsr-newfy">₩21,583,819</span></li>
+          <li><span class="k">Largest new loan the cap allows</span><span class="v" id="ln-dsr-max">₩277,980,000</span></li>
+        </ul>
+        <div class="note" id="ln-dsr-note">DSR is every loan's principal and interest for a year ÷ your income. Banks are held to 40% and the second-tier lenders to 50%, and the rule bites once your total borrowing passes ₩100,000,000 — below that the ratio is not applied to you. The stress rate is not interest you pay: it is added only to that calculation, so a mortgage is tested as if it cost 6.00%.</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>The three ways a Korean loan is repaid</h2>
+    <p>Korean lenders offer the same money under three repayment schedules, and the choice changes both what leaves your account and what the loan costs in total.</p>
+    <ul>
+      <li><strong>원리금균등분할상환</strong> — equal total payment. The monthly amount never changes; inside it the interest share falls and the principal share rises. This is what most Korean mortgages are written on, because the payment is predictable.</li>
+      <li><strong>원금균등분할상환</strong> — equal principal. The same slice of the loan is repaid every month, so the interest on a shrinking balance falls and the payment falls with it. The first payment is the largest and the last is small.</li>
+      <li><strong>만기일시상환</strong> — interest only. Every month you pay the interest on the full balance and nothing else; the principal falls due in one sum at maturity. Cheapest month, most expensive loan.</li>
+    </ul>
+    <p>Alongside any of them sits <strong>거치기간</strong>, a payment holiday at the front during which only interest is paid. It lowers the first payments and raises everything after them: the same loan repaid over the remaining months carries a bigger payment and more total interest.</p>
+
+    <h2>The formulas, written out</h2>
+    <p>Every month: <strong>interest = balance × annual rate ÷ 12</strong>. Whatever the payment does not use up reduces the balance, and next month's interest is calculated on the smaller figure. The three methods differ only in how the principal part is decided.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Payment</th></tr></thead>
+        <tbody>
+          <tr><td>Equal payment</td><td><strong>A = P × i ÷ (1 − (1 + i)<sup>−n</sup>)</strong> — i is the monthly rate (rate ÷ 12), n the number of months, P the amount borrowed</td></tr>
+          <tr><td>Equal principal</td><td><strong>payment = P ÷ n + balance × i</strong> — the principal slice is fixed, the interest part falls each month</td></tr>
+          <tr><td>Interest only</td><td><strong>payment = P × i</strong> for n months, then <strong>P</strong> on the maturity date</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Nothing in the calculator is estimated: with an amount, a rate and a term, these three lines produce the exact schedule, and the page reproduces the same figures a bank's own schedule does. What is uncertain is the rate itself if the loan is variable — which is what the rate table above is for.</p>
+
+    <h2>Worked example: ₩300,000,000 at 4.5% over 30 years</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Equal payment</th><th>Equal principal</th><th>Interest only</th></tr></thead>
+        <tbody>
+          <tr><td>First payment</td><td>₩1,520,056</td><td>₩1,958,333</td><td>₩1,125,000</td></tr>
+          <tr><td>Last payment</td><td>₩1,520,056</td><td>₩836,458</td><td>₩301,125,000</td></tr>
+          <tr><td>Total interest</td><td>₩247,220,135</td><td>₩203,062,500</td><td>₩405,000,000</td></tr>
+          <tr><td>Total repaid</td><td>₩547,220,135</td><td>₩503,062,500</td><td>₩705,000,000</td></tr>
+          <tr><td>Interest ÷ loan</td><td>82.4%</td><td>67.7%</td><td>135.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The monthly rate here is 4.5 ÷ 12 = 0.375%. In the first month the interest is ₩300,000,000 × 0.375% = ₩1,125,000. Under equal payment the ₩1,520,056 leaves ₩395,056 for the principal; under equal principal ₩833,333 goes to the principal and the payment is ₩1,958,333. Every month repeats that division on the new balance.</p>
+
+    <h2>Why the early years are almost all interest</h2>
+    <p>On this loan the first year pays ₩13,400,991 in interest and ₩4,839,680 off the principal — about three quarters of the money leaving the account is rent on the debt. Halfway through the term, after 180 payments, ₩198,701,865 is still outstanding: 66.2% of what was borrowed, and ₩172,311,932 of the ₩247,220,135 interest has already been paid.</p>
+    <p>That shape is not a trick; it is what equal payment has to do to keep the monthly figure flat. It is also why paying a little extra early is worth more than the same money paid later, and why a prepayment fee of a few hundred thousand won rarely outweighs years of interest.</p>
+
+    <h2>DSR: the number that decides whether the loan happens</h2>
+    <p>Before the rate and the term matter, a Korean lender checks <strong>DSR</strong> — 총부채원리금상환비율, every household loan's annual principal and interest divided by annual income. Banks are held to <strong>40%</strong> and second-tier lenders to <strong>50%</strong>, and the rule is applied once total borrowing passes <strong>₩100,000,000</strong>.</p>
+    <p>On top of the real rate, the limit is calculated with a stress rate that is not charged to you:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Loan</th><th>Stress rate added</th><th>Where the figure comes from</th></tr></thead>
+        <tbody>
+          <tr><td>Mortgage in Seoul, Incheon, Gyeonggi or a regulated zone</td><td><strong>3.0%</strong></td><td>Financial Services Commission, from 16 October 2025</td></tr>
+          <tr><td>Mortgage elsewhere in Korea</td><td><strong>0.75%</strong></td><td>Stage 2 rate, extended to 31 December 2026</td></tr>
+          <tr><td>Credit and other lending</td><td><strong>1.5%</strong></td><td>Stage 3, in force since 1 July 2025; on a credit line only above ₩100,000,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>So a ₩300,000,000 mortgage at 4.5% over 30 years — ₩18,240,671 of principal and interest in its first year — is tested at 6.0%, which gives ₩21,583,819. Against a ₩50,000,000 income that is a DSR of 43.2%: over the 40% line, and the largest loan that income would carry is about ₩277,980,000. The branch's own number can differ, because it applies its fees, its insurance and the detailed rules of the supervisory manual rather than this first-year figure.</p>
+
+    <h2>Paying it off early</h2>
+    <p>Korean lenders may charge <strong>중도상환수수료</strong> only inside the first three years (금융소비자보호법 제20조 제1항 제4호), and the fee falls with time: <strong>the sum repaid × the fee rate × the months left of the three years ÷ 36</strong>. Repaying ₩100,000,000 twelve months in, on a loan charged 0.7%, costs ₩466,667 — against ₩233,819,144 of interest still in the plan.</p>
+    <p>The rates themselves were reset in 2025 so that a bank may recover only what the early repayment actually costs it. In 2026 Korean banks publish around 0.4% to 1.3% for mortgages, with the large banks mostly between 0.55% and 0.95% depending on whether the rate is fixed or variable. After 36 months the fee is zero, whatever the contract says.</p>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> It assumes one rate for the whole term, so a variable loan is a projection rather than a schedule; it does not model a rate change part-way, a partial repayment, or a term extension. It also leaves out the costs around the loan rather than inside it: the 인지세 on the agreement (nothing up to ₩50,000,000, ₩70,000 between ₩50,000,000 and ₩100,000,000, ₩150,000 up to ₩1,000,000,000, ₩350,000 above — usually split 50:50 with the bank under the standard agreement), the guarantee fee on a policy loan, the arrangement fee some products charge, and fire insurance on a mortgaged home. Mortgage interest relief, if you qualify for it, reduces the real cost after the fact and is not counted here either.</p>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../korea-net-salary-calculator/">
+        <h3>Korea salary after tax (실수령액)</h3>
+        <p>What the payment has to come out of: a salary after the four insurances, income tax and the local tax.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-jeonse-calculator/">
+        <h3>Jeonse ↔ monthly rent converter</h3>
+        <p>The other way a Korean home is paid for: a deposit converted to monthly rent at the going rate.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The 2027 Money Reset Workbook</h3>
+        <p>A repayment plan only works if the month around it works. 83 printable pages: a six-page money audit with every debt and its rate, twelve zero-based budgets, a payday routine, and a debt order — snowball or avalanche — that you stop re-deciding every month. US Letter and A4, undated.</p>
+        <p class="promo__price">$8.99 · PDF (US Letter + A4)</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/2027-money-reset-workbook" rel="sponsored noopener" target="_blank">Get the workbook →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 18 December 2026 · The schedule is exact arithmetic on the amount, rate and term you enter. DSR ratios, the stress rates for the second half of 2026, and the three-year prepayment rule are the regulator's, checked against the Financial Services Commission's administrative guidance and 금융소비자보호법; a branch's own figure is what decides an application.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261218a"></script>
+<script src="../assets/js/site.js?v=20261218a"></script>
+<script src="../assets/js/tools.js?v=20261218a"></script>
+</body>
+</html>

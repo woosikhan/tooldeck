@@ -1116,6 +1116,191 @@ def main():
     check("same shape needs no crop", r["sameShape"]["cut"], "nothing to cut")
     check("no source guarded", r["noSource"]["dim"], "–")
 
+    # ---- Korea loan repayment (equal payment, equal principal, interest only) ----
+    ln_page = os.path.join(ROOT, "korea-loan-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      function snap() {
+        return {
+          monthly: __get('ln-monthly'), sub: __get('ln-monthly-sub'),
+          borrowed: __get('ln-borrowed'), int: __get('ln-total-int'), total: __get('ln-total-paid'),
+          share: __get('ln-share'), fi: __get('ln-first-interest'), fp: __get('ln-first-principal'),
+          last: __get('ln-last-pay'), y1i: __get('ln-year1-interest'), y1p: __get('ln-year1-principal'),
+          count: __get('ln-count'), note: __get('ln-note')
+        };
+      }
+      function cmp() {
+        return {
+          eqPay: __get('ln-eq-pay'), eqInt: __get('ln-eq-int'), eqTotal: __get('ln-eq-total'), eqShare: __get('ln-eq-share'),
+          prPay: __get('ln-pr-pay'), prInt: __get('ln-pr-int'), prTotal: __get('ln-pr-total'), prShare: __get('ln-pr-share'),
+          blPay: __get('ln-bl-pay'), blInt: __get('ln-bl-int'), blTotal: __get('ln-bl-total'), blShare: __get('ln-bl-share'),
+          note: __get('ln-cmp-note')
+        };
+      }
+      function rates() {
+        return {
+          lowLabel: __get('ln-low-label'), lowPay: __get('ln-low-pay'), lowInt: __get('ln-low-int'),
+          baseLabel: __get('ln-base-label'), basePay: __get('ln-base-pay'), baseInt: __get('ln-base-int'),
+          highLabel: __get('ln-high-label'), highPay: __get('ln-high-pay'), highInt: __get('ln-high-int'),
+          note: __get('ln-rate-note')
+        };
+      }
+      function prepay() {
+        return {
+          fee: __get('ln-prepay-fee'), sub: __get('ln-prepay-sub'), balance: __get('ln-prepay-balance'),
+          left: __get('ln-prepay-interest-left'), share: __get('ln-prepay-fee-share'), note: __get('ln-prepay-note')
+        };
+      }
+      function dsr() {
+        return {
+          pct: __get('ln-dsr-pct'), sub: __get('ln-dsr-sub'), plain: __get('ln-dsr-plain'),
+          cap: __get('ln-dsr-cap'), newfy: __get('ln-dsr-newfy'), max: __get('ln-dsr-max'), note: __get('ln-dsr-note')
+        };
+      }
+      function schedule() { return document.getElementById('ln-schedule-body').innerHTML; }
+
+      __set('ln-stress', '1.5');
+      __set('ln-cap', '40');
+      out.base = snap();
+      out.cmp = cmp();
+      out.rates = rates();
+      out.prepay = prepay();
+      out.dsr = dsr();
+      out.schedule = schedule();
+
+      __checkRadio('ln-method-principal');
+      out.principal = snap();
+      out.cmpPrincipal = cmp();
+      __checkRadio('ln-method-bullet');
+      out.bullet = snap();
+      __checkRadio('ln-method-equal');
+
+      __set('ln-grace', '12');
+      out.grace = snap();
+      __set('ln-grace', '0');
+
+      __set('ln-rate', '0');
+      out.zero = snap();
+      __set('ln-rate', '4.5');
+
+      __set('ln-years', '20');
+      out.twenty = snap();
+      __set('ln-years', '30');
+
+      __set('ln-amount', '0');
+      out.noAmount = snap();
+      out.noCmp = cmp();
+      out.noSchedule = schedule();
+      __set('ln-amount', '300000000');
+
+      __set('ln-prepay-month', '36');
+      out.prepayAfter = prepay();
+      __set('ln-prepay-month', '12');
+      __set('ln-prepay-amount', '0');
+      out.prepayNoAmount = prepay();
+      __set('ln-prepay-amount', '100000000');
+
+      __set('ln-stress', '3');
+      out.dsrMetro = dsr();
+      __set('ln-stress', '1.5');
+      __set('ln-cap', '50');
+      out.dsrSecond = dsr();
+      __set('ln-cap', '40');
+      __set('ln-income', '0');
+      out.dsrNoIncome = dsr();
+      return out;
+    })()
+    """
+    r = run(ln_page, script)
+    check("equal payment a month", r["base"]["monthly"], "₩1,520,056")
+    check("equal payment sub line", r["base"]["sub"],
+          "a month · ₩547,220,135 over 30 years · interest is 82.4% of the loan")
+    check("borrowed echoed", r["base"]["borrowed"], "₩300,000,000")
+    check("equal payment total interest", r["base"]["int"], "₩247,220,135")
+    check("equal payment total repaid", r["base"]["total"], "₩547,220,135")
+    check("interest share of the loan", r["base"]["share"], "82.4%")
+    check("first month interest", r["base"]["fi"], "₩1,125,000")
+    check("first month principal", r["base"]["fp"], "₩395,056")
+    check("last month payment", r["base"]["last"], "₩1,520,056")
+    check("year one interest", r["base"]["y1i"], "₩13,400,991")
+    check("year one principal", r["base"]["y1p"], "₩4,839,680")
+    check("payment count", r["base"]["count"], "360 monthly payments")
+    check("monthly rate written out", "0.3750%" in r["base"]["note"], True)
+    check("equal payment note explains the split", "₩395,056 off the balance" in r["base"]["note"], True)
+
+    check("comparison equal payment", r["cmp"]["eqPay"], "₩1,520,056")
+    check("comparison equal principal payment", r["cmp"]["prPay"], "₩1,958,333")
+    check("comparison equal principal interest", r["cmp"]["prInt"], "₩203,062,500")
+    check("comparison equal principal total", r["cmp"]["prTotal"], "₩503,062,500")
+    check("comparison equal principal share", r["cmp"]["prShare"], "67.7%")
+    check("comparison interest only payment", r["cmp"]["blPay"], "₩1,125,000")
+    check("comparison interest only interest", r["cmp"]["blInt"], "₩405,000,000")
+    check("comparison interest only total", r["cmp"]["blTotal"], "₩705,000,000")
+    check("comparison interest only share", r["cmp"]["blShare"], "135.0%")
+    check("comparison names the gap", "₩44,157,635 more interest" in r["cmp"]["note"], True)
+    check("comparison names the first payment gap", "₩438,277 higher" in r["cmp"]["note"], True)
+
+    check("rate one point lower", r["rates"]["lowLabel"], "3.5%")
+    check("rate one point lower payment", r["rates"]["lowPay"], "₩1,347,134")
+    check("rate one point lower interest", r["rates"]["lowInt"], "₩184,968,263")
+    check("rate as entered", r["rates"]["baseLabel"], "4.5%")
+    check("rate one point higher payment", r["rates"]["highPay"], "₩1,703,367")
+    check("rate one point higher interest", r["rates"]["highInt"], "₩313,212,121")
+    check("rate note counts the difference", "₩128,243,859" in r["rates"]["note"], True)
+
+    check("prepayment fee", r["prepay"]["fee"], "₩466,667")
+    check("prepayment fee share", r["prepay"]["share"], "0.5% of the sum you repay")
+    check("balance after a year", r["prepay"]["balance"], "₩295,160,320")
+    check("interest still to come", r["prepay"]["left"], "₩233,819,144")
+    check("fee after three years is zero", r["prepayAfter"]["fee"], "₩0")
+    check("fee after three years says so", r["prepayAfter"]["sub"], "nothing — after three years the fee has to be zero")
+    check("prepayment with no amount guarded", r["prepayNoAmount"]["fee"], "–")
+
+    check("DSR with the stress rate", r["dsr"]["pct"], "43.2%")
+    check("DSR without the stress rate", r["dsr"]["plain"], "36.5%")
+    check("DSR cap in money", r["dsr"]["cap"], "₩20,000,000 a year")
+    check("first year tested at the stress rate", r["dsr"]["newfy"], "₩21,583,819")
+    check("largest loan the cap allows", r["dsr"]["max"], "₩277,980,000")
+    check("DSR sub names the stress rate", "1.5% stress rate" in r["dsr"]["sub"], True)
+    check("mortgage stress rate raises the DSR", r["dsrMetro"]["pct"], "50.3%")
+    check("mortgage stress rate lowers the limit", r["dsrMetro"]["max"], "₩238,360,000")
+    check("second-tier cap allows more", r["dsrSecond"]["max"], "₩347,480,000")
+    check("no income guarded", r["dsrNoIncome"]["pct"], "–")
+
+    check("equal principal a month", r["principal"]["monthly"], "₩1,958,333")
+    check("equal principal last payment", r["principal"]["last"], "₩836,458")
+    check("equal principal total interest", r["principal"]["int"], "₩203,062,500")
+    check("equal principal first principal", r["principal"]["fp"], "₩833,333")
+    check("equal principal year one principal", r["principal"]["y1p"], "₩10,000,000")
+    check("equal principal note", "same slice of the loan every month" in r["principal"]["note"], True)
+    check("interest only a month", r["bullet"]["monthly"], "₩1,125,000")
+    check("interest only balloon", r["bullet"]["last"], "₩301,125,000")
+    check("interest only total interest", r["bullet"]["int"], "₩405,000,000")
+    check("interest only sub line", r["bullet"]["sub"],
+          "interest only each month · ₩300,000,000 falls due in the last one · interest ₩405,000,000 (135.0% of the loan)")
+    check("interest only year one principal is nothing", r["bullet"]["y1p"], "₩0")
+
+    check("grace period payment", r["grace"]["monthly"], "₩1,544,980")
+    check("grace period total interest", r["grace"]["int"], "₩251,153,026")
+    check("grace period starts with no principal", r["grace"]["fp"], "₩0")
+    check("grace period sub line", r["grace"]["sub"],
+          "a month after 12 months of interest only · ₩551,153,026 over 30 years · interest is 83.7% of the loan")
+
+    check("0% loan pays the principal only", r["zero"]["monthly"], "₩833,333")
+    check("0% loan has no interest", r["zero"]["int"], "₩0")
+    check("0% loan share", r["zero"]["share"], "0.0%")
+    check("20 year payment", r["twenty"]["monthly"], "₩1,897,948")
+    check("20 year total interest", r["twenty"]["int"], "₩155,507,551")
+    check("no amount guarded", r["noAmount"]["monthly"], "–")
+    check("no amount message", r["noAmount"]["sub"], "Enter how much you borrow and for how long")
+    check("no amount comparison guarded", r["noCmp"]["eqPay"], "–")
+    check("no amount schedule cleared", r["noSchedule"], "")
+
+    check("schedule has a row a year", r["schedule"].count("<tr>"), 30)
+    check("schedule year one", "<tr><td>1</td><td>₩18,240,671</td><td>₩13,400,991</td><td>₩295,160,320</td></tr>" in r["schedule"], True)
+    check("schedule last year clears the balance", "<tr><td>30</td><td>₩18,240,671</td><td>₩436,944</td><td>₩0</td></tr>" in r["schedule"], True)
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

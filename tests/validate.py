@@ -150,6 +150,7 @@ def main():
         "al": "korea-annual-leave-calculator/index.html",
         "cd": "korea-customs-duty-calculator/index.html",
         "ar": "aspect-ratio-calculator/index.html",
+        "ln": "korea-loan-calculator/index.html",
     }
     for prefix, rel_path in groups.items():
         page = pages.get(os.path.join(ROOT, rel_path))

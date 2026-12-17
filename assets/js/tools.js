@@ -1902,4 +1902,359 @@
       });
     }
   }
+
+  /* ---------- 13. Korea loan repayment: equal payment, equal principal, interest only ---------- */
+  var ln = $("ln-calc");
+  if (ln) {
+    /* A month's interest is the balance still owed × the monthly rate. What the payment
+       does not cover stays on the balance. Everything else — the three repayment methods,
+       the DSR check and the prepayment fee — is built on that one loop. */
+    var lnWon = function (v) {
+      if (!isFinite(v)) return "–";
+      var neg = v < 0;
+      return (neg ? "−₩" : "₩") + Math.round(Math.abs(v)).toLocaleString("en-US");
+    };
+
+    var lnPct = function (v) {
+      if (!isFinite(v)) return "–";
+      return (Math.round(v * 10) / 10).toFixed(1) + "%";
+    };
+
+    var lnMethod = function () {
+      var el = ln.querySelector('input[name="ln-method"]:checked');
+      return el ? el.value : "equal";
+    };
+
+    var lnPlan = function (P, rate, months, grace, method) {
+      var i = rate / 100 / 12;
+      var rows = [];
+      var bal = P;
+      var total = 0;
+      var m, interest, principal;
+
+      if (method === "bullet") {
+        for (m = 0; m < months; m++) {
+          interest = bal * i;
+          principal = m === months - 1 ? bal : 0;
+          bal = bal - principal;
+          total += interest;
+          rows.push({ i: interest, p: principal, bal: bal });
+        }
+        return { rows: rows, interest: total };
+      }
+
+      var amort = months - grace;
+      var per = amort > 0 ? P / amort : 0;
+      var payment = 0;
+      if (method === "equal" && amort > 0) {
+        payment = i === 0 ? P / amort : P * i / (1 - Math.pow(1 + i, -amort));
+      }
+
+      for (m = 0; m < months; m++) {
+        interest = bal * i;
+        principal = 0;
+        if (m >= grace && amort > 0) {
+          if (method === "equal") {
+            principal = payment - interest;
+          } else {
+            principal = per;
+          }
+          if (principal > bal || m === months - 1) principal = bal;
+        }
+        bal = bal - principal;
+        if (bal < 0) bal = 0;
+        total += interest;
+        rows.push({ i: interest, p: principal, bal: bal });
+      }
+      return { rows: rows, interest: total };
+    };
+
+    var lnSummary = function (P, rate, months, grace, method) {
+      var plan = lnPlan(P, rate, months, grace, method);
+      var rows = plan.rows;
+      var m;
+      var monthlyIndex = method === "bullet" ? 0 : Math.min(grace, months - 1);
+      var monthly = rows[monthlyIndex] ? rows[monthlyIndex].i + rows[monthlyIndex].p : 0;
+      var last = rows.length ? rows[rows.length - 1].i + rows[rows.length - 1].p : 0;
+      var y1i = 0, y1p = 0;
+      for (m = 0; m < Math.min(12, rows.length); m++) { y1i += rows[m].i; y1p += rows[m].p; }
+      return {
+        rows: rows,
+        months: months,
+        monthly: monthly,
+        last: last,
+        interest: plan.interest,
+        total: P + plan.interest,
+        share: P > 0 ? plan.interest / P * 100 : 0,
+        firstInterest: rows.length ? rows[0].i : 0,
+        firstPrincipal: rows.length ? rows[0].p : 0,
+        year1Interest: y1i,
+        year1Principal: y1p
+      };
+    };
+
+    var lnRead = function () {
+      var P = Math.max(0, num($("ln-amount"), 0));
+      var rate = Math.max(0, Math.min(50, num($("ln-rate"), 0)));
+      var years = Math.max(0, Math.min(50, num($("ln-years"), 0)));
+      var months = Math.round(years * 12);
+      var grace = Math.round(Math.max(0, num($("ln-grace"), 0)));
+      if (months > 0) grace = Math.min(grace, months - 1);
+      else grace = 0;
+      return { P: P, rate: rate, years: years, months: months, grace: grace, method: lnMethod() };
+    };
+
+    var lnNote = function (q, s) {
+      var head = "Every month the interest is the balance still owed × the monthly rate (" +
+        (Math.round(q.rate / 12 * 10000) / 10000).toFixed(4) + "%), and what the payment does not cover comes off the principal. ";
+      if (q.method === "bullet") {
+        return "Only interest is paid until the end, so the balance never moves: " + lnWon(s.monthly) +
+          " a month for " + q.months + " months and then the whole " + lnWon(q.P) + " at once. " +
+          "It is the cheapest month and the most expensive loan — the interest alone comes to " +
+          lnWon(s.interest) + ", " + lnPct(s.share) + " of what was borrowed.";
+      }
+      if (q.method === "principal") {
+        return head + "Equal principal takes the same slice of the loan every month — " + lnWon(s.rows[0].p) +
+          " here — so the payment starts high and falls: " + lnWon(s.monthly) + " in the first month down to " +
+          lnWon(s.last) + " in the last. The balance drops faster than under equal payment, which is why the interest is " +
+          lnWon(s.interest) + " rather than more.";
+      }
+      return head + "The first month takes " + lnWon(s.firstInterest) + " of interest and only " + lnWon(s.firstPrincipal) +
+        " off the balance, so the first year pays " + lnWon(s.year1Interest) + " in interest and " + lnWon(s.year1Principal) +
+        " off the loan. The same amount leaves the account for " + q.months + " months; the share that is interest shrinks every month.";
+    };
+
+    var lnUpdate = function () {
+      var q = lnRead();
+      var ids = ["ln-monthly", "ln-monthly-sub", "ln-borrowed", "ln-total-int", "ln-total-paid", "ln-share",
+        "ln-first-interest", "ln-first-principal", "ln-last-pay", "ln-year1-interest", "ln-year1-principal",
+        "ln-count", "ln-note"];
+      var z;
+      if (!(q.P > 0) || !(q.months > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("ln-monthly-sub", "Enter how much you borrow and for how long");
+        setText("ln-note", "The plan appears as soon as there is an amount and a term — the rate can be 0%.");
+        lnCompare(); lnSchedule(); lnRates(); lnPrepay(); lnDsr();
+        return;
+      }
+
+      var s = lnSummary(q.P, q.rate, q.months, q.grace, q.method);
+      setText("ln-monthly", lnWon(s.monthly));
+      var sub;
+      if (q.method === "bullet") {
+        sub = "interest only each month · " + lnWon(q.P) + " falls due in the last one · interest " +
+          lnWon(s.interest) + " (" + lnPct(s.share) + " of the loan)";
+      } else if (q.grace > 0) {
+        sub = "a month after " + q.grace + " months of interest only · " + lnWon(s.total) + " over " +
+          q.years + " years · interest is " + lnPct(s.share) + " of the loan";
+      } else {
+        sub = "a month · " + lnWon(s.total) + " over " + q.years + " years · interest is " +
+          lnPct(s.share) + " of the loan";
+      }
+      setText("ln-monthly-sub", sub);
+      setText("ln-borrowed", lnWon(q.P));
+      setText("ln-total-int", lnWon(s.interest));
+      setText("ln-total-paid", lnWon(s.total));
+      setText("ln-share", lnPct(s.share));
+      setText("ln-first-interest", lnWon(s.firstInterest));
+      setText("ln-first-principal", lnWon(s.firstPrincipal));
+      setText("ln-last-pay", lnWon(s.last));
+      setText("ln-year1-interest", lnWon(s.year1Interest));
+      setText("ln-year1-principal", lnWon(s.year1Principal));
+      setText("ln-count", q.months + " monthly payments");
+      setText("ln-note", lnNote(q, s));
+
+      lnCompare(); lnSchedule(); lnRates(); lnPrepay(); lnDsr();
+    };
+
+    /* --- 13a. the three methods side by side --- */
+    var lnCompare = function () {
+      var q = lnRead();
+      var ids = ["ln-eq-pay", "ln-eq-int", "ln-eq-total", "ln-eq-share",
+        "ln-pr-pay", "ln-pr-int", "ln-pr-total", "ln-pr-share",
+        "ln-bl-pay", "ln-bl-int", "ln-bl-total", "ln-bl-share"];
+      var z;
+      if (!(q.P > 0) || !(q.months > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("ln-cmp-note", "The comparison appears once there is an amount and a term.");
+        return;
+      }
+      var eq = lnSummary(q.P, q.rate, q.months, q.grace, "equal");
+      var pr = lnSummary(q.P, q.rate, q.months, q.grace, "principal");
+      var bl = lnSummary(q.P, q.rate, q.months, q.grace, "bullet");
+      var set = function (key, s) {
+        setText("ln-" + key + "-pay", lnWon(s.monthly));
+        setText("ln-" + key + "-int", lnWon(s.interest));
+        setText("ln-" + key + "-total", lnWon(s.total));
+        setText("ln-" + key + "-share", lnPct(s.share));
+      };
+      set("eq", eq); set("pr", pr); set("bl", bl);
+      setText("ln-cmp-note", "Same " + lnWon(q.P) + " at " + q.rate + "% over " + q.years + " years: equal payment costs " +
+        lnWon(eq.interest - pr.interest) + " more interest than equal principal, and " + lnWon(bl.interest - eq.interest) +
+        " less than paying only interest. Equal principal is cheaper because the balance falls faster, but the first payment is " +
+        lnWon(pr.monthly - eq.monthly) + " higher — that is the whole trade.");
+    };
+
+    /* --- 13b. year by year --- */
+    var lnSchedule = function () {
+      var q = lnRead();
+      var body = $("ln-schedule-body");
+      if (!body) return;
+      if (!(q.P > 0) || !(q.months > 0)) {
+        body.innerHTML = "";
+        setText("ln-schedule-note", "The year-by-year balance appears once there is an amount and a term.");
+        return;
+      }
+      var s = lnSummary(q.P, q.rate, q.months, q.grace, q.method);
+      var rows = s.rows;
+      var years = Math.ceil(rows.length / 12);
+      var html = "";
+      var y, k, start, end, yi, yp;
+      for (y = 0; y < years; y++) {
+        start = y * 12;
+        end = Math.min(start + 12, rows.length);
+        yi = 0; yp = 0;
+        for (k = start; k < end; k++) { yi += rows[k].i; yp += rows[k].p; }
+        html += "<tr><td>" + (y + 1) + "</td><td>" + lnWon(yi + yp) + "</td><td>" + lnWon(yi) +
+          "</td><td>" + lnWon(rows[end - 1].bal) + "</td></tr>";
+      }
+      body.innerHTML = html;
+
+      var halfMonth = Math.min(rows.length, Math.round(rows.length / 2));
+      var halfBal = rows[halfMonth - 1].bal;
+      var paidByHalf = 0;
+      for (k = 0; k < halfMonth; k++) paidByHalf += rows[k].i;
+      setText("ln-schedule-note", "Halfway through — after " + halfMonth + " payments — " + lnWon(halfBal) +
+        " is still owed, " + lnPct(q.P > 0 ? halfBal / q.P * 100 : 0) + " of what you borrowed, and " +
+        lnWon(paidByHalf) + " of the " + lnWon(s.interest) + " interest has already been paid.");
+    };
+
+    /* --- 13c. what a rate move does --- */
+    var lnRates = function () {
+      var q = lnRead();
+      var ids = ["ln-low-label", "ln-low-pay", "ln-low-int", "ln-base-label", "ln-base-pay", "ln-base-int",
+        "ln-high-label", "ln-high-pay", "ln-high-int"];
+      var z;
+      if (!(q.P > 0) || !(q.months > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("ln-rate-note", "The rate table appears once there is an amount and a term.");
+        return;
+      }
+      var lowRate = Math.max(0, q.rate - 1);
+      var highRate = q.rate + 1;
+      var low = lnSummary(q.P, lowRate, q.months, q.grace, q.method);
+      var base = lnSummary(q.P, q.rate, q.months, q.grace, q.method);
+      var high = lnSummary(q.P, highRate, q.months, q.grace, q.method);
+      setText("ln-low-label", lowRate + "%");
+      setText("ln-low-pay", lnWon(low.monthly));
+      setText("ln-low-int", lnWon(low.interest));
+      setText("ln-base-label", q.rate + "%");
+      setText("ln-base-pay", lnWon(base.monthly));
+      setText("ln-base-int", lnWon(base.interest));
+      setText("ln-high-label", highRate + "%");
+      setText("ln-high-pay", lnWon(high.monthly));
+      setText("ln-high-int", lnWon(high.interest));
+      setText("ln-rate-note", "One point either way on the same loan: at " + lowRate + "% the month is " +
+        lnWon(low.monthly) + ", at " + highRate + "% it is " + lnWon(high.monthly) + ". Over the whole term the interest differs by " +
+        lnWon(high.interest - low.interest) + " — why a fixed rate for longer is worth a small premium when the payment is near what you can carry.");
+    };
+
+    /* --- 13d. paying it off early --- */
+    var lnPrepay = function () {
+      var q = lnRead();
+      var amount = Math.max(0, num($("ln-prepay-amount"), 0));
+      var feeRate = Math.max(0, num($("ln-prepay-rate"), 0));
+      var atMonth = Math.round(Math.max(0, num($("ln-prepay-month"), 0)));
+      var ids = ["ln-prepay-fee", "ln-prepay-sub", "ln-prepay-balance", "ln-prepay-interest-left", "ln-prepay-note", "ln-prepay-fee-share"];
+      var z;
+      if (!(q.P > 0) || !(q.months > 0) || !(amount > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("ln-prepay-sub", "Enter an amount to repay early");
+        setText("ln-prepay-note", "The fee appears once there is a loan and an amount.");
+        return;
+      }
+      var s = lnSummary(q.P, q.rate, q.months, q.grace, q.method);
+      var rows = s.rows;
+      var index = Math.min(atMonth, rows.length);
+      var balance = index > 0 ? rows[index - 1].bal : q.P;
+      var interestLeft = 0;
+      var k;
+      for (k = index; k < rows.length; k++) interestLeft += rows[k].i;
+
+      var monthsLeft = Math.max(0, 36 - atMonth);
+      var fee = amount * feeRate / 100 * (monthsLeft / 36);
+      setText("ln-prepay-fee", lnWon(fee));
+      setText("ln-prepay-sub", atMonth >= 36
+        ? "nothing — after three years the fee has to be zero"
+        : "the fee on " + lnWon(amount) + " repaid " + atMonth + " months in");
+      setText("ln-prepay-balance", lnWon(balance));
+      setText("ln-prepay-interest-left", lnWon(interestLeft));
+      setText("ln-prepay-fee-share", amount > 0 ? lnPct(fee / amount * 100) + " of the sum you repay" : "–");
+
+      var note;
+      if (atMonth >= 36) {
+        note = "Past the third year no Korean lender may charge a prepayment fee (금융소비자보호법 제20조 제1항 제4호), so the only question left is whether the money earns more where it is.";
+      } else {
+        note = "The fee is the sum you repay × the fee rate × the months left of the three years ÷ 36 — every bank writes the formula the same way, and none may charge it after 36 months. " +
+          "Against a fee of " + lnWon(fee) + " sit the " + lnWon(interestLeft) + " of interest left in this plan";
+        if (amount > balance) note += ", though you cannot repay more than the " + lnWon(balance) + " still outstanding at that point — repay the whole balance and the fee is charged on it, not on the larger figure.";
+        else note += ", so clearing the balance this way is worth doing as long as the fee is the smaller number.";
+      }
+      setText("ln-prepay-note", note);
+    };
+
+    /* --- 13e. DSR: whether a bank can lend it --- */
+    var lnDsr = function () {
+      var q = lnRead();
+      var income = Math.max(0, num($("ln-income"), 0));
+      var other = Math.max(0, num($("ln-other"), 0));
+      var stressEl = $("ln-stress");
+      var stress = stressEl ? Math.max(0, num(stressEl, 0)) : 0;
+      var capEl = $("ln-cap");
+      var cap = capEl ? num(capEl, 40) : 40;
+      var ids = ["ln-dsr-pct", "ln-dsr-sub", "ln-dsr-cap", "ln-dsr-newfy", "ln-dsr-plain", "ln-dsr-max", "ln-dsr-note"];
+      var z;
+      if (!(q.P > 0) || !(q.months > 0) || !(income > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("ln-dsr-note", "Enter a yearly income above — the DSR appears once there is a loan to test.");
+        return;
+      }
+      var base = lnSummary(q.P, q.rate, q.months, q.grace, q.method);
+      var stressed = lnSummary(q.P, q.rate + stress, q.months, q.grace, q.method);
+      var firstYear = base.year1Interest + base.year1Principal;
+      var firstYearStress = stressed.year1Interest + stressed.year1Principal;
+      var dsr = (firstYear + other) / income * 100;
+      var dsrStress = (firstYearStress + other) / income * 100;
+      var allowed = income * cap / 100 - other;
+
+      var unit = lnSummary(1000000, q.rate + stress, q.months, q.grace, q.method);
+      var unitFirstYear = unit.year1Interest + unit.year1Principal;
+      var maxLoan = unitFirstYear > 0 ? allowed / unitFirstYear * 1000000 : 0;
+      maxLoan = Math.floor(maxLoan / 10000) * 10000;
+
+      setText("ln-dsr-pct", lnPct(dsrStress));
+      setText("ln-dsr-sub", "with the " + stress + "% stress rate added · the cap here is " + cap + "%");
+      setText("ln-dsr-plain", lnPct(dsr));
+      setText("ln-dsr-cap", lnWon(income * cap / 100) + " a year");
+      setText("ln-dsr-newfy", lnWon(firstYearStress));
+      setText("ln-dsr-max", allowed > 0
+        ? lnWon(Math.max(0, maxLoan))
+        : "nothing — the other repayments already use the whole cap");
+
+      var note = "DSR is every loan's principal and interest for a year ÷ your income. Banks are held to 40% and the second-tier lenders to 50%, and the rule bites once your total borrowing passes ₩100,000,000 — below that the ratio is not applied to you. " +
+        "The stress rate is not interest you pay: it is added only to that calculation, so a 3.0% mortgage over 30 years is tested as if it cost " + (q.rate + stress).toFixed(2) + "%. ";
+      if (q.method === "bullet") {
+        note += "Banks do not score an interest-only loan on the interest alone — they spread the principal across the remaining term, so the DSR a branch calculates will be higher than the first-year figure used here.";
+      } else {
+        note += "The figure used here is the first twelve payments of the plan above; a branch applies the same rule with its own fees and insurance and may weigh the term differently.";
+      }
+      setText("ln-dsr-note", note);
+    };
+
+    var lnMethods = ln.querySelectorAll('input[name="ln-method"]');
+    for (var lm = 0; lm < lnMethods.length; lm++) lnMethods[lm].addEventListener("change", lnUpdate);
+    onInput(["ln-amount", "ln-rate", "ln-years", "ln-grace"], lnUpdate);
+    onInput(["ln-prepay-amount", "ln-prepay-rate", "ln-prepay-month"], lnPrepay);
+    onInput(["ln-income", "ln-other", "ln-stress", "ln-cap"], lnDsr);
+  }
 })();
