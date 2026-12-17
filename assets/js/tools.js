@@ -1576,4 +1576,143 @@
     onInput(["al-hire", "al-refer"], alUpdate);
     onInput(["al-unused", "al-monthly", "al-hourly", "al-dayhours"], alPayUpdate);
   }
+
+  /* ---------- 11. Korea customs duty (해외직구 관세 · 부가세) ---------- */
+  var cd = $("cd-calc");
+  if (cd) {
+    /* The bill, in the order Korea Customs works it out.
+       1. Line: self-use goods with a 물품가격 of US$150 or less clear without an import
+          declaration and pay nothing (관세법 제94조④, 제241조②3, 시행규칙 제45조②1).
+          An express consignment from the United States gets US$200 (FTA 특례법 제29조,
+          특송물품 고시 제9조①1); a postal item keeps US$150 whatever the origin.
+       2. Over the line the whole parcel is taxed, not the excess: 과세가격 = goods +
+          international freight + insurance (CIF) at the customs rate of the day.
+       3. 간이세율 (관세법 제81조①, 시행령 제96조·별표2) folds duty and VAT into one rate —
+          15% other goods, 18% clothing/footwear/textiles, 19% fur, 21% deer antler —
+          and no 10% is added on top (부가세법 제27조⑧).
+       4. Declared for import: duty = CIF × the item's rate, VAT = (CIF + duty) × 10%. */
+    var CD_FIELDS = ["cd-declared", "cd-limit", "cd-over", "cd-cif-usd", "cd-cif-krw",
+      "cd-duty", "cd-vat", "cd-tax", "cd-landed", "cd-rate", "cd-limit-krw"];
+
+    var cdWon = function (v) {
+      if (!isFinite(v)) return "–";
+      return (v < 0 ? "−₩" : "₩") + Math.round(Math.abs(v)).toLocaleString("en-US");
+    };
+
+    var cdUsd = function (v, digits) {
+      if (!isFinite(v)) return "–";
+      var d = typeof digits === "number" ? digits : 0;
+      return "$" + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    };
+
+    var cdPct = function (v) {
+      if (!isFinite(v)) return "–";
+      var s = (Math.round(v * 10) / 10).toFixed(1);
+      return (s.slice(-2) === ".0" ? s.slice(0, -2) : s) + "%";
+    };
+
+    var cdBlank = function (sub, noteText) {
+      setText("cd-result", "–");
+      setText("cd-result-sub", sub);
+      for (var i = 0; i < CD_FIELDS.length; i++) setText(CD_FIELDS[i], "–");
+      setText("cd-note", noteText);
+    };
+
+    var cdUpdate = function () {
+      var price = num($("cd-price"), -1);
+      var ship = Math.max(0, num($("cd-ship"), 0));
+      var ins = Math.max(0, num($("cd-ins"), 0));
+      var fx = num($("cd-fx"), 0);
+
+      var routeEl = document.querySelector('input[name="cd-origin"]:checked');
+      var route = routeEl ? routeEl.value : "other";
+      var basisEl = document.querySelector('input[name="cd-basis"]:checked');
+      var basis = basisEl ? basisEl.value : "simplified15";
+      var dutyRate = Math.max(0, num($("cd-duty"), 13));
+
+      var dutyField = $("cd-duty-field");
+      if (dutyField) dutyField.style.display = basis === "item" ? "" : "none";
+
+      if (!(price > 0)) {
+        cdBlank("Enter what you paid for the goods in US dollars",
+          "The goods' own value decides everything: it is the figure tested against the US$150 line, and the postage is added to it once the parcel is over the line.");
+        return;
+      }
+      if (!(fx > 0)) {
+        cdBlank("Enter the exchange rate in won per US dollar",
+          "Korea Customs converts the parcel at its own weekly rate. Put a rate in and every won figure appears.");
+        return;
+      }
+
+      var limit = route === "us-express" ? 200 : 150;
+      var limitLabel = route === "us-express" ? "$200 · express from the US"
+        : route === "us-post" ? "$150 · post from the US" : "$150 · anywhere else";
+      var declared = price;
+      var cifUsd = declared + ship + ins;
+      var cifKrw = cifUsd * fx;
+
+      setText("cd-declared", cdUsd(declared));
+      setText("cd-limit", limitLabel);
+      setText("cd-over", declared > limit ? cdUsd(declared - limit) + " over" : cdUsd(limit - declared) + " of room");
+      setText("cd-cif-usd", cdUsd(cifUsd));
+      setText("cd-cif-krw", cdWon(cifKrw));
+      setText("cd-limit-krw", "≈ " + cdWon(limit * fx));
+
+      if (declared <= limit) {
+        setText("cd-result", "₩0");
+        setText("cd-result-sub", "Under the " + cdUsd(limit) + " line — no duty and no VAT on the goods");
+        setText("cd-duty", "₩0");
+        setText("cd-vat", "₩0");
+        setText("cd-tax", "₩0");
+        setText("cd-landed", cdWon(cifKrw));
+        setText("cd-rate", "0%");
+        setText("cd-note", "The line is tested on the goods' own value, not on the parcel with its postage — " +
+          cdUsd(declared) + " of goods with " + cdUsd(ship) + " of postage still clears, and the postage is never refunded, just untaxed. " +
+          (route === "us-express"
+            ? "The US$200 line is the Korea–US consignment rule; the same order by post is held to US$150."
+            : "An express consignment sent from the United States would get US$200 instead of US$150.") +
+          " Two conditions ride along: the goods must be for your own use, in a self-use quantity, and anything on the manifest-route exclusion list — food, cosmetics, supplements, medicine, alcohol, tobacco — is declared whatever it costs.");
+        return;
+      }
+
+      var duty = 0, vat = 0, total = 0, rateLabel = "";
+      if (basis === "item") {
+        duty = cifKrw * (dutyRate / 100);
+        vat = (cifKrw + duty) * 0.1;
+        total = duty + vat;
+        rateLabel = "item rate " + cdPct(dutyRate) + " duty, then 10% VAT";
+        setText("cd-duty", cdWon(duty));
+        setText("cd-vat", cdWon(vat));
+      } else {
+        var simplified = basis === "simplified18" ? 18 : 15;
+        total = cifKrw * (simplified / 100);
+        rateLabel = "simplified rate " + simplified + "% (duty and VAT together)";
+        setText("cd-duty", "in the " + simplified + "% rate");
+        setText("cd-vat", "in the " + simplified + "% rate");
+      }
+
+      var landed = cifKrw + total;
+      setText("cd-result", cdWon(total));
+      setText("cd-result-sub", rateLabel + " on " + cdWon(cifKrw));
+      setText("cd-tax", cdWon(total));
+      setText("cd-landed", cdWon(landed));
+      setText("cd-rate", cdPct((total / cifKrw) * 100));
+
+      /* the same parcel on the other routes, so the choice is visible */
+      var alt15 = cifKrw * 0.15;
+      var alt18 = cifKrw * 0.18;
+      var altDuty = cifKrw * (dutyRate / 100);
+      var altItem = altDuty + (cifKrw + altDuty) * 0.1;
+      setText("cd-note", "Above the " + cdUsd(limit) + " line the whole dutiable value is taxed — goods, postage and insurance — not just the " +
+        cdUsd(declared - limit) + " over it. On " + cdWon(cifKrw) + " the routes give " + cdWon(alt15) + " at 15%, " +
+        cdWon(alt18) + " at 18%, and " + cdWon(altItem) + " where a " + cdPct(dutyRate) + " tariff line is followed by 10% VAT on the duty-added value. " +
+        "Simplified rates belong to postal and 탁송 consignments; a parcel declared for import is rated by its tariff line, and customs will not apply the simplified rate to commercial quantities or high-value goods.");
+    };
+
+    var cdRoutes = document.querySelectorAll('input[name="cd-origin"]');
+    for (var cr = 0; cr < cdRoutes.length; cr++) cdRoutes[cr].addEventListener("change", cdUpdate);
+    var cdBases = document.querySelectorAll('input[name="cd-basis"]');
+    for (var cb = 0; cb < cdBases.length; cb++) cdBases[cb].addEventListener("change", cdUpdate);
+    onInput(["cd-price", "cd-ship", "cd-ins", "cd-fx", "cd-duty"], cdUpdate);
+  }
 })();

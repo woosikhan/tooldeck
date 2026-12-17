@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Customs Duty Calculator 2026 — 해외직구 관세 &amp; 부가세</title>
+<meta name="description" content="What an overseas order costs to receive in Korea: the US$150 line (US$200 for an express parcel from the US), the whole parcel taxed once it is over, the simplified 15% and 18% rates, and the duty plus 10% VAT route — in won.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/korea-customs-duty-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Korea customs duty calculator — what 해외직구 really costs to receive">
+<meta property="og:description" content="Enter what you paid, the postage and the exchange rate: the calculator tests the parcel against the US$150 line (US$200 for an express parcel from the US), then prices the duty and 부가세 on the whole dutiable value at the simplified 15% or 18% rate or at the item's own tariff line.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/korea-customs-duty-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea customs duty calculator 2026 (해외직구 관세 · 부가세)">
+<meta name="twitter:description" content="The US$150 / US$200 line, the CIF value, and duty plus VAT on the whole parcel — worked out in won at the rate you enter.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261217a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Customs Duty Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/korea-customs-duty-calculator/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Work out what an overseas order costs at the Korean border: whether it clears the US$150 duty-free line (US$200 for an express consignment from the US), the dutiable CIF value, and the duty and 부가세 payable at the simplified 15% or 18% rate or at the item's own tariff line.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much can I buy from overseas without paying duty in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Goods for your own use with a 물품가격 of US$150 or less clear with no duty and no VAT. An express consignment sent from the United States gets US$200, a limit that comes from the Korea–US free trade agreement's consignment rules rather than from the general customs law; the same parcel by post is held to US$150. The value tested is what you paid for the goods, plus tax and domestic delivery charged in the country you bought from — the international postage is left out of that test." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does a $160 order pay tax on the extra $10 or on the whole amount?",
+      "acceptedAnswer": { "@type": "Answer", "text": "On the whole amount. Above the line the parcel stops being a small self-use consignment, so duty and VAT are charged on the full dutiable value — the goods, the international freight and the insurance — with nothing deducted for the first US$150. A $160 order by post from anywhere but the US is therefore taxed on all of it, not on the $10." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the simplified 15% or 18% rate (간이세율)?",
+      "acceptedAnswer": { "@type": "Answer", "text": "For postal items, 탁송 and 별송 consignments and travellers' baggage, customs can charge one combined rate instead of duty plus VAT: 15% for other goods, 18% for clothing, footwear, leather goods and textiles, 19% for fur, 21% for ginseng. Because the rate already contains the VAT, no 10% is added on top — 18% of the dutiable value is the whole bill." }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is the duty plus VAT route different?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A parcel declared for import is rated by its own tariff line: duty is the dutiable value times the item's rate, then VAT is 10% of the dutiable value plus that duty. Clothing at 13% therefore comes to 24.3% of the dutiable value in total, and a 8% line to 18.8% — which is why the simplified 18% rate on the same clothes is usually cheaper." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do postage and insurance count in the value?",
+      "acceptedAnswer": { "@type": "Answer", "text": "They decide nothing about the US$150 line but they are taxed. The line is tested on the goods' own value, so $145 of goods with $30 of postage still clears. Once the parcel is over the line, the dutiable value (과세가격) is the goods plus the international freight plus insurance, and the tax is charged on that total." }
+    },
+    {
+      "@type": "Question",
+      "name": "What always has to be declared, whatever it costs?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Food, alcohol, tobacco, medicines, herbal materials, health supplements, quarantine goods such as plants and meat, wildlife products and some cosmetics and radio devices cannot use the manifest route (목록통관). They are declared whatever their value, and quantities above the self-use table are taxed in full: perfume 60 ml, liquor one bottle of up to 1 litre, cigarettes 200, supplements and medicines six bottles. Alcohol pays liquor tax and education tax even under US$150." }
+    },
+    {
+      "@type": "Question",
+      "name": "Can two parcels be combined into one tax bill?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Splitting one order into parcels that each stay under the line to keep the tax off does not work: goods shipped on one air waybill, or bought from the same overseas seller on the same day and split across parcels, have their values added together. If the added value is over the line, the whole of it is taxed." }
+    },
+    {
+      "@type": "Question",
+      "name": "Which exchange rate does customs use?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Korea Customs publishes its own rate each week and converts the parcel at the rate in force when it is declared, so the won figure can move a little between the order and the arrival. The market rate on 17 December 2026 was about ₩1,354 to the dollar. Put whichever rate you prefer into the calculator — every won figure is computed from it." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Customs duty</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Korea customs duty calculator</h1>
+      <p class="lead">An overseas order clears Korean customs duty-free while its goods are worth <strong>US$150</strong> or less — <strong>US$200</strong> for an express consignment from the United States. One dollar over and the tax lands on the <em>whole</em> parcel, postage included. Put in what you paid, the postage and the exchange rate, and the calculator gives the dutiable value in won and the <strong>관세</strong> and <strong>부가세</strong> you will be asked for: one combined simplified rate of 15% or 18%, or the item's own tariff line plus 10% VAT.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="cd-calc" class="tool" aria-label="Korea customs duty calculator">
+      <div class="panel">
+        <div class="row">
+          <div class="field">
+            <label for="cd-price">What you paid for the goods <span class="hint" style="display:inline;font-weight:400">(US$)</span></label>
+            <input type="number" id="cd-price" value="250" min="0" step="1" inputmode="decimal">
+            <span class="hint">The order total for the goods, plus any sales tax or delivery charged inside the country you bought from. This is the figure the US$150 line is tested against.</span>
+          </div>
+          <div class="field">
+            <label for="cd-ship">Postage to Korea <span class="hint" style="display:inline;font-weight:400">(US$)</span></label>
+            <input type="number" id="cd-ship" value="25" min="0" step="1" inputmode="decimal">
+            <span class="hint">The international freight. It does not count towards the US$150 line, but it is taxed once the parcel is over it.</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="cd-ins">Insurance <span class="hint" style="display:inline;font-weight:400">(US$)</span></label>
+            <input type="number" id="cd-ins" value="0" min="0" step="1" inputmode="decimal">
+            <span class="hint">Leave at 0 when the carrier charges none — most small parcels have none quoted separately.</span>
+          </div>
+          <div class="field">
+            <label for="cd-fx">Exchange rate <span class="hint" style="display:inline;font-weight:400">(₩ per US$1)</span></label>
+            <input type="number" id="cd-fx" value="1350" min="1" step="1" inputmode="numeric">
+            <span class="hint">Customs uses its own weekly rate. The market rate on 17 December 2026 was about ₩1,354.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" id="cd-origin-label">Where the parcel comes from</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="cd-origin-label">
+            <input type="radio" name="cd-origin" id="cd-origin-other" value="other" checked>
+            <label for="cd-origin-other">Anywhere else</label>
+            <input type="radio" name="cd-origin" id="cd-origin-us-express" value="us-express">
+            <label for="cd-origin-us-express">US, express courier</label>
+            <input type="radio" name="cd-origin" id="cd-origin-us-post" value="us-post">
+            <label for="cd-origin-us-post">US, post</label>
+          </div>
+          <span class="hint">An express consignment sent from the United States is the one case with a US$200 line. From anywhere else, and by post from the US, the line is US$150.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="cd-basis-label">Which rate is charged</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="cd-basis-label">
+            <input type="radio" name="cd-basis" id="cd-basis-15" value="simplified15" checked>
+            <label for="cd-basis-15">Simplified 15% — other goods</label>
+            <input type="radio" name="cd-basis" id="cd-basis-18" value="simplified18">
+            <label for="cd-basis-18">Simplified 18% — clothing, footwear</label>
+            <input type="radio" name="cd-basis" id="cd-basis-item" value="item">
+            <label for="cd-basis-item">Item rate + 10% VAT</label>
+          </div>
+          <span class="hint">The simplified rates are the postal and 탁송 route and already contain the VAT. A parcel declared for import is rated by its tariff line instead — the third option.</span>
+        </div>
+
+        <div class="field" id="cd-duty-field" style="display:none">
+          <label for="cd-duty">Duty rate for the item <span class="hint" style="display:inline;font-weight:400">(%)</span></label>
+          <input type="number" id="cd-duty" value="13" min="0" max="100" step="0.1" inputmode="decimal">
+          <span class="hint">Clothing and footwear are usually 13%, bags and watches 8%, many electronics and IT goods 0%. The tariff code decides — check it on UNI-PASS when the amount matters.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Duty and VAT on the parcel</span>
+          <div class="value" id="cd-result">₩55,688</div>
+          <span class="sub" id="cd-result-sub">simplified rate 15% (duty and VAT together) on ₩371,250</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Value tested for the line (물품가격)</span><span class="v" id="cd-declared">$250</span></li>
+          <li><span class="k">The line for this parcel</span><span class="v" id="cd-limit">$150 · anywhere else</span></li>
+          <li><span class="k">Against the line</span><span class="v" id="cd-over">$100 over</span></li>
+          <li><span class="k">Dutiable value, CIF (과세가격)</span><span class="v" id="cd-cif-usd">$275</span></li>
+          <li><span class="k">Dutiable value in won</span><span class="v" id="cd-cif-krw">₩371,250</span></li>
+          <li><span class="k">Duty (관세)</span><span class="v" id="cd-duty">in the 15% rate</span></li>
+          <li><span class="k">VAT (부가세)</span><span class="v" id="cd-vat">in the 15% rate</span></li>
+          <li><span class="k">Total tax</span><span class="v" id="cd-tax">₩55,688</span></li>
+          <li><span class="k">Parcel and tax together</span><span class="v" id="cd-landed">₩426,938</span></li>
+          <li><span class="k">Tax as a share of CIF</span><span class="v" id="cd-rate">15%</span></li>
+          <li><span class="k">The line in won</span><span class="v" id="cd-limit-krw">≈ ₩202,500</span></li>
+        </ul>
+        <div class="note" id="cd-note">Above the US$150 line the whole dutiable value is taxed — goods, postage and insurance — not just the dollars over it. On ₩371,250 the three routes give ₩55,688 at 15%, ₩66,825 at 18%, and ₩90,214 where the item's 13% duty is followed by 10% VAT. Simplified rates belong to postal and 탁송 consignments; a parcel declared for import is rated by its tariff line.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="The two lines and what clears them">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">Where the line sits</span>
+          <div class="value" style="font-size:1.15rem">Two lines, one test on the goods' value</div>
+          <span class="sub">Self-use goods, cleared through the manifest route (목록통관)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>How it arrives</th><th>Line</th><th>What happens at the line</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Express courier, sent from the United States</td><td><strong>US$200</strong></td><td>Under it: no duty, no VAT. Over it: declared and taxed in full.</td></tr>
+              <tr><td>Post from the United States (EMS, K-packet)</td><td>US$150</td><td>The US$200 figure is a consignment rule between Korea and the US, not a postal one.</td></tr>
+              <tr><td>Courier or post from anywhere else</td><td>US$150</td><td>Under it: nothing to pay. Over it: the whole parcel is taxed.</td></tr>
+              <tr><td>Alcohol, tobacco, food, supplements, cosmetics, medicine, plants, meat</td><td>none</td><td>These cannot use the manifest route at all — they are declared whatever they cost.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">The line is tested on <strong>물품가격</strong>: what you paid for the goods, plus any tax or delivery charged inside the country you bought from. The international postage and insurance are outside that test — a $145 order with $30 of postage still clears — but they join the dutiable value the moment the parcel is over the line.</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>The three numbers behind every bill</h2>
+    <p>Korean customs settles an overseas purchase with three figures that are easy to confuse, and most of the surprises come from mixing them up.</p>
+    <p><strong>물품가격</strong> — the goods' own value. It is the price you paid plus any sales tax or inland delivery charged where you bought, and it is the only figure tested against the US$150 (or US$200) line. Postage to Korea is not part of it.</p>
+    <p><strong>과세가격</strong> — the dutiable value, the customs version of CIF: the goods plus the international freight plus insurance, converted to won at the customs rate. It is only used once the parcel is taxed, and it is bigger than the goods value by exactly the postage.</p>
+    <p><strong>The tax itself</strong> — either one combined simplified rate on the dutiable value, or duty on it followed by 10% VAT on the duty-added total.</p>
+
+    <h2>The line: US$150, and US$200 from the United States by courier</h2>
+    <p>Korea has exempted small self-use imports for years: article 94(4) of the Customs Act exempts goods whose value is under the threshold, and the manifest route of article 241(2) lets an express carrier clear them without a formal import declaration. The figure is US$150 — for a postal item from anywhere, including the United States.</p>
+    <p>The US$200 figure is a different instrument. It comes from the consignment provisions of the Korea–US free trade agreement (Special Act on the Implementation of Free Trade Agreements, article 29, with the express-consignment notice, article 9(1)1): an express consignment from the United States worth up to US$200 may skip the import declaration. In practice, an American order sent by DHL, FedEx or UPS clears up to US$200, while the same order by EMS is held to US$150.</p>
+    <p>Either way the goods must be for your own use, in a self-use quantity, and not on the list of goods the manifest route excludes.</p>
+
+    <h2>Over the line, the whole parcel is taxed</h2>
+    <p>There is no allowance to subtract. A US$151 order does not pay tax on the dollar; it stops being a small self-use consignment and pays on the whole dutiable value — the goods, the postage and the insurance. This is the single most expensive misunderstanding in 해외직구, and the reason a parcel a few dollars over the line costs far more than a few dollars.</p>
+    <p>It also means the postage can push up the bill without pushing you over: $140 of goods and $60 of express freight clears the line at $140, but if some other reason takes the parcel above it, the tax is charged on $200, not $140.</p>
+
+    <h2>Two ways to be charged: the simplified rate, or the item's own line</h2>
+    <p>For postal items, 탁송 and 별송 consignments and travellers' baggage, the Customs Act allows one combined rate in place of separate taxes: article 81(1), with the rates in article 96 and schedule 2 of the enforcement decree. Because the simplified rate already contains the VAT and the individual consumption tax, nothing is added on top — the percentage of the dutiable value is the whole bill.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Goods</th><th>Simplified rate (간이세율)</th><th>What it covers</th></tr></thead>
+        <tbody>
+          <tr><td>Other goods — cosmetics, electronics, bags, sportswear, food</td><td><strong>15%</strong></td><td>Duty and VAT together</td></tr>
+          <tr><td>Clothing, footwear, leather goods, textiles</td><td><strong>18%</strong></td><td>Duty and VAT together</td></tr>
+          <tr><td>Fur clothing and fur goods</td><td>19%</td><td>Duty and VAT together</td></tr>
+          <tr><td>Deer antler (녹용)</td><td>21%</td><td>Duty and VAT together</td></tr>
+          <tr><td>Jewellery, precious metals, luxury watches and bags, arcade machines</td><td>45% above a won threshold</td><td>The schedule's high-value formula</td></tr>
+          <tr><td>Alcohol, tobacco, duty-free goods, reduced-rate goods, commercial quantities</td><td>not applied</td><td>Rated by the item instead</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A parcel <em>declared for import</em> — the normal route when a courier files an import declaration — is rated by its tariff line instead: <strong>duty = dutiable value × the item's rate</strong>, then <strong>VAT = (dutiable value + duty) × 10%</strong>. That is why the two routes differ so much on the same goods:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item's tariff line</th><th>Duty + 10% VAT on top</th><th>Cheaper on the simplified 18%?</th></tr></thead>
+        <tbody>
+          <tr><td>0% (many IT and electronics lines)</td><td>10.0%</td><td>No — the item route is cheaper</td></tr>
+          <tr><td>6.5%</td><td>17.2%</td><td>About the same</td></tr>
+          <tr><td>8% (bags, watches)</td><td>18.8%</td><td>Close — the 15% rate wins for other goods</td></tr>
+          <tr><td>13% (clothing, footwear)</td><td>24.3%</td><td>Yes — 18% beats 24.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Which one you are charged is not simply a choice: the simplified rate belongs to the postal, 탁송 and 별송 routes, and customs will not apply it to goods it considers commercial in quantity, high-value, or declared at the importer's request under the normal procedure. When you are given the choice, the comparison above tells you which is smaller.</p>
+
+    <h2>Worked example: a $250 order of clothes by post</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Figure</th></tr></thead>
+        <tbody>
+          <tr><td>What you paid for the goods</td><td>$250</td></tr>
+          <tr><td>The line (post, not from the US)</td><td>$150 — over by $100</td></tr>
+          <tr><td>Postage to Korea</td><td>$25</td></tr>
+          <tr><td><strong>Dutiable value (CIF)</strong></td><td><strong>$275</strong></td></tr>
+          <tr><td>In won at ₩1,350 to the dollar</td><td>₩371,250</td></tr>
+          <tr><td>Simplified 18% (clothing)</td><td><strong>₩66,825</strong></td></tr>
+          <tr><td>For comparison, at 13% duty + 10% VAT</td><td>₩90,214</td></tr>
+          <tr><td>Parcel and tax together</td><td>₩438,075</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The same order in a different category shows how much the 15% rate saves: at 15% the tax is ₩55,688, and at a 0% tariff line with VAT on top it is ₩37,125. The category is not a technicality — it can be half the bill.</p>
+
+    <h2>Splitting the order does not split the tax</h2>
+    <p>Two arrangements are treated as one import: goods carried on a single air waybill or bill of lading that were split into parcels to stay under the line, and goods bought from the same overseas seller on the same day and split across parcels to stay under it (import clearance notice, article 68). The values are added together, and if the total is over the line the whole of it is taxed.</p>
+    <p>Buying from two different sellers a week apart is not the same thing — that is simply two imports, each tested on its own.</p>
+
+    <h2>What never clears the manifest route</h2>
+    <ul>
+      <li><strong>Food, alcohol and tobacco.</strong> Declared whatever the value. Alcohol pays liquor tax and education tax even when it is under US$150; tobacco pays consumption tax, and both are quantity-restricted for self-use.</li>
+      <li><strong>Medicines, herbal materials and health supplements.</strong> Six bottles of supplements or medicine is the self-use guideline; above it the parcel needs an import requirement check and is taxed in full.</li>
+      <li><strong>Cosmetics of the functional, placenta or steroid type, and unknown-ingredient products.</strong> Ordinary cosmetics are allowed in self-use quantities, the risky categories are not.</li>
+      <li><strong>Plants, meat, dairy and other quarantine goods.</strong> These need a quarantine certificate before anything is cleared.</li>
+      <li><strong>Wildlife products and suspected counterfeits.</strong> Confiscation rather than a tax bill.</li>
+      <li><strong>Self-use quantity limits</strong> — perfume 60 ml, liquor one bottle of up to 1 litre, cigarettes 200, ginseng 300 g and so on. Over the quantity, the whole consignment is taxed however cheap it was.</li>
+    </ul>
+
+    <h2>Paying it, and arguing with it</h2>
+    <p>A courier usually bills the duty and VAT before delivery, adding its own clearance fee; a postal item is held at the post office until the tax is paid at the counter. Nothing is released before it is settled, and an unpaid parcel is eventually returned or destroyed.</p>
+    <p>If the assessment looks wrong — a gift marked with the retail price, an item classified in a dearer category, a value that includes postage twice — the customs office that issued it takes an objection (이의신청) within 90 days of your learning of the assessment (Customs Act article 132). Review by the customs commissioner (심사청구) and by the tax tribunal (심판청구) run on the same 90 days, and where a pre-assessment notice has been served there is a 30-day window for a pre-assessment review (과세전적부심사). The customs call centre, 125, answers in English and Korean and is the quickest way to find out which figure was used.</p>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> It charges the simplified rate or the item rate you choose, on the dutiable value you enter, at the exchange rate you enter. It does not know your parcel's tariff code, whether the carrier files an import declaration or uses the manifest route, whether the goods fall inside the self-use quantity table, or whether the seller declared the value correctly. It adds no clearance fee, and no individual consumption tax on luxury goods. Actual bills come from the customs rate of the day and the officer's classification, so treat these figures as the arithmetic of what you will pay, not as a quotation — 125 settles a real difference.</p>
+    </div>
+
+    <h2>Sources</h2>
+    <p>Customs Act (관세법) article 94(4) (exemption for small self-use goods), article 241(2) (manifest clearance without an import declaration), article 81(1) (goods to which the simplified rate may be applied), article 96 and schedule 2 of the enforcement decree (the simplified rates: 15%, 18% for clothing, footwear and textiles, 19% for fur, 21% for ginseng, and the high-value formula), enforcement rule article 45(2)1 (the US$150 threshold), article 132 (objection within 90 days); Value-Added Tax Act article 27(8) and Individual Consumption Tax Act article 2(2) (no separate VAT and consumption tax on goods rated at the simplified rate). Korea–US FTA special cases: Special Act on Implementation of Free Trade Agreements article 29 with enforcement decree article 35 and enforcement rule article 29, and the express consignment clearance notice article 9(1)1 (US$200 from the United States). Self-use quantities and combined taxation: import clearance notice articles 67 and 68 with schedule 11. Practical guidance: Korea Customs Service pages on 특송물품 통관 and 간이통관절차, its overseas-purchase expected-tax service (customs.go.kr/kcs/ad/tax/BuyTaxCalculation.do), and the Korea Consumer Agency's 해외직구 guidance as published at consumer.go.kr. Duty rates for a specific item are on UNI-PASS.</p>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>How much can I buy from overseas without paying duty in Korea?</summary>
+        <p>Goods for your own use with a goods value of US$150 or less. An express consignment from the United States gets US$200, while the same order by post is held to US$150. The value tested is what you paid for the goods plus tax and inland delivery in the country you bought from — international postage is left out of the test.</p>
+      </details>
+      <details>
+        <summary>Is tax charged on the amount over the line, or on everything?</summary>
+        <p>On everything. The parcel stops being a small self-use import, so the whole dutiable value — goods, international postage and insurance — is taxed, with nothing deducted for the first US$150.</p>
+      </details>
+      <details>
+        <summary>What is the simplified 15% or 18% rate?</summary>
+        <p>One combined rate for postal, 탁송 and 별송 consignments: 15% for other goods, 18% for clothing, footwear, leather goods and textiles, 19% for fur, 21% for ginseng. It already contains the VAT, so no extra 10% is added.</p>
+      </details>
+      <details>
+        <summary>Why is the duty plus VAT route more expensive on clothes?</summary>
+        <p>Because clothing usually carries a 13% tariff line and VAT is 10% of the value plus the duty: 24.3% in total, against 18% on the simplified rate.</p>
+      </details>
+      <details>
+        <summary>Do postage and insurance count?</summary>
+        <p>They decide nothing about the US$150 line, but they are taxed once the parcel is over it, because the dutiable value is the goods plus freight plus insurance.</p>
+      </details>
+      <details>
+        <summary>Can I split an order into parcels under the line?</summary>
+        <p>Not to avoid the tax. Parcels on one waybill, or bought from the same seller on the same day, are added together and taxed on the total if the total is over the line.</p>
+      </details>
+      <details>
+        <summary>Which exchange rate is used?</summary>
+        <p>Customs publishes a rate each week and converts at the rate in force when the parcel is declared. The market rate on 17 December 2026 was about ₩1,354 to the dollar; the calculator uses whichever rate you enter.</p>
+      </details>
+      <details>
+        <summary>What if the bill looks wrong?</summary>
+        <p>Object to the customs office that issued it (이의신청) within 90 days of learning of the assessment, or call 125 and ask which value and which tariff line were used. Corrections usually come from a wrong declared value or a wrong classification.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../margin-vat-calculator/">
+        <h3>Margin, VAT and platform fee</h3>
+        <p>If you sell abroad instead of buying from it: the VAT inside a price, the commission a platform takes, and what is left.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-net-salary-calculator/">
+        <h3>Korea salary after tax</h3>
+        <p>What a Korean salary actually pays into your account after the four insurances and income tax — the other side of a monthly budget.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>Korea Expat Starter Handbook 2027</h3>
+        <p>Ordering from home, receiving the parcel, opening the bank account that pays for it and handling the year-end tax settlement are the same first-year problem in different clothes. The handbook walks them in the order they arrive — visas, the residence card, banking, housing, health insurance, tax and mobile — with the official links and a printable first-30-days checklist. A4 PDF, 16 pages.</p>
+        <p class="promo__price">$9 · PDF, 16 pages</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/korea-expat-handbook-2027" rel="sponsored noopener" target="_blank">Get the handbook →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 17 December 2026 · Rates and thresholds as in force in December 2026: Customs Act and its enforcement decree (simplified rates, schedule 2), the express consignment clearance notice (US$200 from the United States), the import clearance notice (self-use quantities, combined taxation) and the Korea Customs Service's overseas-purchase guidance. The exchange rate shown is a market rate, not the customs weekly rate.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261217a"></script>
+<script src="../assets/js/site.js?v=20261217a"></script>
+<script src="../assets/js/tools.js?v=20261217a"></script>
+</body>
+</html>

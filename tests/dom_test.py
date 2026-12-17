@@ -940,6 +940,88 @@ def main():
     check("carried-days note", "carried across leave years" in r["overNote"], True)
     check("today button", len(r["today"]) == 10 and r["today"][4] == "-", True)
 
+    # ---- Customs duty (해외직구 관세 · 부가세) ----
+    cd_page = os.path.join(ROOT, "korea-customs-duty-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      function grab() {
+        return {
+          result: __get('cd-result'), sub: __get('cd-result-sub'), declared: __get('cd-declared'),
+          limit: __get('cd-limit'), over: __get('cd-over'), cifUsd: __get('cd-cif-usd'),
+          cifKrw: __get('cd-cif-krw'), duty: __get('cd-duty'), vat: __get('cd-vat'),
+          tax: __get('cd-tax'), landed: __get('cd-landed'), rate: __get('cd-rate'),
+          limitKrw: __get('cd-limit-krw'), note: __get('cd-note'),
+          dutyShown: document.getElementById('cd-duty-field').style.display
+        };
+      }
+      out.def = grab();
+      __set('cd-price', '180'); __set('cd-ship', '20'); __checkRadio('cd-origin-us-express');
+      out.usExpress = grab();
+      __checkRadio('cd-origin-us-post');
+      out.usPost = grab();
+      __checkRadio('cd-origin-other');
+      out.otherOver = grab();
+      __set('cd-price', '250'); __set('cd-ship', '25'); __checkRadio('cd-basis-18');
+      out.clothing = grab();
+      __checkRadio('cd-basis-item');
+      out.item = grab();
+      __set('cd-duty', '0');
+      out.zeroDuty = grab();
+      __set('cd-duty', '13'); __checkRadio('cd-basis-15');
+      __set('cd-price', '150');
+      out.atLine = grab();
+      __set('cd-price', '');
+      out.noPrice = grab();
+      __set('cd-price', '250'); __set('cd-fx', '0');
+      out.noFx = grab();
+      __set('cd-fx', '1350');
+      return out;
+    })()
+    """
+    r = run(cd_page, script)
+    check("duty on the default order", r["def"]["result"], "₩55,688")
+    check("duty sub line", r["def"]["sub"], "simplified rate 15% (duty and VAT together) on ₩371,250")
+    check("goods value tested", r["def"]["declared"], "$250")
+    check("line for anywhere else", r["def"]["limit"], "$150 · anywhere else")
+    check("over the line by", r["def"]["over"], "$100 over")
+    check("CIF in dollars", r["def"]["cifUsd"], "$275")
+    check("CIF in won", r["def"]["cifKrw"], "₩371,250")
+    check("duty inside the simplified rate", r["def"]["duty"], "in the 15% rate")
+    check("VAT inside the simplified rate", r["def"]["vat"], "in the 15% rate")
+    check("total tax", r["def"]["tax"], "₩55,688")
+    check("parcel and tax", r["def"]["landed"], "₩426,938")
+    check("tax share of CIF", r["def"]["rate"], "15%")
+    check("the line in won", r["def"]["limitKrw"], "≈ ₩202,500")
+    check("duty field hidden on the simplified rate", r["def"]["dutyShown"], "none")
+    check("whole parcel wording", "not just the $100 over it" in r["def"]["note"], True)
+    check("other routes shown", "₩90,214" in r["def"]["note"], True)
+    check("US express clears", r["usExpress"]["result"], "₩0")
+    check("US express line", r["usExpress"]["limit"], "$200 · express from the US")
+    check("US express sub", r["usExpress"]["sub"], "Under the $200 line — no duty and no VAT on the goods")
+    check("US express room left", r["usExpress"]["over"], "$20 of room")
+    check("US express CIF", r["usExpress"]["cifKrw"], "₩270,000")
+    check("US post held to 150", r["usPost"]["limit"], "$150 · post from the US")
+    check("US post taxed", r["usPost"]["result"], "₩40,500")
+    check("US post over by", r["usPost"]["over"], "$30 over")
+    check("other origin keeps the 150 line", r["otherOver"]["result"], "₩40,500")
+    check("clothing simplified 18%", r["clothing"]["result"], "₩66,825")
+    check("clothing rate label", r["clothing"]["sub"], "simplified rate 18% (duty and VAT together) on ₩371,250")
+    check("item duty", r["item"]["duty"], "₩48,263")
+    check("item VAT on duty-added value", r["item"]["vat"], "₩41,951")
+    check("item total", r["item"]["result"], "₩90,214")
+    check("item landed", r["item"]["landed"], "₩461,464")
+    check("item effective rate", r["item"]["rate"], "24.3%")
+    check("duty field shown with the item rate", r["item"]["dutyShown"], "")
+    check("zero duty line", r["zeroDuty"]["result"], "₩37,125")
+    check("zero duty VAT only", r["zeroDuty"]["rate"], "10%")
+    check("exactly at the line clears", r["atLine"]["result"], "₩0")
+    check("exactly at the line has no room", r["atLine"]["over"], "$0 of room")
+    check("no price guarded", r["noPrice"]["result"], "–")
+    check("no price message", r["noPrice"]["sub"], "Enter what you paid for the goods in US dollars")
+    check("no rate guarded", r["noFx"]["result"], "–")
+    check("no rate message", r["noFx"]["sub"], "Enter the exchange rate in won per US dollar")
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")
