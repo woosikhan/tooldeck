@@ -1845,7 +1845,7 @@
 
       var ratioText = arLabel(arFmt(ratio.a, 2), arFmt(ratio.b, 2));
       setText("ar-scale-note", "A " + ratioText + " frame is " + arFmt(ratio.r, 3) + " times as wide as it is tall, so " +
-        arPx(outW) + " px wide comes to " + Math.round(outW / ratio.r) + " px tall. Every pixel keeps its shape; only the count changes. " +
+        arPx(outW) + " px wide comes to " + arPx(outW / ratio.r) + " px tall. Every pixel keeps its shape; only the count changes. " +
         "Round to the nearest whole pixel and the ratio drifts by a fraction of one percent, which no player or feed shows.");
     };
 

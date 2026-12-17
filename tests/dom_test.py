@@ -1097,7 +1097,7 @@ def main():
     check("scaled megapixels", r["scale"]["mp"], "2.07 MP")
     check("fit inside a square", r["scale"]["fit"], "1,080 × 608 px")
     check("letterbox bars", r["scale"]["bars"], "236 px of space above and below")
-    check("scale note", "1.778 times as wide" in r["scale"]["note"], True)
+    check("scale note", "1,920 px wide comes to 1,080 px tall" in r["scale"]["note"], True)
     check("1280 wide gives 720", r["smaller"]["dim"], "1,280 × 720 px")
     check("1280 wide megapixels", r["smaller"]["mp"], "0.92 MP")
     check("height drives the width", r["fromHeight"]["dim"], "2,560 × 1,440 px")
