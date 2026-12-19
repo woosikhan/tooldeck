@@ -2265,4 +2265,234 @@
     onInput(["ln-prepay-amount", "ln-prepay-rate", "ln-prepay-month"], lnPrepay);
     onInput(["ln-income", "ln-other", "ln-stress", "ln-cap"], lnDsr);
   }
+
+  /* ---------- 14. Dividend yield, after-tax income, income goal and DRIP compounding ---------- */
+  var dv = $("dv-calc");
+  if (dv) {
+    var dvCur = function () {
+      var el = dv.querySelector('input[name="dv-currency"]:checked');
+      return el && el.value === "usd" ? "usd" : "krw";
+    };
+
+    var dvSym = function () { return dvCur() === "usd" ? "$" : "₩"; };
+
+    var dvMoney = function (v, digits) {
+      if (!isFinite(v)) return "–";
+      var d = typeof digits === "number" ? digits : 0;
+      var neg = v < 0;
+      var abs = Math.abs(v);
+      var body = d > 0
+        ? abs.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })
+        : Math.round(abs).toLocaleString("en-US");
+      return (neg ? "−" : "") + dvSym() + body;
+    };
+
+    var dvRate = function (v) {
+      if (!isFinite(v)) return "–";
+      return String(Math.round(v * 100) / 100);
+    };
+
+    var dvPct = function (v, digits) {
+      if (!isFinite(v)) return "–";
+      var d = typeof digits === "number" ? digits : 2;
+      return (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d) + "%";
+    };
+
+    var dvRead = function () {
+      return {
+        amount: Math.max(0, num($("dv-amount"), 0)),
+        price: Math.max(0, num($("dv-price"), 0)),
+        dps: Math.max(0, num($("dv-dps"), 0)),
+        tax: Math.max(0, Math.min(60, num($("dv-tax"), 15.4)))
+      };
+    };
+
+    /* --- 14a. Yield, shares and after-tax income --- */
+    var dvUpdate = function () {
+      setText("dv-amount-affix", dvSym());
+      setText("dv-price-affix", dvSym());
+      setText("dv-dps-affix", dvSym());
+
+      var q = dvRead();
+      var ids = ["dv-yield", "dv-yield-sub", "dv-shares", "dv-invested", "dv-left", "dv-gross",
+        "dv-taxed", "dv-net", "dv-month", "dv-netyield"];
+      var z;
+      if (!(q.amount > 0) || !(q.price > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("dv-yield-sub", "Enter an amount to invest and a share price");
+        setText("dv-note", "The yield is the annual dividend per share divided by the share price — enter a price and the dividend to see it.");
+        return;
+      }
+
+      var shares = Math.floor(q.amount / q.price + 1e-9);
+      var invested = shares * q.price;
+      var left = q.amount - invested;
+      var y = q.dps / q.price * 100;
+      var gross = shares * q.dps;
+      var taxAmt = gross * q.tax / 100;
+      var net = gross - taxAmt;
+      var netYield = y * (1 - q.tax / 100);
+      var month = net / 12;
+
+      setText("dv-yield", dvPct(y));
+      setText("dv-yield-sub", dvMoney(q.dps) + " a year on a " + dvMoney(q.price) + " share · after tax (" + dvRate(q.tax) + "%), " + dvPct(netYield));
+      setText("dv-shares", int(shares) + (shares === 1 ? " share" : " shares"));
+      setText("dv-invested", dvMoney(invested));
+      setText("dv-left", dvMoney(left));
+      setText("dv-gross", dvMoney(gross));
+      setText("dv-taxed", dvMoney(-taxAmt) + " (" + dvRate(q.tax) + "%)");
+      setText("dv-net", dvMoney(net));
+      setText("dv-month", dvMoney(month));
+      setText("dv-netyield", dvPct(netYield));
+
+      var note;
+      if (!(q.dps > 0)) {
+        note = dvMoney(q.price) + " buys " + int(shares) + " shares for " + dvMoney(invested) + ", but a share paying no dividend gives a yield of 0.00% — there is nothing to reinvest. Enter the annual dividend per share.";
+      } else {
+        var taxLine;
+        if (q.tax === 15.4) {
+          taxLine = "A Korean listed share is withheld at source at 15.4% — 14% income tax plus 1.4% local income tax. ";
+        } else if (q.tax === 15) {
+          taxLine = "A US listed share is withheld at 15% by the United States under the Korea–US tax treaty, which covers the Korean 14% so nothing more is taken. ";
+        } else if (q.tax === 0) {
+          taxLine = "With no tax applied, ";
+        } else {
+          taxLine = "With " + dvRate(q.tax) + "% withheld, ";
+        }
+        note = dvMoney(q.price) + " buys " + int(shares) + " shares for " + dvMoney(invested) + " and a dividend of " + dvMoney(q.dps) + " a share pays " + dvMoney(gross) + " a year — a " + dvPct(y) + " yield. " + taxLine + dvMoney(net) + " reaches you (" + dvMoney(month) + " a month, " + dvPct(netYield) + " on the money invested)." + (left > 0 ? " " + dvMoney(left) + " is left over because the calculator buys whole shares only." : "");
+      }
+      setText("dv-note", note);
+    };
+
+    /* --- 14b. The capital behind a monthly income goal --- */
+    var dvGoal = function () {
+      setText("dv-goal-affix", dvSym());
+      var q = dvRead();
+      var target = Math.max(0, num($("dv-goal-amount"), 0));
+      var ids = ["dv-goal-capital", "dv-goal-sub", "dv-goal-shares", "dv-goal-cost", "dv-goal-gross", "dv-goal-tax"];
+      var z;
+      var netPerShare = q.dps * (1 - q.tax / 100);
+      if (!(target > 0) || !(q.price > 0) || !(netPerShare > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("dv-goal-note", !(target > 0)
+          ? "Enter the monthly dividend income you want after tax."
+          : "Enter a share price and a dividend per share above — the capital behind an income cannot be worked out without a yield.");
+        return;
+      }
+      var capital = target * 12 * q.price / netPerShare;
+      var shares = Math.ceil(capital / q.price - 1e-9);
+      var cost = shares * q.price;
+      var grossYear = target * 12 / (1 - q.tax / 100);
+      var taxYear = grossYear - target * 12;
+      var grossYield = q.dps / q.price * 100;
+      var netYield = grossYield * (1 - q.tax / 100);
+
+      setText("dv-goal-capital", dvMoney(capital));
+      setText("dv-goal-sub", "to pay " + dvMoney(target) + " a month after tax at a " + dvPct(netYield) + " after-tax yield (" + dvPct(grossYield) + " before tax)");
+      setText("dv-goal-shares", int(shares) + (shares === 1 ? " share" : " shares"));
+      setText("dv-goal-cost", dvMoney(cost));
+      setText("dv-goal-gross", dvMoney(grossYear));
+      setText("dv-goal-tax", dvMoney(-taxYear));
+      setText("dv-goal-note", "At a " + dvMoney(q.price) + " share price and " + dvMoney(q.dps) + " a year, " + int(shares) + " shares (" + dvMoney(cost) + ") pay " + dvMoney(grossYear) + " a year before tax; " + dvMoney(taxYear) + " is withheld at " + dvRate(q.tax) + "%, leaving " + dvMoney(target) + " a month. The capital is the monthly target × 12 ÷ the after-tax yield, rounded up to whole shares.");
+    };
+
+    /* --- 14c. DRIP: dividends reinvested at the year-end price --- */
+    var dvDripRun = function (q) {
+      var rows = [];
+      var price = 1;
+      var shares = q.start;
+      var dps = q.yieldPct / 100;
+      var cash = 0;
+      var cum = 0;
+      var k, income, net, bought, spentIncome;
+      for (k = 1; k <= q.years; k++) {
+        income = shares * dps;
+        net = income * (1 - q.tax / 100);
+        price = price * (1 + q.priceGrowth / 100);
+        bought = net / price;
+        shares = shares + bought;
+        cum = cum + net;
+        spentIncome = q.start * dps * (1 - q.tax / 100);
+        cash = cash + spentIncome;
+        rows.push({
+          year: k,
+          net: net,
+          value: shares * price,
+          spent: q.start * price + cash,
+          cum: cum
+        });
+        dps = dps * (1 + q.growth / 100);
+      }
+      return rows;
+    };
+
+    var dvDrip = function () {
+      setText("dv-start-affix", dvSym());
+      var q = {
+        start: Math.max(0, num($("dv-start"), 0)),
+        yieldPct: Math.max(0, Math.min(30, num($("dv-start-yield"), 0))),
+        growth: Math.max(-20, Math.min(30, num($("dv-growth"), 0))),
+        priceGrowth: Math.max(-20, Math.min(30, num($("dv-price-growth"), 0))),
+        tax: Math.max(0, Math.min(60, num($("dv-tax-rate"), 15.4))),
+        years: Math.round(Math.max(1, Math.min(40, num($("dv-years"), 10))))
+      };
+      var ids = ["dv-final", "dv-final-sub", "dv-total-net", "dv-last-net", "dv-yoc", "dv-nodrip", "dv-extra", "dv-contrib"];
+      var z;
+      if (!(q.start > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("dv-final-sub", "Enter a starting investment");
+        setText("dv-drip-note", "Enter the sum you start with, a yield and the years to project.");
+        var emptyBody = $("dv-schedule-body");
+        if (emptyBody) emptyBody.innerHTML = "";
+        setText("dv-schedule-note", "");
+        return;
+      }
+
+      var rows = dvDripRun(q);
+      var first = rows[0];
+      var last = rows[rows.length - 1];
+      var grownStart = q.start * Math.pow(1 + q.priceGrowth / 100, q.years);
+      var contrib = last.value - grownStart;
+      var extra = last.value - last.spent;
+      var yoc = last.net / q.start * 100;
+      var multiple = last.value / q.start;
+
+      setText("dv-final", dvMoney(last.value));
+      setText("dv-final-sub", "after " + q.years + (q.years === 1 ? " year" : " years") + " · " + (Math.round(multiple * 100) / 100).toFixed(2) + "× the " + dvMoney(q.start) + " you started with · every dividend reinvested");
+      setText("dv-total-net", dvMoney(last.cum));
+      setText("dv-last-net", dvMoney(last.net));
+      setText("dv-yoc", dvPct(yoc));
+      setText("dv-nodrip", dvMoney(last.spent));
+      setText("dv-extra", dvMoney(extra));
+      setText("dv-contrib", dvMoney(contrib));
+
+      var html = "";
+      for (z = 0; z < rows.length; z++) {
+        html += "<tr><td>" + rows[z].year + "</td><td>" + dvMoney(rows[z].net) + "</td><td>" + dvMoney(rows[z].value) + "</td><td>" + dvMoney(rows[z].spent) + "</td></tr>";
+      }
+      var body = $("dv-schedule-body");
+      if (body) body.innerHTML = html;
+      setText("dv-schedule-sub", "Reinvesting at the year-end price · " + dvRate(q.yieldPct) + "% yield at the start, " + dvRate(q.growth) + "% dividend growth, " + dvRate(q.priceGrowth) + "% price growth, " + dvRate(q.tax) + "% tax");
+      setText("dv-schedule-note", "After " + q.years + (q.years === 1 ? " year" : " years") + " the reinvested dividends account for " + dvMoney(contrib) + " of the " + dvMoney(last.value) + " — the part beyond the original " + dvMoney(q.start) + " grown at " + dvRate(q.priceGrowth) + "% a year. In the last year the shares pay " + dvMoney(last.net) + " after tax, against " + dvMoney(first.net) + " in year one.");
+
+      var note = "Each year the dividend is paid on the shares held, " + dvRate(q.tax) + "% is withheld, and the rest buys more shares at the year-end price. ";
+      if (!(q.yieldPct > 0)) {
+        note += "With a 0% yield there is nothing to reinvest, so the portfolio only follows the " + dvRate(q.priceGrowth) + "% price growth.";
+      } else if (q.growth === 0 && q.priceGrowth === 0) {
+        note += "With no dividend growth and no price growth this is simple compounding: the yield on what you put in climbs every year as the share count grows, so by year " + q.years + " the annual dividend is " + dvMoney(last.net) + " after tax — " + dvPct(yoc) + " of the " + dvMoney(q.start) + " you started with.";
+      } else {
+        note += "The dividend per share grows " + dvRate(q.growth) + "% a year and the share price " + dvRate(q.priceGrowth) + "% a year, so by year " + q.years + " the annual dividend is " + dvMoney(last.net) + " after tax — " + dvPct(yoc) + " of the " + dvMoney(q.start) + " you started with. Spending the dividends instead would leave " + dvMoney(last.spent) + ", so reinvesting adds " + dvMoney(extra) + ".";
+      }
+      setText("dv-drip-note", note);
+    };
+
+    var dvRefresh = function () {
+      dvUpdate();
+      dvGoal();
+      dvDrip();
+    };
+
+    onInput(["dv-amount", "dv-price", "dv-dps", "dv-tax", "dv-currency-krw", "dv-currency-usd",
+      "dv-goal-amount", "dv-start", "dv-start-yield", "dv-growth", "dv-price-growth", "dv-tax-rate", "dv-years"], dvRefresh);
+  }
 })();

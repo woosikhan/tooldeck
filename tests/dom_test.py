@@ -1307,6 +1307,164 @@ def main():
     check("schedule year one", "<tr><td>1</td><td>₩18,240,671</td><td>₩13,400,991</td><td>₩295,160,320</td></tr>" in r["schedule"], True)
     check("schedule last year clears the balance", "<tr><td>30</td><td>₩18,240,671</td><td>₩436,944</td><td>₩0</td></tr>" in r["schedule"], True)
 
+    # ---- Dividend yield, income goal and DRIP (배당수익률 · 배당금 재투자) ----
+    dv_page = os.path.join(ROOT, "dividend-yield-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      function snap() {
+        return {
+          y: __get('dv-yield'), ysub: __get('dv-yield-sub'), shares: __get('dv-shares'),
+          inv: __get('dv-invested'), left: __get('dv-left'), gross: __get('dv-gross'),
+          taxed: __get('dv-taxed'), net: __get('dv-net'), month: __get('dv-month'),
+          nety: __get('dv-netyield'), note: __get('dv-note'),
+          goalCap: __get('dv-goal-capital'), goalSub: __get('dv-goal-sub'),
+          goalShares: __get('dv-goal-shares'), goalCost: __get('dv-goal-cost'),
+          goalGross: __get('dv-goal-gross'), goalTax: __get('dv-goal-tax'), goalNote: __get('dv-goal-note'),
+          final: __get('dv-final'), finalSub: __get('dv-final-sub'), total: __get('dv-total-net'),
+          lastNet: __get('dv-last-net'), yoc: __get('dv-yoc'), nodrip: __get('dv-nodrip'),
+          extra: __get('dv-extra'), contrib: __get('dv-contrib'), dripNote: __get('dv-drip-note'),
+          schedSub: __get('dv-schedule-sub'), schedNote: __get('dv-schedule-note')
+        };
+      }
+      function schedule() { return document.getElementById('dv-schedule-body').innerHTML; }
+
+      out.base = snap();
+      out.sched = schedule();
+      out.krwAffix = __get('dv-amount-affix');
+
+      __checkRadio('dv-currency-usd');
+      out.usd = snap();
+      __checkRadio('dv-currency-krw');
+
+      __set('dv-tax', '15');
+      out.usTax = snap();
+      __set('dv-tax', '0');
+      out.noTax = snap();
+      __set('dv-tax', '15.4');
+
+      __set('dv-price', '0');
+      out.noPrice = snap();
+      __set('dv-price', '50000');
+
+      __set('dv-amount', '10000050');
+      out.odd = snap();
+      __set('dv-amount', '10000000');
+
+      __set('dv-dps', '0');
+      out.noDps = snap();
+      __set('dv-dps', '1500');
+
+      __set('dv-goal-amount', '0');
+      out.noGoal = snap();
+      __set('dv-goal-amount', '500000');
+
+      __set('dv-years', '1');
+      out.oneYear = snap();
+      out.oneSched = schedule();
+      __set('dv-years', '10');
+
+      __set('dv-growth', '0');
+      __set('dv-price-growth', '0');
+      out.flat = snap();
+      __set('dv-growth', '3');
+      __set('dv-price-growth', '4');
+
+      __set('dv-tax-rate', '15');
+      out.usDripTax = snap();
+      __set('dv-tax-rate', '15.4');
+
+      __set('dv-start-yield', '0');
+      out.zeroYield = snap();
+      __set('dv-start-yield', '3');
+
+      __set('dv-start', '0');
+      out.noStart = snap();
+      out.noStartSched = schedule();
+      __set('dv-start', '10000000');
+
+      __set('dv-years', '30');
+      out.thirty = snap();
+      out.thirtySched = schedule();
+      return out;
+    })()
+    """
+    r = run(dv_page, script)
+    check("dividend yield", r["base"]["y"], "3.00%")
+    check("yield sub line", r["base"]["ysub"], "₩1,500 a year on a ₩50,000 share · after tax (15.4%), 2.54%")
+    check("shares bought", r["base"]["shares"], "200 shares")
+    check("amount invested", r["base"]["inv"], "₩10,000,000")
+    check("nothing left in cash", r["base"]["left"], "₩0")
+    check("gross annual dividend", r["base"]["gross"], "₩300,000")
+    check("Korean dividend tax withheld", r["base"]["taxed"], "−₩46,200 (15.4%)")
+    check("after-tax annual dividend", r["base"]["net"], "₩253,800")
+    check("after-tax monthly dividend", r["base"]["month"], "₩21,150")
+    check("after-tax yield", r["base"]["nety"], "2.54%")
+    check("yield note names the withholding", "15.4% — 14% income tax plus 1.4% local income tax" in r["base"]["note"], True)
+    check("currency affix is won", r["krwAffix"], "₩")
+
+    check("US tax on the same share", r["usTax"]["taxed"], "−₩45,000 (15%)")
+    check("US after-tax annual dividend", r["usTax"]["net"], "₩255,000")
+    check("US after-tax yield", r["usTax"]["nety"], "2.55%")
+    check("US note names the treaty", "Korea–US tax treaty" in r["usTax"]["note"], True)
+    check("no-tax dividend", r["noTax"]["net"], "₩300,000")
+    check("no-tax monthly dividend", r["noTax"]["month"], "₩25,000")
+
+    check("USD switch changes the symbol", r["usd"]["net"], "$253,800")
+    check("USD switch keeps the yield", r["usd"]["y"], "3.00%")
+
+    check("whole shares leave cash", r["odd"]["left"], "₩50")
+    check("leftover cash is explained", "₩50 is left over" in r["odd"]["note"], True)
+    check("zero dividend yields nothing", r["noDps"]["y"], "0.00%")
+    check("zero dividend note", "paying no dividend" in r["noDps"]["note"], True)
+    check("no price guarded", r["noPrice"]["y"], "–")
+    check("no price message", r["noPrice"]["ysub"], "Enter an amount to invest and a share price")
+    check("no price goal guarded", r["noPrice"]["goalCap"], "–")
+    check("no price goal message", "cannot be worked out without a yield" in r["noPrice"]["goalNote"], True)
+
+    check("capital for ₩500,000 a month", r["base"]["goalCap"], "₩236,406,619")
+    check("goal sub names the after-tax yield", r["base"]["goalSub"], "to pay ₩500,000 a month after tax at a 2.54% after-tax yield (3.00% before tax)")
+    check("goal shares rounded up", r["base"]["goalShares"], "4,729 shares")
+    check("goal share cost", r["base"]["goalCost"], "₩236,450,000")
+    check("goal gross dividend", r["base"]["goalGross"], "₩7,092,199")
+    check("goal tax", r["base"]["goalTax"], "−₩1,092,199")
+    check("goal with US tax", r["usTax"]["goalCap"], "₩235,294,118")
+    check("goal with no tax", r["noTax"]["goalCap"], "₩200,000,000")
+    check("goal with no dividend guarded", r["noDps"]["goalCap"], "–")
+    check("goal with no target guarded", r["noGoal"]["goalCap"], "–")
+
+    check("DRIP final value", r["base"]["final"], "₩18,649,989")
+    check("DRIP sub line", r["base"]["finalSub"], "after 10 years · 1.86× the ₩10,000,000 you started with · every dividend reinvested")
+    check("DRIP dividends received", r["base"]["total"], "₩3,259,709")
+    check("DRIP last-year dividend", r["base"]["lastNet"], "₩408,097")
+    check("DRIP yield on cost", r["base"]["yoc"], "4.08%")
+    check("spending the dividends instead", r["base"]["nodrip"], "₩17,711,975")
+    check("what reinvesting adds", r["base"]["extra"], "₩938,014")
+    check("value from reinvested dividends", r["base"]["contrib"], "₩3,847,546")
+    check("DRIP note", "reinvesting adds ₩938,014" in r["base"]["dripNote"], True)
+    check("DRIP schedule has a row a year", r["sched"].count("<tr>"), 10)
+    check("DRIP schedule year one", "<tr><td>1</td><td>₩253,800</td><td>₩10,653,800</td><td>₩10,653,800</td></tr>" in r["sched"], True)
+    check("DRIP schedule last year", "<tr><td>10</td><td>₩408,097</td><td>₩18,649,989</td><td>₩17,711,975</td></tr>" in r["sched"], True)
+    check("DRIP schedule sub", r["base"]["schedSub"], "Reinvesting at the year-end price · 3% yield at the start, 3% dividend growth, 4% price growth, 15.4% tax")
+    check("DRIP schedule note", "₩3,847,546 of the ₩18,649,989" in r["base"]["schedNote"], True)
+
+    check("DRIP one year", r["oneYear"]["final"], "₩10,653,800")
+    check("DRIP one year adds nothing yet", r["oneYear"]["extra"], "₩0")
+    check("DRIP one year has one row", r["oneSched"].count("<tr>"), 1)
+    check("DRIP flat dividend and price", r["flat"]["final"], "₩12,848,381")
+    check("DRIP flat last-year dividend", r["flat"]["lastNet"], "₩318,021")
+    check("DRIP flat note explains simple compounding", "simple compounding" in r["flat"]["dripNote"], True)
+    check("DRIP at the US 15% tax", r["usDripTax"]["final"], "₩18,670,139")
+    check("DRIP at the US tax last-year dividend", r["usDripTax"]["lastNet"], "₩410,427")
+    check("DRIP with a 0% yield", r["zeroYield"]["final"], "₩14,802,443")
+    check("DRIP with a 0% yield pays nothing", r["zeroYield"]["total"], "₩0")
+    check("DRIP with a 0% yield note", "nothing to reinvest" in r["zeroYield"]["dripNote"], True)
+    check("DRIP with no starting sum guarded", r["noStart"]["final"], "–")
+    check("DRIP with no starting sum clears the table", r["noStartSched"], "")
+    check("DRIP thirty years", r["thirty"]["final"], "₩61,013,456")
+    check("DRIP thirty years has thirty rows", r["thirtySched"].count("<tr>"), 30)
+    check("DRIP thirty years final dividend", r["thirty"]["lastNet"], "₩1,104,742")
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

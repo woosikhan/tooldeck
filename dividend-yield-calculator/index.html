@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dividend yield &amp; DRIP calculator (배당수익률 계산기) — after-tax dividend income and reinvestment</title>
+<meta name="description" content="Dividend yield from the share price and the annual dividend per share, the after-tax dividend on your money at the 15.4% Korean or 15% US withholding rate, the capital needed for a monthly income goal, and what reinvesting every dividend (DRIP) grows it to over ten years.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/dividend-yield-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Dividend yield &amp; DRIP calculator — after-tax income and reinvestment">
+<meta property="og:description" content="₩10,000,000 in a ₩50,000 share paying ₩1,500 a year is a 3.00% yield — ₩253,800 after the 15.4% Korean dividend tax. A 15% US share pays ₩255,000. Reinvested at 4% price growth and 3% dividend growth, it becomes ₩18,649,989 in ten years.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/dividend-yield-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dividend yield &amp; DRIP calculator (배당수익률 계산기)">
+<meta name="twitter:description" content="The yield, the shares your money buys, the dividend before and after tax, the capital behind a monthly income goal, and what reinvesting every dividend (DRIP) grows to.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261219a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Dividend Yield & DRIP Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/dividend-yield-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Work out the dividend yield from a share price and the annual dividend per share, the after-tax dividend income at the Korean 15.4% or US 15% withholding rate, the capital needed for a monthly income goal, and what reinvesting every dividend (DRIP) grows the portfolio to year by year.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do you calculate dividend yield?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Dividend yield is the annual dividend per share divided by the share price, times 100. A ₩50,000 share paying ₩1,500 a year yields 3.00%. On ₩10,000,000 that is 200 shares and ₩300,000 a year before tax. After the 15.4% Korean dividend tax the income is ₩253,800, which is 2.54% of the money invested — the after-tax yield." }
+    },
+    {
+      "@type": "Question",
+      "name": "How much tax is withheld from dividends in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A Korean listed company withholds 15.4% at source — 14% income tax plus 1.4% local income tax. If interest and dividends together are ₩20,000,000 or less in a year, that is the whole tax. Above that the excess is added to your other income and taxed at 6% to 45% (up to 49.5% with local tax). From 2026, cash dividends from a listed company designated as a high-dividend company can instead be separately taxed at 15.4% up to ₩20,000,000, 22% up to ₩300,000,000, 27.5% up to ₩5,000,000,000 and 33% above, if you apply for it in your May tax return." }
+    },
+    {
+      "@type": "Question",
+      "name": "What tax applies to US stock dividends for a Korean resident?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The United States withholds 15% on dividends paid to an individual resident in Korea under Article 12 of the Korea–US tax treaty. Because the Korean rate of 14% is already covered by that withholding, the Korean broker deducts nothing more, so 85% of the dividend reaches the account. US dividends still count toward the ₩20,000,000 financial income threshold, converted to won, and the US tax paid can be claimed as a foreign tax credit." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a DRIP dividend reinvestment plan?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A DRIP reinvests each dividend in more shares instead of paying it out. ₩10,000,000 at a 3.00% yield with dividends growing 3% a year, a share price growing 4% a year and 15.4% tax grows to ₩18,649,989 after ten years when every dividend is reinvested, against ₩17,711,975 if the dividends are spent. The final-year dividend is ₩408,097 after tax — 4.08% of the original investment, up from 2.54%." }
+    },
+    {
+      "@type": "Question",
+      "name": "How much money do I need to earn ₩500,000 a month in dividends?",
+      "acceptedAnswer": { "@type": "Answer", "text": "At a ₩50,000 share price and a ₩1,500 annual dividend with 15.4% tax withheld, the after-tax yield is 2.54%. To receive ₩500,000 a month — ₩6,000,000 a year — you need about ₩236,406,619 invested, rounded up to 4,729 whole shares costing ₩236,450,000. The gross dividend is ₩7,092,199 a year and ₩1,092,199 of it is withheld." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the calculator include capital gains and fees?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. It models dividend income and the reinvestment of dividends only: brokerage fees, the securities transaction tax on a sale, currency conversion, capital gains tax (which for Korean residents applies mainly to major shareholders) and the comprehensive taxation of financial income above ₩20,000,000 are outside the arithmetic. A dividend is also never guaranteed — a company can cut it, and a dividend paid out of capital is not income." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Dividend yield</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Dividend yield &amp; DRIP calculator</h1>
+      <p class="lead">A dividend is quoted two ways — the <strong>yield</strong> (annual dividend per share ÷ share price) and the income it pays on the money you put in. On a ₩50,000 share paying ₩1,500 a year the yield is <strong>3.00%</strong>; ₩10,000,000 buys 200 shares and pays <strong>₩300,000</strong> a year before tax, <strong>₩253,800</strong> after the 15.4% Korean withholding tax. Below: the yield and the after-tax income, the capital a monthly income goal takes, and what reinvesting every dividend (DRIP) grows it to over ten years.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="dv-calc" class="tool" aria-label="Dividend yield and income">
+      <div class="panel">
+        <div class="field">
+          <span class="label" id="dv-cur-label">Currency</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="dv-cur-label">
+            <input type="radio" name="dv-currency" id="dv-currency-krw" value="krw" checked>
+            <label for="dv-currency-krw">KRW ₩</label>
+            <input type="radio" name="dv-currency" id="dv-currency-usd" value="usd">
+            <label for="dv-currency-usd">USD $</label>
+          </div>
+          <span class="hint">Switching the currency changes the symbol only — the figures you typed stay as they are, so enter a US share price and dividend in dollars.</span>
+        </div>
+
+        <div class="field">
+          <label for="dv-amount">How much you invest</label>
+          <div class="input-group">
+            <input type="number" id="dv-amount" value="10000000" min="0" step="100000" inputmode="numeric">
+            <span class="affix" id="dv-amount-affix">₩</span>
+          </div>
+          <span class="hint">Whole shares only: the calculator buys as many shares as the price allows and leaves the rest in cash.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="dv-price">Share price</label>
+            <div class="input-group">
+              <input type="number" id="dv-price" value="50000" min="0" step="100" inputmode="numeric">
+              <span class="affix" id="dv-price-affix">₩</span>
+            </div>
+            <span class="hint">What one share costs today.</span>
+          </div>
+          <div class="field">
+            <label for="dv-dps">Annual dividend per share</label>
+            <div class="input-group">
+              <input type="number" id="dv-dps" value="1500" min="0" step="10" inputmode="numeric">
+              <span class="affix" id="dv-dps-affix">₩</span>
+            </div>
+            <span class="hint">The last twelve months of dividends per share, or the forecast for the year ahead.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dv-tax">Dividend tax</label>
+          <select id="dv-tax">
+            <option value="15.4" selected>15.4% — a Korean listed stock (14% income tax + 1.4% local)</option>
+            <option value="15">15% — a US listed stock (US withholding under the Korea–US treaty)</option>
+            <option value="0">0% — no tax (comparison only)</option>
+          </select>
+          <span class="hint">Korean dividends are withheld at source at 15.4%; US dividends at 15% under Article 12 of the Korea–US treaty, which covers the Korean 14% so nothing more is taken.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">The dividend yield</span>
+          <div class="value" id="dv-yield">3.00%</div>
+          <span class="sub" id="dv-yield-sub">₩1,500 a year on a ₩50,000 share · after tax (15.4%), 2.54%</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Shares bought</span><span class="v" id="dv-shares">200 shares</span></li>
+          <li><span class="k">Invested</span><span class="v" id="dv-invested">₩10,000,000</span></li>
+          <li><span class="k">Left in cash</span><span class="v" id="dv-left">₩0</span></li>
+          <li><span class="k">Annual dividend, before tax</span><span class="v" id="dv-gross">₩300,000</span></li>
+          <li><span class="k">Tax withheld</span><span class="v" id="dv-taxed">−₩46,200 (15.4%)</span></li>
+          <li><span class="k">Annual dividend, after tax</span><span class="v" id="dv-net">₩253,800</span></li>
+          <li><span class="k">A month, after tax</span><span class="v" id="dv-month">₩21,150</span></li>
+          <li><span class="k">Yield on your money, after tax</span><span class="v" id="dv-netyield">2.54%</span></li>
+        </ul>
+        <div class="note" id="dv-note">₩50,000 buys 200 shares for ₩10,000,000 and a dividend of ₩1,500 a share pays ₩300,000 a year — a 3.00% yield. A Korean listed share is withheld at source at 15.4% — 14% income tax plus 1.4% local income tax. ₩253,800 reaches you (₩21,150 a month, 2.54% on the money invested).</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="dv-goal" class="tool" aria-label="Capital needed for a monthly dividend income">
+      <div class="panel">
+        <div class="field">
+          <label for="dv-goal-amount">The monthly dividend you want, after tax</label>
+          <div class="input-group">
+            <input type="number" id="dv-goal-amount" value="500000" min="0" step="10000" inputmode="numeric">
+            <span class="affix" id="dv-goal-affix">₩</span>
+          </div>
+          <span class="hint">The answer below uses the share price, dividend per share and tax rate entered above.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">The capital behind the income</span>
+          <div class="value" id="dv-goal-capital">₩236,406,619</div>
+          <span class="sub" id="dv-goal-sub">to pay ₩500,000 a month after tax at a 2.54% after-tax yield (3.00% before tax)</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Shares you would need</span><span class="v" id="dv-goal-shares">4,729 shares</span></li>
+          <li><span class="k">What those shares cost</span><span class="v" id="dv-goal-cost">₩236,450,000</span></li>
+          <li><span class="k">Gross dividend a year</span><span class="v" id="dv-goal-gross">₩7,092,199</span></li>
+          <li><span class="k">Tax withheld a year</span><span class="v" id="dv-goal-tax">−₩1,092,199</span></li>
+        </ul>
+        <div class="note" id="dv-goal-note">At a ₩50,000 share price and ₩1,500 a year, 4,729 shares (₩236,450,000) pay ₩7,092,199 a year before tax; ₩1,092,199 is withheld at 15.4%, leaving ₩500,000 a month. The capital is the monthly target × 12 ÷ the after-tax yield, rounded up to whole shares.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section id="dv-drip" class="tool" aria-label="DRIP dividend reinvestment projection">
+      <div class="panel">
+        <div class="field">
+          <label for="dv-start">Starting investment</label>
+          <div class="input-group">
+            <input type="number" id="dv-start" value="10000000" min="0" step="100000" inputmode="numeric">
+            <span class="affix" id="dv-start-affix">₩</span>
+          </div>
+          <span class="hint">The sum put in at the start, on which the first year's dividend is paid.</span>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="dv-start-yield">Dividend yield at the start <span class="hint" style="display:inline;font-weight:400">(%)</span></label>
+            <input type="number" id="dv-start-yield" value="3" min="0" max="30" step="0.1" inputmode="decimal">
+            <span class="hint">Year one's dividend ÷ the starting investment. 3.00% is the yield in the calculator above.</span>
+          </div>
+          <div class="field">
+            <label for="dv-growth">Dividend growth a year <span class="hint" style="display:inline;font-weight:400">(%)</span></label>
+            <input type="number" id="dv-growth" value="3" min="-20" max="30" step="0.1" inputmode="decimal">
+            <span class="hint">How much the dividend per share rises each year. 0% keeps it flat.</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="dv-price-growth">Share price growth a year <span class="hint" style="display:inline;font-weight:400">(%)</span></label>
+            <input type="number" id="dv-price-growth" value="4" min="-20" max="30" step="0.1" inputmode="decimal">
+            <span class="hint">What the price does each year; dividends are reinvested at the year-end price.</span>
+          </div>
+          <div class="field">
+            <label for="dv-tax-rate">Dividend tax <span class="hint" style="display:inline;font-weight:400">(%)</span></label>
+            <input type="number" id="dv-tax-rate" value="15.4" min="0" max="60" step="0.1" inputmode="decimal">
+            <span class="hint">15.4 for a Korean listed share, 15 for a US one, 0 for none.</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="dv-years">Years</label>
+          <input type="number" id="dv-years" value="10" min="1" max="40" step="1" inputmode="numeric">
+          <span class="hint">One to forty. The table below has a row for every year.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">With every dividend reinvested</span>
+          <div class="value" id="dv-final">₩18,649,989</div>
+          <span class="sub" id="dv-final-sub">after 10 years · 1.86× the ₩10,000,000 you started with · every dividend reinvested</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Dividends received, after tax</span><span class="v" id="dv-total-net">₩3,259,709</span></li>
+          <li><span class="k">Dividend income in the last year, after tax</span><span class="v" id="dv-last-net">₩408,097</span></li>
+          <li><span class="k">Yield on your original investment</span><span class="v" id="dv-yoc">4.08%</span></li>
+          <li><span class="k">If you spent the dividends instead</span><span class="v" id="dv-nodrip">₩17,711,975</span></li>
+          <li><span class="k">What reinvesting adds</span><span class="v" id="dv-extra">₩938,014</span></li>
+          <li><span class="k">Of the final value, created by reinvested dividends</span><span class="v" id="dv-contrib">₩3,847,546</span></li>
+        </ul>
+        <div class="note" id="dv-drip-note">Each year the dividend is paid on the shares held, 15.4% is withheld, and the rest buys more shares at the year-end price. The dividend per share grows 3% a year and the share price 4% a year, so by year 10 the annual dividend is ₩408,097 after tax — 4.08% of the ₩10,000,000 you started with. Spending the dividends instead would leave ₩17,711,975, so reinvesting adds ₩938,014.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="Dividend and portfolio, year by year">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">The dividend and the portfolio, year by year</span>
+          <div class="value" style="font-size:1.15rem">What reinvesting builds</div>
+          <span class="sub" id="dv-schedule-sub">Reinvesting at the year-end price · 3% yield at the start, 3% dividend growth, 4% price growth, 15.4% tax</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Year</th><th>Dividend after tax</th><th>Portfolio value at year end</th><th>If you spent the dividends</th></tr>
+            </thead>
+            <tbody id="dv-schedule-body">
+              <tr><td>1</td><td>₩253,800</td><td>₩10,653,800</td><td>₩10,653,800</td></tr>
+              <tr><td>2</td><td>₩267,794</td><td>₩11,347,746</td><td>₩11,331,214</td></tr>
+              <tr><td>3</td><td>₩282,494</td><td>₩12,084,149</td><td>₩12,033,110</td></tr>
+              <tr><td>4</td><td>₩297,934</td><td>₩12,865,449</td><td>₩12,760,390</td></tr>
+              <tr><td>5</td><td>₩314,146</td><td>₩13,694,213</td><td>₩13,513,988</td></tr>
+              <tr><td>6</td><td>₩331,168</td><td>₩14,573,149</td><td>₩14,294,873</td></tr>
+              <tr><td>7</td><td>₩349,034</td><td>₩15,505,110</td><td>₩15,104,051</td></tr>
+              <tr><td>8</td><td>₩367,785</td><td>₩16,493,099</td><td>₩15,942,565</td></tr>
+              <tr><td>9</td><td>₩387,458</td><td>₩17,540,281</td><td>₩16,811,499</td></tr>
+              <tr><td>10</td><td>₩408,097</td><td>₩18,649,989</td><td>₩17,711,975</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" id="dv-schedule-note">After 10 years the reinvested dividends account for ₩3,847,546 of the ₩18,649,989 — the part beyond the original ₩10,000,000 grown at 4% a year. In the last year the shares pay ₩408,097 after tax, against ₩253,800 in year one.</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>Dividend yield, written out</h2>
+    <p><strong>Dividend yield = annual dividend per share ÷ share price × 100.</strong> A ₩50,000 share that pays ₩1,500 a year yields 3.00%. It says nothing about the company's size or its earnings; it only turns the dividend into a rate on today's price, which is what lets you compare a bank deposit, a bond and a share on one line.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Share price</th><th>Annual dividend per share</th><th>Dividend yield</th><th>Income on ₩10,000,000, before tax</th></tr></thead>
+        <tbody>
+          <tr><td>₩50,000</td><td>₩1,000</td><td>2.00%</td><td>₩200,000</td></tr>
+          <tr><td>₩50,000</td><td>₩1,500</td><td><strong>3.00%</strong></td><td>₩300,000</td></tr>
+          <tr><td>₩50,000</td><td>₩2,000</td><td>4.00%</td><td>₩400,000</td></tr>
+          <tr><td>₩50,000</td><td>₩2,500</td><td>5.00%</td><td>₩500,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Two other numbers sit beside the yield:</p>
+    <ul>
+      <li><strong>Yield on cost</strong> — the annual dividend ÷ what you actually paid. Buy at ₩50,000, collect ₩1,500 and the yield on cost is 3.00%; if the dividend rises to ₩1,800 over three years, the same shares now yield 3.60% on what they cost you, whatever the price does.</li>
+      <li><strong>Payout ratio</strong> — dividends ÷ earnings. A yield of 6% that the company earns every year is not the same thing as a 6% yield paid out of borrowed money. A payout ratio above 100% cannot last.</li>
+    </ul>
+
+    <h2>What is taken out before the dividend reaches you</h2>
+    <p>A dividend is taxed where it is paid, before it reaches your account:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Holding</th><th>Withheld at source</th><th>Who keeps it</th></tr></thead>
+        <tbody>
+          <tr><td><strong>A Korean listed stock</strong></td><td><strong>15.4%</strong> (14% income tax + 1.4% local income tax)</td><td>The company, when it pays the dividend</td></tr>
+          <tr><td><strong>A US listed stock</strong></td><td><strong>15%</strong> (Korea–US treaty, Article 12)</td><td>The United States, through the broker; credited against Korean tax</td></tr>
+          <tr><td>No tax (comparison only)</td><td>0%</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>For a Korean resident, interest and dividends together up to <strong>₩20,000,000</strong> a year are taxed at that 15.4% and nothing more. Beyond ₩20,000,000 the excess joins your other income and is taxed at 6% to 45% (up to 49.5% with the local tax), which is why the threshold matters to anyone building a portfolio large enough to live on. From 2026, cash dividends from a listed company the exchange has disclosed as a <strong>high-dividend company</strong> (payout ratio of 40% or more, or 25% with a year-on-year dividend increase) may instead be separately taxed at 15.4% up to ₩20,000,000, 22% up to ₩300,000,000, 27.5% up to ₩5,000,000,000 and 33% above — a separate rate you choose in your May final tax return, not one applied automatically.</p>
+    <p>US dividends arrive with 15% already withheld by the United States. Korean tax is 14%, so the treaty withholding covers it and the broker takes nothing more; the US tax reaches the Korean return as a foreign tax credit. US dividends still count toward the ₩20,000,000 threshold, converted to won.</p>
+
+    <h2>DRIP: reinvesting the dividend</h2>
+    <p>A <strong>DRIP</strong> (dividend reinvestment plan) uses each dividend to buy more shares instead of paying it out. That is the whole idea: the new shares pay dividends themselves, and over years the share count compounds. Many US brokers offer automatic DRIP for US-listed shares; for Korean-listed shares most domestic brokers pay the dividend in cash, so the same thing is done by hand each time the dividend arrives.</p>
+    <p>The projection above takes the dividend on the shares held at the start of each year, withholds the tax, and buys more shares at the year-end price. The dividend per share grows at the rate you enter and the price grows at the rate you enter — those two rates are assumptions, not promises, and the table shows what the arithmetic gives for them. On ₩10,000,000 at a 3.00% yield, 3% dividend growth, 4% price growth and 15.4% tax, ten years of reinvesting gives <strong>₩18,649,989</strong>; spending the dividends instead leaves ₩17,711,975. The last year's dividend is ₩408,097 after tax, 4.08% of the original ₩10,000,000, against 2.54% in year one.</p>
+
+    <h2>Worked example: ₩10,000,000 in a 3% dividend</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Year</th><th>Dividend after tax (reinvested)</th><th>Portfolio value with DRIP</th><th>Portfolio if the dividends were spent</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>₩253,800</td><td>₩10,653,800</td><td>₩10,653,800</td></tr>
+          <tr><td>5</td><td>₩314,146</td><td>₩13,694,213</td><td>₩13,513,988</td></tr>
+          <tr><td>10</td><td>₩408,097</td><td>₩18,649,989</td><td>₩17,711,975</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The first year pays ₩300,000 gross, ₩253,800 after 15.4% tax. At the year-end price 4% higher, that buys 2.44% more shares. By year 10 the dividend per share has grown from 3.00% to 3.91% of the original price, the share count is up by 26.0%, and the price is up 48.0% — which is where the ₩18,649,989 comes from.</p>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> It models dividend income and the reinvestment of dividends only. It does not include brokerage fees, the securities transaction tax on a sale, currency conversion on US shares, or capital gains tax (which for Korean residents applies mainly to major shareholders). It also leaves out the comprehensive taxation above ₩20,000,000 of financial income, the tax deferral inside an ISA or a pension account, and the different treatment of REITs and ETFs. A dividend is never guaranteed — a company can cut it, and a payment made out of capital is not income.</p>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../korea-loan-calculator/">
+        <h3>Korea loan repayment calculator</h3>
+        <p>The other side of the balance sheet: what borrowing costs under each of the three Korean repayment methods, and whether DSR lets it through.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-net-salary-calculator/">
+        <h3>Korea salary after tax (실수령액)</h3>
+        <p>What a salary leaves in the account after the four insurances and tax — and what a dividend has to replace to retire on.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The Dividend ETF Rebalance Workbook</h3>
+        <p>A dividend portfolio is ruined less by a bad fund than by drift. 75 printable pages: targets and drift bands, the quarterly routine, a three-page dividend ledger (gross / withheld / net), yield on cost, the capital arithmetic behind a monthly income goal, and a semiconductor sleeve. US Letter and A4, PDF. A free nine-page sample (The Dividend Portfolio Starter Sheet) is in the same store.</p>
+        <p class="promo__price">$9.99 · PDF (US Letter + A4)</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/dividend-etf-rebalance-workbook" rel="sponsored noopener" target="_blank">Get the workbook →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 19 December 2026 · The yield, the after-tax income and the DRIP table are exact arithmetic on the price, dividend, tax rate and growth rates you enter. The 15.4% Korean withholding rate, the ₩20,000,000 financial income threshold, the 2026 high-dividend separate rates and the 15% US treaty rate on dividends are the tax rules as published by the National Tax Service and the Korea–US tax treaty; your own bill is decided by your tax office or accountant.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../aspect-ratio-calculator/">Aspect ratio</a>
+        <a href="../korea-loan-calculator/">Loan repayment</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261219a"></script>
+<script src="../assets/js/site.js?v=20261219a"></script>
+<script src="../assets/js/tools.js?v=20261219a"></script>
+</body>
+</html>
