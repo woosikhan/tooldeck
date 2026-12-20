@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarginLens — 셀러 마진·VAT 계산기 · 원클릭 북마클릿 &amp; Chrome 사이드패널</title>
+<meta name="description" content="판매가·원가·배송비·수수료·광고비·부가세를 넣으면 주문당 수익, 마진율, 손익분기 판매가, 목표 마진 판매가를 바로 계산합니다. 설치 없는 북마클릿 한 줄과 크롬 사이드패널 확장(ZIP)을 무료로 내려받으세요.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/marginlens/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="MarginLens — 셀러 마진·VAT 계산기 · 북마클릿 &amp; 크롬 사이드패널">
+<meta property="og:description" content="판매가에서 부가세·수수료·광고비·원가·배송비를 빼고 남는 돈을 바로 계산. 원클릭 드래그 북마클릿과 무료 크롬 사이드패널 확장(0원, 완전 로컬).">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/marginlens/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MarginLens — 셀러 마진·VAT 계산기">
+<meta name="twitter:description" content="주문당 수익·마진·손익분기 판매가를 즉시 계산. 북마클릿과 크롬 사이드패널 확장 무료 배포.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261219a">
+<style>
+  .ml-bm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 16px 0 8px; }
+  .ml-bm {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px;
+    background: var(--brand); color: #fff; font-weight: 800; font-size: 1.04rem; text-decoration: none;
+    cursor: grab; box-shadow: var(--shadow); border: 1px solid var(--brand); user-select: none;
+  }
+  .ml-bm:hover { background: var(--brand-dark); color: #fff; }
+  .ml-bm:active { cursor: grabbing; }
+  .ml-bm-hint { color: var(--ink-soft); font-size: .9rem; }
+  .ml-code {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 12px 14px; overflow-x: auto; font-family: var(--mono); font-size: .76rem; line-height: 1.55;
+    white-space: nowrap; margin: 10px 0 6px;
+  }
+  .ml-code code { font-family: inherit; }
+  .ml-steps li { margin-bottom: .55em; }
+  .ml-download { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 6px; }
+  .ml-meta { color: var(--ink-mute); font-size: .84rem; }
+  .result-main .value.is-loss { color: #c0392b; }
+  .stat-list .v.is-loss { color: #c0392b; }
+  @media (prefers-color-scheme: dark) {
+    .result-main .value.is-loss, .stat-list .v.is-loss { color: #ff8a80; }
+  }
+  .ml-panel-table { margin-top: 18px; }
+  .ml-panel-table h3 { margin-top: 0; }
+  @media (max-width: 400px) {
+    .panel { padding: 16px; }
+    .ml-bm { width: 100%; justify-content: center; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "MarginLens — 셀러 마진·VAT 계산기 (북마클릿 · Chrome 사이드패널)",
+  "url": "https://woosikhan.github.io/tooldeck/marginlens/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "판매가·원가·배송비·플랫폼 수수료·광고비·부가세를 넣어 주문당 수익, 부가세, 순매출, 마진율, 마크업, 손익분기 판매가, 목표 마진 판매가를 계산하는 무료 셀러용 유틸리티. 원클릭 드래그 북마클릿과 Chrome MV3 사이드패널 확장(ZIP)을 무료 배포한다.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "MarginLens 북마클릿은 어떻게 설치하나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "데스크톱 크롬·엣지·웨일에서 북마크바를 보이게 한 뒤(Ctrl+Shift+B, Mac은 ⌘+Shift+B), 페이지의 📌 MarginLens 버튼을 북마크바로 끌어다 놓으면 끝입니다. 끌기가 안 되면 코드 복사 버튼을 누르고 북마크를 새로 만들어 주소(URL) 칸에 붙여넣으면 됩니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "부가세를 뺄 때 판매가의 10%를 그냥 빼면 안 되나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "한국 판매가는 부가세 포함가라서 부가세는 판매가 × 10 ÷ 110입니다. 29,900원이면 2,718원이 부가세이고 순매출은 27,182원입니다. 10%를 그대로 빼면 2,990원이 되어 부가세를 과대계상하고 수익을 실제보다 적게 봅니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "마진과 마크업은 무엇이 다른가요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "마진은 이익을 순매출(판매가에서 부가세를 뺀 금액)로 나눈 비율이고, 마크업은 이익을 원가로 나눈 비율입니다. 기본값 예시에서 주문당 수익 12,192원은 마진 44.9%, 마크업 135.5%입니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "플랫폼 수수료에 부가세가 붙나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "플랫폼마다 다르지만 수수료에 부가세 10%를 더해 청구하는 곳이 많습니다. 10% 수수료가 실제로는 11%로 빠지니, 정산서에 찍힌 비율을 그대로 넣어야 정확합니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "크롬 확장 MarginLens는 어떻게 설치하나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "marginlens-extension.zip을 내려받아 압축을 풀고, 크롬 주소창에 chrome://extensions를 입력해 개발자 모드를 켠 다음 '압축해제된 확장 프로그램을 로드합니다'로 압축을 푼 marginlens-extension 폴더를 선택하면 됩니다. 툴바 아이콘을 누르면 사이드패널이 열립니다. 네트워크 요청이나 호스트 권한이 없는 완전 로컬 확장입니다." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li><a href="../margin-vat-calculator/">Margin &amp; VAT calculator</a></li>
+        <li aria-current="page">MarginLens</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <span class="hero__eyebrow">무료 · 0원 · 계정 불필요 · 완전 로컬</span>
+      <h1>MarginLens — 셀러 마진·VAT 계산기</h1>
+      <p class="lead">판매가에서 부가세를 떼고 플랫폼 수수료·광고비·원가·배송비를 빼면 주문당 진짜 수익이 보입니다. 목표 마진을 정하면 그 마진이 남는 판매가까지 거꾸로 계산해요. 아래에서 바로 써 보고, 마음에 들면 <strong>📌 북마클릿</strong>을 북마크바에 한 번 끌어다 놓거나 <strong>크롬 사이드패널 확장</strong>을 내려받으세요. 입력한 숫자는 내 브라우저 안에서만 계산되고 어디로도 전송되지 않습니다.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="ml-calc" class="tool" aria-label="MarginLens 셀러 마진·VAT 계산기">
+      <div class="panel">
+        <div class="field">
+          <span class="label" id="ml-mode-label">계산 방향</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="ml-mode-label">
+            <input type="radio" name="ml-mode" id="ml-mode-price" value="price" checked>
+            <label for="ml-mode-price">판매가 → 수익</label>
+            <input type="radio" name="ml-mode" id="ml-mode-target" value="target">
+            <label for="ml-mode-target">목표 마진 → 판매가</label>
+          </div>
+        </div>
+
+        <div class="field" id="ml-price-field">
+          <label for="ml-price">판매가 <span class="hint" style="display:inline;font-weight:400">(부가세 포함, 원)</span></label>
+          <div class="input-group">
+            <input type="number" id="ml-price" value="29900" min="0" step="100" inputmode="numeric">
+            <span class="affix">₩</span>
+          </div>
+          <span class="hint">고객이 실제로 내는 금액. 29,900원에는 부가세 2,718원이 들어 있어요.</span>
+        </div>
+
+        <div class="field" id="ml-target-field" style="display:none">
+          <label for="ml-target">목표 마진</label>
+          <div class="input-group">
+            <input type="number" id="ml-target" value="30" min="0" max="90" step="1" inputmode="decimal">
+            <span class="affix">%</span>
+          </div>
+          <span class="hint">순매출(부가세 제외)에서 남기고 싶은 마진율. 100원 단위로 올려 판매가를 계산해요.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="ml-cogs">원가 <span class="hint" style="display:inline;font-weight:400">(원)</span></label>
+            <div class="input-group">
+              <input type="number" id="ml-cogs" value="9000" min="0" step="100" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ml-shipping">내가 부담하는 배송비 <span class="hint" style="display:inline;font-weight:400">(원)</span></label>
+            <div class="input-group">
+              <input type="number" id="ml-shipping" value="3000" min="0" step="100" inputmode="numeric">
+              <span class="affix">₩</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="ml-fee">플랫폼 수수료</label>
+            <div class="input-group">
+              <input type="number" id="ml-fee" value="10" min="0" max="60" step="0.1" inputmode="decimal">
+              <span class="affix">%</span>
+            </div>
+            <span class="hint">정산서에 실제로 찍힌 비율. 수수료에 부가세가 붙으면 10% → 11%.</span>
+          </div>
+          <div class="field">
+            <label for="ml-ad">광고·프로모션</label>
+            <div class="input-group">
+              <input type="number" id="ml-ad" value="0" min="0" max="60" step="0.1" inputmode="decimal">
+              <span class="affix">%</span>
+            </div>
+            <span class="hint">주문 1건당 광고비를 판매가 대비 비율로 넣어요.</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="ml-vat">부가세율</label>
+            <div class="input-group">
+              <input type="number" id="ml-vat" value="10" min="0" max="30" step="0.1" inputmode="decimal">
+              <span class="affix">%</span>
+            </div>
+            <span class="hint">한국 표준 10%. 면세·영세율이면 0.</span>
+          </div>
+          <div class="field">
+            <label for="ml-orders">월 주문 수</label>
+            <div class="input-group">
+              <input type="number" id="ml-orders" value="100" min="0" step="1" inputmode="numeric">
+              <span class="affix">건</span>
+            </div>
+            <span class="hint">월 수익·월 매출에만 쓰여요.</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--ghost" id="ml-reset">기본값으로 되돌리기</button>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label" id="ml-result-label">주문당 수익</span>
+          <div class="value" id="ml-result">₩12,192</div>
+          <span class="sub" id="ml-result-sub">부가세·수수료·광고비·원가·배송비를 빼고 남은 돈</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">부가세</span><span class="v" id="ml-vat-out">₩2,718</span></li>
+          <li><span class="k">순매출 (판매가 − 부가세)</span><span class="v" id="ml-net">₩27,182</span></li>
+          <li><span class="k">플랫폼 수수료</span><span class="v" id="ml-fee-out">₩2,990</span></li>
+          <li><span class="k">광고·프로모션</span><span class="v" id="ml-ad-out">₩0</span></li>
+          <li><span class="k">원가 + 배송비</span><span class="v" id="ml-costs-out">₩12,000</span></li>
+          <li><span class="k">마진율 (순매출 대비)</span><span class="v" id="ml-margin">44.9%</span></li>
+          <li><span class="k">마크업 (원가 대비)</span><span class="v" id="ml-markup">135.5%</span></li>
+          <li><span class="k">손익분기 판매가</span><span class="v" id="ml-breakeven">₩14,831</span></li>
+          <li><span class="k">월 수익</span><span class="v" id="ml-monthly-profit">₩1,219,182</span></li>
+          <li><span class="k">월 매출</span><span class="v" id="ml-monthly-revenue">₩2,990,000</span></li>
+        </ul>
+        <div class="note" id="ml-note">모든 숫자는 위 입력값에 따라 바로 바뀝니다. 수수료를 1%p 올려 보면 주문당 수익이 얼마나 줄어드는지 확인해 보세요.</div>
+        <div class="btn-row">
+          <a class="btn btn--ghost" href="../margin-vat-calculator/">전체 계산기 보기 →</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="panel ml-panel-table" aria-label="수수료율별 비교">
+      <h3>수수료율별 비교 (0 · 5 · 10 · 15 · 20%)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead id="ml-table-head">
+            <tr><th>수수료</th><th>주문당 수익</th><th>마진율</th></tr>
+          </thead>
+          <tbody id="ml-table-body">
+            <tr><td>0%</td><td>₩15,182</td><td>55.9%</td></tr>
+            <tr><td>5%</td><td>₩13,687</td><td>50.4%</td></tr>
+            <tr><td>10%</td><td>₩12,192</td><td>44.9%</td></tr>
+            <tr><td>15%</td><td>₩10,697</td><td>39.4%</td></tr>
+            <tr><td>20%</td><td>₩9,202</td><td>33.9%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="updated" style="margin-top:6px">같은 상품인데 수수료율만 바꾼 값입니다. 어떤 채널에서 파느냐가 원가만큼 중요한 이유예요.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2 id="bookmarklet">1. 원클릭 드래그 북마클릿</h2>
+    <p>북마크바에 한 번 끌어다 놓으면 끝이에요. 쇼핑몰·정산 페이지·메신저 어디서든 북마크를 누르고 <strong>판매가와 원가</strong>만 입력하면, 부가세 10%·플랫폼 수수료 10%·광고비 0%·배송비 0원 기준으로 주문당 수익·마진·손익분기 판매가를 바로 알려줍니다.</p>
+
+    <div class="ml-bm-row">
+      <a id="ml-bookmarklet" class="ml-bm" href="javascript:(function()%7Bvar%20w%3Dfunction(x)%7Breturn%20(x%3C0%3F'-'%3A'')%2B'%E2%82%A9'%2BMath.round(Math.abs(x)).toLocaleString('en-US')%7D%3Bvar%20p%3DparseFloat(prompt('MarginLens%20%E2%80%94%20%ED%8C%90%EB%A7%A4%EA%B0%80(%EB%B6%80%EA%B0%80%EC%84%B8%20%ED%8F%AC%ED%95%A8%2C%20%EC%9B%90)'%2C'29900'))%3Bif(p%3E0)%7Bvar%20c%3DparseFloat(prompt('%EC%9B%90%EA%B0%80(%EC%9B%90)'%2C'9000'))%3Bif(isNaN(c))c%3D0%3Bvar%20r%3D0.1%2Cf%3D0.1%2Cv%3Dp*r%2F(1%2Br)%2Cn%3Dp-v%2Cfee%3Dp*f%2Cpr%3Dn-fee-c%2Cbe%3Dc%2F(1%2F(1%2Br)-f)%2Cm%3Dn%3E0%3Fpr%2Fn*100%3A0%3Balert('MarginLens%5Cn'%2B'%ED%8C%90%EB%A7%A4%EA%B0%80%20'%2Bw(p)%2B'%20(%EB%B6%80%EA%B0%80%EC%84%B8%20'%2Bw(v)%2B'%2C%20%EC%88%9C%EB%A7%A4%EC%B6%9C%20'%2Bw(n)%2B')%5Cn'%2B'%EC%88%98%EC%88%98%EB%A3%8C%2010%25%20'%2Bw(fee)%2B'%20%C2%B7%20%EC%9B%90%EA%B0%80%20'%2Bw(c)%2B'%5Cn'%2B'%E2%86%92%20%EC%A3%BC%EB%AC%B8%EB%8B%B9%20%EC%88%98%EC%9D%B5%20'%2Bw(pr)%2B'%20%C2%B7%20%EB%A7%88%EC%A7%84%20'%2B(pr%3C0%3F'-'%3A'')%2BMath.abs(m).toFixed(1)%2B'%25%5Cn'%2B'%EC%86%90%EC%9D%B5%EB%B6%84%EA%B8%B0%20%ED%8C%90%EB%A7%A4%EA%B0%80%20'%2Bw(be)%2B'%5Cn'%2B'(%EB%B6%80%EA%B0%80%EC%84%B8%2010%25%C2%B7%EC%88%98%EC%88%98%EB%A3%8C%2010%25%C2%B7%EB%B0%B0%EC%86%A1%EB%B9%84%200%20%EA%B0%80%EC%A0%95)')%3B%7D%7D)()" draggable="true" title="북마크바로 끌어다 놓으세요">📌 MarginLens</a>
+      <span class="ml-bm-hint">← 이 버튼을 북마크바로 끌어다 놓으세요 (데스크톱 크롬·엣지·웨일)</span>
+    </div>
+
+    <div class="ml-code"><code id="ml-bm-code">javascript:(function()%7Bvar%20w%3Dfunction(x)%7Breturn%20(x%3C0%3F'-'%3A'')%2B'%E2%82%A9'%2BMath.round(Math.abs(x)).toLocaleString('en-US')%7D%3Bvar%20p%3DparseFloat(prompt('MarginLens%20%E2%80%94%20%ED%8C%90%EB%A7%A4%EA%B0%80(%EB%B6%80%EA%B0%80%EC%84%B8%20%ED%8F%AC%ED%95%A8%2C%20%EC%9B%90)'%2C'29900'))%3Bif(p%3E0)%7Bvar%20c%3DparseFloat(prompt('%EC%9B%90%EA%B0%80(%EC%9B%90)'%2C'9000'))%3Bif(isNaN(c))c%3D0%3Bvar%20r%3D0.1%2Cf%3D0.1%2Cv%3Dp*r%2F(1%2Br)%2Cn%3Dp-v%2Cfee%3Dp*f%2Cpr%3Dn-fee-c%2Cbe%3Dc%2F(1%2F(1%2Br)-f)%2Cm%3Dn%3E0%3Fpr%2Fn*100%3A0%3Balert('MarginLens%5Cn'%2B'%ED%8C%90%EB%A7%A4%EA%B0%80%20'%2Bw(p)%2B'%20(%EB%B6%80%EA%B0%80%EC%84%B8%20'%2Bw(v)%2B'%2C%20%EC%88%9C%EB%A7%A4%EC%B6%9C%20'%2Bw(n)%2B')%5Cn'%2B'%EC%88%98%EC%88%98%EB%A3%8C%2010%25%20'%2Bw(fee)%2B'%20%C2%B7%20%EC%9B%90%EA%B0%80%20'%2Bw(c)%2B'%5Cn'%2B'%E2%86%92%20%EC%A3%BC%EB%AC%B8%EB%8B%B9%20%EC%88%98%EC%9D%B5%20'%2Bw(pr)%2B'%20%C2%B7%20%EB%A7%88%EC%A7%84%20'%2B(pr%3C0%3F'-'%3A'')%2BMath.abs(m).toFixed(1)%2B'%25%5Cn'%2B'%EC%86%90%EC%9D%B5%EB%B6%84%EA%B8%B0%20%ED%8C%90%EB%A7%A4%EA%B0%80%20'%2Bw(be)%2B'%5Cn'%2B'(%EB%B6%80%EA%B0%80%EC%84%B8%2010%25%C2%B7%EC%88%98%EC%88%98%EB%A3%8C%2010%25%C2%B7%EB%B0%B0%EC%86%A1%EB%B9%84%200%20%EA%B0%80%EC%A0%95)')%3B%7D%7D)()</code></div>
+    <div class="btn-row" style="margin-top:8px">
+      <button type="button" class="btn btn--ghost" id="ml-bm-copy">북마클릿 코드 복사</button>
+    </div>
+
+    <h3>북마클릿 설치·사용 방법</h3>
+    <ol class="ml-steps">
+      <li>북마크바를 보이게 합니다. <strong>Chrome·Edge: Ctrl+Shift+B</strong>, Mac은 <strong>⌘+Shift+B</strong>.</li>
+      <li>위의 <strong>📌 MarginLens</strong> 버튼을 북마크바의 원하는 자리에 끌어다 놓습니다. 끌기가 안 되면 <strong>북마클릿 코드 복사</strong>를 누르고, 브라우저에 북마크를 새로 만든 뒤 <em>주소(URL)</em> 칸에 붙여넣으면 됩니다. (크롬 주소창에 <code>javascript:</code>를 붙여넣으면 검색어로 바뀌니 꼭 북마크의 URL 칸에 넣으세요.)</li>
+      <li>아무 페이지에서 북마크를 클릭 → 판매가(부가세 포함)와 원가를 묻는 창이 뜹니다. 숫자만 넣고 확인을 누르면 수익·마진·손익분기 판매가가 한 번에 나와요.</li>
+      <li>취소를 누르면 계산하지 않고 닫힙니다. 북마클릿은 어느 페이지에도 데이터를 저장하거나 전송하지 않습니다.</li>
+    </ol>
+    <div class="callout">
+      <p><strong>모바일 크롬은 <code>javascript:</code> 북마크 실행을 막아 두었어요.</strong> 모바일에서는 이 페이지를 홈 화면에 추가해 계산기를 쓰거나, 데스크톱에서 북마클릿·확장을 사용해 주세요.</p>
+    </div>
+
+    <h2 id="extension">2. Chrome 사이드패널 확장 MarginLens (무료 ZIP)</h2>
+    <p>크롬 오른쪽 사이드패널에 <strong>320px 폭</strong>으로 붙어 있는 계산기예요. 쇼핑몰 탭 옆에 띄워 두고 판매가만 바꿔가며 수익을 볼 수 있습니다. 완전 로컬(네트워크 요청 0), 호스트 권한 없음, 계정 불필요. 입력값은 이 브라우저의 localStorage에만 저장돼요.</p>
+
+    <div class="ml-download">
+      <a class="btn" href="marginlens-extension.zip" download="marginlens-extension.zip">⬇ marginlens-extension.zip 내려받기</a>
+      <span class="ml-meta">v1.0.0 · 약 7 KB · 파일 4개(manifest.json, sidepanel.html, sidepanel.js, background.js) · 외부 라이브러리 0</span>
+    </div>
+
+    <h3>설치 방법 (개발자 모드 압축해제 로드)</h3>
+    <ol class="ml-steps">
+      <li>위 ZIP을 내려받아 압축을 풉니다. <code>marginlens-extension</code> 폴더 안에 <code>manifest.json</code>이 있어야 해요.</li>
+      <li>크롬 주소창에 <code>chrome://extensions</code>를 입력하고 오른쪽 위 <strong>개발자 모드</strong>를 켭니다.</li>
+      <li><strong>압축해제된 확장 프로그램을 로드합니다</strong>를 누르고 압축을 푼 <code>marginlens-extension</code> 폴더를 선택합니다.</li>
+      <li>툴바의 퍼즐 아이콘 → MarginLens의 핀을 고정한 뒤 아이콘을 클릭하면 사이드패널이 열립니다.</li>
+    </ol>
+    <p class="ml-meta">업데이트할 때는 새 ZIP을 같은 폴더에 덮어쓰고 <code>chrome://extensions</code>에서 새로고침을 누르면 됩니다. Chrome 웹 스토어 정식 등록은 개발자 등록비($5, 1회)가 있어 하지 않았고, 무료 배포는 이 ZIP과 북마클릿 두 가지입니다. 크롬 확장(MV3)은 페이지 안 인라인 스크립트를 허용하지 않아 계산 로직을 <code>sidepanel.js</code>로 분리했습니다.</p>
+
+    <h2 id="guide">3. 사용 가이드 — MarginLens가 쓰는 계산식</h2>
+    <h3>부가세는 판매가 안에 들어 있어요</h3>
+    <p>한국 소비자 판매가는 부가세 포함가입니다. 그래서 부가세는 곱하기가 아니라 나누기로 꺼냅니다.</p>
+    <p><strong>부가세 = 판매가 × r ÷ (1 + r)</strong> &nbsp;·&nbsp; <strong>순매출 = 판매가 − 부가세</strong></p>
+    <p>29,900원이면 부가세 2,718원, 순매출 27,182원입니다. 판매가의 10%인 2,990원을 그냥 빼면 부가세를 과대계상해 수익이 실제보다 적게 보여요.</p>
+
+    <h3>계산식 (화면의 숫자는 모두 이 식 그대로예요)</h3>
+    <ul>
+      <li>부가세 = 판매가 × r ÷ (1 + r)</li>
+      <li>순매출 = 판매가 − 부가세</li>
+      <li>수수료 = 판매가 × 수수료%, 광고비 = 판매가 × 광고%</li>
+      <li>주문당 수익 = 순매출 − 수수료 − 광고비 − (원가 + 배송비)</li>
+      <li>마진율 = 주문당 수익 ÷ 순매출, 마크업 = 주문당 수익 ÷ 원가</li>
+      <li>손익분기 판매가 = (원가 + 배송비) ÷ (1 ÷ (1 + r) − (수수료% + 광고%))</li>
+      <li>목표 마진 판매가 = ((1 − 목표마진) ÷ (1 + r) − (수수료% + 광고%))로 (원가 + 배송비)를 나눈 뒤 100원 단위로 올림</li>
+    </ul>
+
+    <h3>기본값으로 따라가 보기</h3>
+    <p>판매가 29,900원 · 원가 9,000원 · 배송비 3,000원 · 수수료 10% · 광고 0% · 부가세 10% · 월 100건이라면:</p>
+    <ul>
+      <li>부가세 ₩2,718 · 순매출 ₩27,182 · 수수료 ₩2,990 · 원가+배송 ₩12,000</li>
+      <li>주문당 수익 <strong>₩12,192</strong> · 마진율 <strong>44.9%</strong> · 마크업 <strong>135.5%</strong></li>
+      <li>손익분기 판매가 <strong>₩14,831</strong> · 월 수익 ₩1,219,182 · 월 매출 ₩2,990,000</li>
+      <li>목표 마진을 30%로 바꾸면 판매가는 <strong>₩22,400</strong></li>
+    </ul>
+
+    <h3>마진 15% 미만은 경고, 손실은 빨간색</h3>
+    <p>마진율이 순매출의 15% 미만이면 반품·포장·결제 수수료·내 시간을 감당하기 어렵다는 뜻이라 노란 경고와 함께 안내 문구가 바뀝니다. 주문당 수익이 0보다 작으면 숫자가 빨간색으로 바뀌고 “주문이 늘수록 손해도 커진다”는 경고가 나와요. 손해인 가격에 판매량을 늘리는 건 답이 아닙니다.</p>
+
+    <h3>수수료는 정산서에 찍힌 숫자로</h3>
+    <p>플랫폼이 수수료에 부가세를 더해 청구하면 10% 수수료가 실제로는 11%로 빠집니다. 제목에 적힌 요율이 아니라 <strong>정산서에 실제로 찍힌 비율</strong>을 넣어야 맞아요. 결제대행 수수료·쿠폰·반품 배송비처럼 여기에 없는 비용은 마진이 조금 더 여유 있게 남도록 잡아 두는 게 안전합니다.</p>
+
+    <h3>개인정보와 권한</h3>
+    <p>계산은 전부 이 브라우저 안에서 돌아갑니다. 입력값은 localStorage에만 저장되고 서버로 보내지 않아요. 크롬 확장은 <code>sidePanel</code>(사이드패널 열기)과 <code>storage</code>(로컬 저장) 권한만 요청하며, 어떤 웹사이트에도 접근하지 않습니다(호스트 권한 없음).</p>
+
+    <h2>자주 묻는 질문</h2>
+    <div class="faq">
+      <details>
+        <summary>북마클릿이 안 움직여요.</summary>
+        <p>먼저 데스크톱 크롬·엣지·웨일인지 확인해 주세요. 모바일 브라우저는 <code>javascript:</code> 북마크 실행을 막아 두었습니다. 버튼 끌기가 안 되면 <strong>북마클릿 코드 복사</strong> → 브라우저에 북마크 추가 → 주소(URL) 칸에 붙여넣기 순서로 만들면 됩니다.</p>
+      </details>
+      <details>
+        <summary>북마클릿과 이 페이지의 결과가 달라요.</summary>
+        <p>북마클릿은 질문을 두 개(판매가·원가)만 받아서 <strong>부가세 10% · 수수료 10% · 광고 0% · 배송비 0원</strong>을 가정합니다. 배송비·광고비까지 넣으려면 이 페이지나 크롬 사이드패널 확장을 쓰세요. 기본값(29,900원·원가 9,000원)에서 북마클릿은 배송비 0원 기준 수익 ₩15,192·마진 55.9%를, 이 페이지는 배송비 3,000원을 넣은 기본값에서 수익 ₩12,192·마진 44.9%를 보여 줍니다.</p>
+      </details>
+      <details>
+        <summary>확장을 쓰면 인터넷으로 뭔가 보내나요?</summary>
+        <p>아니요. manifest.json에 호스트 권한이 없고 코드 어디에도 네트워크 요청이 없습니다. 입력값은 브라우저의 로컬 저장소(localStorage)에만 남습니다.</p>
+      </details>
+      <details>
+        <summary>간이과세자도 쓸 수 있나요?</summary>
+        <p>계산식은 같지만 부가세 줄은 고객에게 보여 준 금액이지 낼 세금 전체가 아닙니다. 간이과세자는 매출과 업종별 부가가치율로 세금이 정해지니, 부가세 수치는 참고용으로만 보고 세금은 별도로 확인하세요.</p>
+      </details>
+    </div>
+
+    <section lang="en" id="english">
+      <h2>English quick guide</h2>
+      <p><strong>MarginLens</strong> is a free, local-only seller margin &amp; VAT calculator for Korean sales. Enter the VAT-inclusive selling price, product cost, shipping you pay, platform commission %, ad %, VAT rate (10% by default) and monthly orders. It shows profit per order, the VAT inside the price, net sales, commission, ad spend, product + shipping, margin, markup, break-even price, monthly profit and monthly sales, plus a comparison at 0 / 5 / 10 / 15 / 20% commission. A margin under 15% raises a warning, and a loss turns red.</p>
+      <ul>
+        <li><strong>Bookmarklet:</strong> drag the 📌 MarginLens button to your bookmarks bar (desktop Chrome, Edge or Whale). On any page, click it and enter the selling price and product cost — it assumes 10% VAT, 10% commission, no ads and no shipping.</li>
+        <li><strong>Chrome side panel:</strong> download <code>marginlens-extension.zip</code>, unzip it, open <code>chrome://extensions</code>, turn on Developer mode, click “Load unpacked” and pick the <code>marginlens-extension</code> folder. Click the toolbar icon to open the 320 px panel.</li>
+        <li>No account, no network requests, no host permissions; values stay in your browser's localStorage.</li>
+      </ul>
+      <p><strong>Formula:</strong> VAT = price × r ÷ (1 + r); net = price − VAT; profit = net − price × fee% − price × ad% − (cost + shipping); margin = profit ÷ net; break-even price = (cost + shipping) ÷ (1 ÷ (1 + r) − fee% − ad%). For a full explanation in English, see the <a href="../margin-vat-calculator/">Margin &amp; VAT calculator</a>.</p>
+    </section>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../margin-vat-calculator/">
+        <h3>Margin, VAT &amp; platform fee calculator</h3>
+        <p>The full web calculator MarginLens is built on — worked examples, fee comparison and the formulas in English.</p>
+        <span class="card__more">Open calculator →</span>
+      </a>
+      <a class="card card--tool" href="../freelance-rate-calculator/">
+        <h3>Freelance hourly rate</h3>
+        <p>The rate that covers tax, costs and the hours you cannot bill.</p>
+        <span class="card__more">Open calculator →</span>
+      </a>
+    </div>
+
+    <p class="updated">Last updated: 21 December 2026 · 결과는 계획용 추정치이며 세무·법률 조언이 아닙니다. · Made by Atelier Sol, which also runs ToolDeck.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../marginlens/">MarginLens</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../aspect-ratio-calculator/">Aspect ratio</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../korea-loan-calculator/">Loan repayment</a>
+        <a href="../dividend-yield-calculator/">Dividend yield</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261219a"></script>
+<script src="../assets/js/site.js?v=20261219a"></script>
+<script src="marginlens.js?v=20261221a"></script>
+</body>
+</html>
