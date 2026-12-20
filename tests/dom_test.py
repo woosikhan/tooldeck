@@ -1465,6 +1465,228 @@ def main():
     check("DRIP thirty years has thirty rows", r["thirtySched"].count("<tr>"), 30)
     check("DRIP thirty years final dividend", r["thirty"]["lastNet"], "₩1,104,742")
 
+    # ---- Break-even point, profit target, payback and volume table (손익분기점 계산기) ----
+    be_page = os.path.join(ROOT, "break-even-calculator", "index.html")
+    script = """
+    (function () {
+      var out = {};
+      function snap() {
+        return {
+          units: __get('be-units'), unitsSub: __get('be-units-sub'), contrib: __get('be-contrib'),
+          beRev: __get('be-breakeven-rev'), revenue: __get('be-revenue'), totalCost: __get('be-total-cost'),
+          profit: __get('be-profit'), margin: __get('be-margin'), mos: __get('be-mos'), note: __get('be-note'),
+          tUnits: __get('be-target-units'), tSub: __get('be-target-sub'), tRev: __get('be-target-rev'),
+          tAbove: __get('be-target-above'), tVar: __get('be-target-varcost'), tNote: __get('be-target-note'),
+          pay: __get('be-payback'), paySub: __get('be-payback-sub'), payUnits: __get('be-payback-units'), payNote: __get('be-payback-note'),
+          tableSub: __get('be-table-sub'), tableNote: __get('be-table-note'),
+          affix: __get('be-fixed-affix') + __get('be-price-affix') + __get('be-var-affix') + '/' + __get('be-target-affix') + '/' + __get('be-invest-affix')
+        };
+      }
+      function table() { return document.getElementById('be-table-body').innerHTML; }
+
+      out.base = snap(); out.table = table();
+
+      __checkRadio('be-currency-usd');
+      out.usd = snap(); out.usdTable = table();
+      __checkRadio('be-currency-krw');
+
+      __set('be-price', '0');
+      out.noPrice = snap(); out.noPriceTable = table();
+      __set('be-price', '20000');
+
+      __set('be-var', '20000');
+      out.zeroContrib = snap(); out.zeroContribTable = table();
+      __set('be-var', '25000');
+      out.negContrib = snap();
+      __set('be-var', '12000');
+
+      __set('be-fixed', '0');
+      out.noFixed = snap(); out.noFixedTable = table();
+      __set('be-fixed', '2000000');
+
+      __set('be-sales', '100');
+      out.below = snap(); out.belowTable = table();
+      __set('be-sales', '0');
+      out.zeroSales = snap(); out.zeroSalesTable = table();
+      __set('be-sales', '400');
+
+      __set('be-fixed', '2500000');
+      out.fixed25 = snap(); out.fixed25Table = table();
+      __set('be-fixed', '2100000');
+      out.oddFixed = snap();
+      __set('be-fixed', '2000000');
+
+      __set('be-target-profit', '0');
+      out.noTarget = snap();
+      __set('be-target-profit', '1000000');
+
+      __set('be-invest', '0');
+      out.noInvest = snap();
+      __set('be-invest', '10000000');
+
+      __set('be-sales', '200');
+      out.belowPay = snap(); out.belowPayTable = table();
+      __set('be-sales', '400');
+
+      __set('be-price', '22000');
+      out.price22 = snap();
+      __set('be-price', '20000');
+
+      __set('be-var', '11000');
+      out.var11 = snap();
+      __set('be-var', '12000');
+
+      __set('be-invest', '500000');
+      out.quickPay = snap();
+      __set('be-invest', '10000000');
+
+      return out;
+    })()
+    """
+    r = run(be_page, script)
+
+    check("break-even units", r["base"]["units"], "250 units")
+    check("break-even sub line", r["base"]["unitsSub"], "a month to cover ₩2,000,000 of fixed costs · ₩5,000,000 in sales")
+    check("contribution per unit", r["base"]["contrib"], "₩8,000 (40.0% of the price)")
+    check("break-even revenue", r["base"]["beRev"], "₩5,000,000")
+    check("sales at your volume", r["base"]["revenue"], "₩8,000,000")
+    check("total costs at your volume", r["base"]["totalCost"], "₩6,800,000")
+    check("profit at your volume", r["base"]["profit"], "₩1,200,000")
+    check("profit margin", r["base"]["margin"], "15.0%")
+    check("margin of safety", r["base"]["mos"], "150 units (37.5%)")
+    check("break-even note", "Fixed costs of ₩2,000,000 a month take 250 units to cover (₩5,000,000 in revenue)" in r["base"]["note"], True)
+    check("break-even note margin article", "a 15.0% margin" in r["base"]["note"], True)
+    check("currency affixes", r["base"]["affix"], "₩₩₩/₩/₩")
+
+    check("volume table has six rows", r["table"].count("<tr>"), 6)
+    check("volume table 50% row", "<tr><td>50%</td><td>200</td><td>₩4,000,000</td><td>₩4,400,000</td><td>−₩400,000</td><td>−10.0%</td></tr>" in r["table"], True)
+    check("volume table 150% row", "<tr><td>150%</td><td>600</td><td>₩12,000,000</td><td>₩9,200,000</td><td>₩2,800,000</td><td>23.3%</td></tr>" in r["table"], True)
+    check("volume table 200% row", "<tr><td>200%</td><td>800</td><td>₩16,000,000</td><td>₩11,600,000</td><td>₩4,400,000</td><td>27.5%</td></tr>" in r["table"], True)
+    check("volume table sub", r["base"]["tableSub"], "At your price, variable cost and fixed costs · six volumes from 50% to 200% of the 400 units a month you entered")
+    check("volume table note", "at 200% (800 units) you make ₩4,400,000" in r["base"]["tableNote"], True)
+
+    check("sales for ₩1,000,000 profit", r["base"]["tUnits"], "375 units")
+    check("target sub line", r["base"]["tSub"], "a month to clear ₩2,000,000 of fixed costs and leave ₩1,000,000 — ₩7,500,000 in sales")
+    check("target revenue", r["base"]["tRev"], "₩7,500,000")
+    check("target above break-even", r["base"]["tAbove"], "125 units")
+    check("target variable cost", r["base"]["tVar"], "₩4,500,000")
+    check("target note", "125 units beyond the 250-unit break-even" in r["base"]["tNote"], True)
+
+    check("payback months", r["base"]["pay"], "8.3 months")
+    check("payback sub line", r["base"]["paySub"], "at ₩1,200,000 profit a month from 400 units — back in month 9 of trading")
+    check("payback units in total", r["base"]["payUnits"], "3,334 units")
+    check("payback note", "= ₩10,000,000 ÷ ₩1,200,000 = 8.3 months" in r["base"]["payNote"], True)
+
+    check("USD switch changes the profit symbol", r["usd"]["profit"], "$1,200,000")
+    check("USD switch changes the fixed-cost line", "$2,000,000" in r["usd"]["unitsSub"], True)
+    check("USD switch changes the affixes", r["usd"]["affix"], "$$$/$/$")
+    check("USD switch changes the target revenue", r["usd"]["tRev"], "$7,500,000")
+    check("USD switch changes the table", "<tr><td>50%</td><td>200</td><td>$4,000,000</td><td>$4,400,000</td><td>−$400,000</td><td>−10.0%</td></tr>" in r["usdTable"], True)
+
+    check("zero price guarded", r["noPrice"]["units"], "–")
+    check("zero price message", r["noPrice"]["unitsSub"], "Enter a price per unit")
+    check("zero price clears the stats", r["noPrice"]["profit"], "–")
+    check("zero price note", "Enter a price per unit and a variable cost per unit" in r["noPrice"]["note"], True)
+    check("zero price target guarded", r["noPrice"]["tUnits"], "–")
+    check("zero price target message", r["noPrice"]["tSub"], "Enter a price and a variable cost per unit above")
+    check("zero price payback guarded", r["noPrice"]["pay"], "–")
+    check("zero price table cleared", r["noPriceTable"], "")
+    check("zero price table sub", r["noPrice"]["tableSub"], "Enter a price and a variable cost per unit above")
+
+    check("price equal to variable cost guarded", r["zeroContrib"]["units"], "–")
+    check("price equal to variable cost message", r["zeroContrib"]["unitsSub"], "The price does not cover the variable cost")
+    check("price equal to variable cost note", "leaves ₩0 toward fixed costs" in r["zeroContrib"]["note"], True)
+    check("price equal to variable cost target message", r["zeroContrib"]["tSub"], "Set a price above the variable cost first")
+    check("price equal to variable cost payback note", "No number of sales makes a profit at this price" in r["zeroContrib"]["payNote"], True)
+    check("price equal to variable cost table cleared", r["zeroContribTable"], "")
+    check("price below variable cost note", "leaves −₩5,000 toward fixed costs" in r["negContrib"]["note"], True)
+    check("price below variable cost target note", "leaves nothing toward fixed costs" in r["negContrib"]["tNote"], True)
+
+    check("no fixed costs break even at zero", r["noFixed"]["units"], "0 units")
+    check("no fixed costs sub line", r["noFixed"]["unitsSub"], "no fixed costs to cover — every sale adds ₩8,000 to profit")
+    check("no fixed costs revenue", r["noFixed"]["beRev"], "₩0")
+    check("no fixed costs profit", r["noFixed"]["profit"], "₩3,200,000")
+    check("no fixed costs margin", r["noFixed"]["margin"], "40.0%")
+    check("no fixed costs margin of safety", r["noFixed"]["mos"], "400 units (100.0%)")
+    check("no fixed costs note", "With no fixed costs there is nothing to cover" in r["noFixed"]["note"], True)
+    check("no fixed costs target units", r["noFixed"]["tUnits"], "125 units")
+    check("no fixed costs payback", r["noFixed"]["pay"], "3.1 months")
+    check("no fixed costs payback sub", r["noFixed"]["paySub"], "at ₩3,200,000 profit a month from 400 units — back in month 4 of trading")
+    check("no fixed costs payback units", r["noFixed"]["payUnits"], "1,250 units")
+    check("no fixed costs table stays at 40%", r["noFixedTable"].count("40.0%"), 6)
+
+    check("below break-even profit", r["below"]["profit"], "−₩1,200,000")
+    check("below break-even margin", r["below"]["margin"], "−60.0%")
+    check("below break-even margin of safety", r["below"]["mos"], "−150 units (−150.0%)")
+    check("below break-even note", "150 units short of the 250-unit break-even and lose ₩1,200,000" in r["below"]["note"], True)
+    check("below break-even payback guarded", r["below"]["pay"], "–")
+    check("below break-even payback message", r["below"]["paySub"], "Your sales are below the break-even point")
+    check("below break-even payback note", "no monthly profit yet" in r["below"]["payNote"], True)
+    check("below break-even table has six rows", r["belowTable"].count("<tr>"), 6)
+    check("below break-even table 50% row", "<tr><td>50%</td><td>50</td><td>₩1,000,000</td><td>₩2,600,000</td><td>−₩1,600,000</td><td>−160.0%</td></tr>" in r["belowTable"], True)
+    check("below break-even table note", "you lose ₩1,200,000; at 200% (200 units) you lose ₩400,000" in r["below"]["tableNote"], True)
+
+    check("zero sales revenue", r["zeroSales"]["revenue"], "₩0")
+    check("zero sales total cost", r["zeroSales"]["totalCost"], "₩2,000,000")
+    check("zero sales profit", r["zeroSales"]["profit"], "−₩2,000,000")
+    check("zero sales margin guarded", r["zeroSales"]["margin"], "–")
+    check("zero sales safety guarded", r["zeroSales"]["mos"], "–")
+    check("zero sales note", "At zero sales you lose the whole ₩2,000,000" in r["zeroSales"]["note"], True)
+    check("zero sales payback message", r["zeroSales"]["paySub"], "Enter the units you sell a month above")
+    check("zero sales payback note", "At zero sales there is no monthly profit" in r["zeroSales"]["payNote"], True)
+    check("zero sales table cleared", r["zeroSalesTable"], "")
+    check("zero sales table sub", r["zeroSales"]["tableSub"], "Enter the units you sell a month above")
+
+    check("higher fixed costs round break-even up", r["fixed25"]["units"], "313 units")
+    check("higher fixed costs break-even revenue", r["fixed25"]["beRev"], "₩6,260,000")
+    check("higher fixed costs profit", r["fixed25"]["profit"], "₩700,000")
+    check("higher fixed costs margin", r["fixed25"]["margin"], "8.8%")
+    check("higher fixed costs safety", r["fixed25"]["mos"], "87 units (21.8%)")
+    check("higher fixed costs note article", "an 8.8% margin" in r["fixed25"]["note"], True)
+    check("higher fixed costs target units", r["fixed25"]["tUnits"], "438 units")
+    check("higher fixed costs target revenue", r["fixed25"]["tRev"], "₩8,760,000")
+    check("higher fixed costs target above", r["fixed25"]["tAbove"], "125 units")
+    check("higher fixed costs payback", r["fixed25"]["pay"], "14.3 months")
+    check("higher fixed costs payback units", r["fixed25"]["payUnits"], "5,715 units")
+    check("higher fixed costs table 75% row", "<tr><td>75%</td><td>300</td><td>₩6,000,000</td><td>₩6,100,000</td><td>−₩100,000</td><td>−1.7%</td></tr>" in r["fixed25Table"], True)
+
+    check("odd fixed costs round break-even up", r["oddFixed"]["units"], "263 units")
+    check("odd fixed costs break-even revenue", r["oddFixed"]["beRev"], "₩5,260,000")
+    check("odd fixed costs safety", r["oddFixed"]["mos"], "137 units (34.3%)")
+    check("odd fixed costs target units", r["oddFixed"]["tUnits"], "388 units")
+
+    check("zero profit target guarded", r["noTarget"]["tUnits"], "–")
+    check("zero profit target message", r["noTarget"]["tSub"], "Enter a monthly profit target above zero")
+    check("zero profit target note", "Enter the profit you want to clear in a month" in r["noTarget"]["tNote"], True)
+    check("zero profit target leaves the break-even alone", r["noTarget"]["units"], "250 units")
+
+    check("zero start-up cost guarded", r["noInvest"]["pay"], "–")
+    check("zero start-up cost message", r["noInvest"]["paySub"], "Enter what it cost to start")
+    check("zero start-up cost note", "months to earn it back are that sum ÷ the monthly profit" in r["noInvest"]["payNote"], True)
+
+    check("sales below break-even payback guarded", r["belowPay"]["pay"], "–")
+    check("sales below break-even payback message", r["belowPay"]["paySub"], "Your sales are below the break-even point")
+    check("sales below break-even payback units guarded", r["belowPay"]["payUnits"], "–")
+    check("sales below break-even payback note", "50 units short" in r["belowPay"]["payNote"], True)
+    check("sales below break-even table 100% row", "<tr><td>100%</td><td>200</td><td>₩4,000,000</td><td>₩4,400,000</td><td>−₩400,000</td><td>−10.0%</td></tr>" in r["belowPayTable"], True)
+    check("sales below break-even table note", "at 200% (400 units) you make ₩1,200,000" in r["belowPay"]["tableNote"], True)
+
+    check("higher price lowers break-even units", r["price22"]["units"], "200 units")
+    check("higher price raises contribution", r["price22"]["contrib"], "₩10,000 (45.5% of the price)")
+    check("higher price target units", r["price22"]["tUnits"], "300 units")
+    check("higher price profit", r["price22"]["profit"], "₩2,000,000")
+    check("higher price margin", r["price22"]["margin"], "22.7%")
+    check("higher price payback", r["price22"]["pay"], "5.0 months")
+
+    check("lower variable cost lowers break-even units", r["var11"]["units"], "223 units")
+    check("lower variable cost raises contribution", r["var11"]["contrib"], "₩9,000 (45.0% of the price)")
+    check("lower variable cost target units", r["var11"]["tUnits"], "334 units")
+    check("lower variable cost target above", r["var11"]["tAbove"], "111 units")
+
+    check("small start-up cost pays back inside a month", r["quickPay"]["pay"], "0.4 months")
+    check("small start-up cost payback sub", r["quickPay"]["paySub"], "at ₩1,200,000 profit a month from 400 units — back in month 1 of trading")
+    check("small start-up cost payback units", r["quickPay"]["payUnits"], "167 units")
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

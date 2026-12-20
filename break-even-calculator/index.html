@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break-even calculator (손익분기점 계산기) — units, revenue and profit target</title>
+<meta name="description" content="Work out the break-even point from fixed costs, price and variable cost per unit: the contribution margin, the units and revenue to break even, the profit at your sales volume, the sales behind a monthly profit target, and the months to earn back a start-up cost.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/break-even-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Break-even calculator — units, revenue and profit target">
+<meta property="og:description" content="₩2,000,000 of fixed costs, a ₩20,000 price and a ₩12,000 variable cost leave ₩8,000 a sale: 250 sales a month break even. At 400 sales you make ₩1,200,000 — a 15.0% margin — and ₩1,000,000 of monthly profit takes 375 sales.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/break-even-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Break-even calculator (손익분기점 계산기)">
+<meta name="twitter:description" content="Fixed costs, price and variable cost per unit into the break-even units and revenue, the profit at your volume, the sales for a profit target, and the payback on a start-up cost.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261221a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Break-even Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/break-even-calculator/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Work out the break-even point from fixed costs, price and variable cost per unit: the contribution margin per unit and as a ratio, the units and revenue to break even, the profit and margin of safety at your sales volume, the sales behind a monthly profit target, the months to earn back a start-up cost, and a table of profit at six volumes.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do you calculate the break-even point?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Break-even units = fixed costs ÷ (price − variable cost per unit). With ₩2,000,000 of fixed costs a month, a ₩20,000 price and a ₩12,000 variable cost, each sale leaves ₩8,000 toward the fixed costs, so the break-even point is 2,000,000 ÷ 8,000 = 250 sales a month — ₩5,000,000 in revenue. Sales beyond that point add ₩8,000 each to profit." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is contribution margin?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The contribution margin is what one sale leaves toward fixed costs after its variable cost: price − variable cost. On a ₩20,000 price and a ₩12,000 variable cost that is ₩8,000, or 40.0% of the price — the contribution margin ratio. Break-even revenue is fixed costs ÷ that ratio: ₩2,000,000 ÷ 0.40 = ₩5,000,000." }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I work out the sales needed for a profit target?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Units needed = (fixed costs + the profit you want) ÷ contribution per unit. To clear ₩1,000,000 a month on the same numbers: (₩2,000,000 + ₩1,000,000) ÷ ₩8,000 = 375 sales, or ₩7,500,000 in revenue — 125 sales beyond the 250-sale break-even point." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the margin of safety?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The margin of safety is how far sales can fall before the business makes a loss: (your sales − break-even sales) ÷ your sales. At 400 sales against a 250-sale break-even, the margin of safety is 150 sales, or 37.5%. A margin of safety of 37.5% means sales could drop by a third and the business would still cover its fixed costs." }
+    },
+    {
+      "@type": "Question",
+      "name": "Should fixed costs include my own salary, VAT and tax?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Put in fixed costs everything the business pays whether or not it sells anything — rent, wages, subscriptions, insurance, a loan payment — including the owner's draw if the business has to pay you. Keep VAT out of both sides: enter the price without 부가세 and the variable cost without the VAT you reclaim, or enter both with VAT, but never one of each. Income tax and corporation tax are on profit and are not part of the break-even calculation." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the calculator include one-off start-up costs?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The break-even point covers the running costs of a month. Money already spent to start — equipment, a deposit, stock, a website — is handled in the payback panel, which divides what you put in by the monthly profit at your sales volume. ₩10,000,000 put in against ₩1,200,000 of monthly profit is paid back in 8.3 months, during the ninth month of trading." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Break-even</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Break-even calculator</h1>
+      <p class="lead">How many sales a month does the business need before it stops losing money? Put in the <strong>fixed costs</strong> (rent, wages, subscriptions), the <strong>price per unit</strong> and the <strong>variable cost per unit</strong> (materials, card fees, delivery). On ₩2,000,000 of fixed costs, a ₩20,000 price and a ₩12,000 variable cost, each sale leaves <strong>₩8,000</strong> — so the break-even point is <strong>250 sales a month</strong>, or ₩5,000,000 in revenue. At 400 sales you make <strong>₩1,200,000</strong>. Below: the break-even point, the profit at your volume, the sales behind a monthly profit target, the payback on a start-up cost, and a table at six volumes.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="be-calc" class="tool" aria-label="Break-even point and profit at your sales volume">
+      <div class="panel">
+        <div class="field">
+          <span class="label" id="be-cur-label">Currency</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="be-cur-label">
+            <input type="radio" name="be-currency" id="be-currency-krw" value="krw" checked>
+            <label for="be-currency-krw">KRW ₩</label>
+            <input type="radio" name="be-currency" id="be-currency-usd" value="usd">
+            <label for="be-currency-usd">USD $</label>
+          </div>
+          <span class="hint">Switching the currency changes the symbol only — the figures you typed stay as they are, so enter a dollar price in dollars.</span>
+        </div>
+
+        <div class="field">
+          <label for="be-fixed">Fixed costs a month</label>
+          <div class="input-group">
+            <input type="number" id="be-fixed" value="2000000" min="0" step="10000" inputmode="numeric">
+            <span class="affix" id="be-fixed-affix">₩</span>
+          </div>
+          <span class="hint">What the business pays whether or not it sells anything: rent, wages, subscriptions, insurance, a loan payment, and your own draw if the business pays you.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="be-price">Price per unit</label>
+            <div class="input-group">
+              <input type="number" id="be-price" value="20000" min="0" step="100" inputmode="numeric">
+              <span class="affix" id="be-price-affix">₩</span>
+            </div>
+            <span class="hint">What the customer pays for one unit, before any VAT you add.</span>
+          </div>
+          <div class="field">
+            <label for="be-var">Variable cost per unit</label>
+            <div class="input-group">
+              <input type="number" id="be-var" value="12000" min="0" step="100" inputmode="numeric">
+              <span class="affix" id="be-var-affix">₩</span>
+            </div>
+            <span class="hint">What every unit costs you to make or deliver: materials, packaging, delivery, card or platform fees.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="be-sales">Units you sell a month</label>
+          <input type="number" id="be-sales" value="400" min="0" step="10" inputmode="numeric">
+          <span class="hint">Your current or expected monthly volume — the profit and margin of safety are worked out at this number.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">The break-even point</span>
+          <div class="value" id="be-units">250 units</div>
+          <span class="sub" id="be-units-sub">a month to cover ₩2,000,000 of fixed costs · ₩5,000,000 in sales</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Contribution per unit</span><span class="v" id="be-contrib">₩8,000 (40.0% of the price)</span></li>
+          <li><span class="k">Break-even revenue a month</span><span class="v" id="be-breakeven-rev">₩5,000,000</span></li>
+          <li><span class="k">Sales at your volume</span><span class="v" id="be-revenue">₩8,000,000</span></li>
+          <li><span class="k">Total costs at your volume</span><span class="v" id="be-total-cost">₩6,800,000</span></li>
+          <li><span class="k">Profit at your volume</span><span class="v" id="be-profit">₩1,200,000</span></li>
+          <li><span class="k">Profit margin on sales</span><span class="v" id="be-margin">15.0%</span></li>
+          <li><span class="k">Margin of safety</span><span class="v" id="be-mos">150 units (37.5%)</span></li>
+        </ul>
+        <div class="note" id="be-note">Each sale leaves ₩8,000 after its ₩12,000 variable cost — 40.0% of the ₩20,000 price. Fixed costs of ₩2,000,000 a month take 250 units to cover (₩5,000,000 in revenue). At 400 units a month you make ₩1,200,000 — a 15.0% margin — and sales could fall 150 units (37.5%) before you hit a loss.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="be-target" class="tool" aria-label="Sales needed for a monthly profit target">
+      <div class="panel">
+        <div class="field">
+          <label for="be-target-profit">The profit you want a month</label>
+          <div class="input-group">
+            <input type="number" id="be-target-profit" value="1000000" min="0" step="100000" inputmode="numeric">
+            <span class="affix" id="be-target-affix">₩</span>
+          </div>
+          <span class="hint">The answer below uses the fixed costs, price and variable cost entered above.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Sales for that profit</span>
+          <div class="value" id="be-target-units">375 units</div>
+          <span class="sub" id="be-target-sub">a month to clear ₩2,000,000 of fixed costs and leave ₩1,000,000 — ₩7,500,000 in sales</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Revenue a month</span><span class="v" id="be-target-rev">₩7,500,000</span></li>
+          <li><span class="k">Above the break-even point</span><span class="v" id="be-target-above">125 units</span></li>
+          <li><span class="k">Variable cost at that volume</span><span class="v" id="be-target-varcost">₩4,500,000</span></li>
+        </ul>
+        <div class="note" id="be-target-note">Sales needed = (fixed costs + target profit) ÷ contribution per unit = (₩2,000,000 + ₩1,000,000) ÷ ₩8,000 = 375 units a month — ₩7,500,000 in revenue, 125 units beyond the 250-unit break-even. Variable cost at that volume is ₩4,500,000, and the ₩1,000,000 is what is left after the ₩2,000,000 of fixed costs.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section id="be-payback-sec" class="tool" aria-label="Payback of a start-up cost">
+      <div class="panel">
+        <div class="field">
+          <label for="be-invest">Money already put in to start</label>
+          <div class="input-group">
+            <input type="number" id="be-invest" value="10000000" min="0" step="100000" inputmode="numeric">
+            <span class="affix" id="be-invest-affix">₩</span>
+          </div>
+          <span class="hint">One-off start-up costs: equipment, a deposit, stock, a website, a licence. The payback uses the profit at the sales volume above.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Time to earn it back</span>
+          <div class="value" id="be-payback">8.3 months</div>
+          <span class="sub" id="be-payback-sub">at ₩1,200,000 profit a month from 400 units — back in month 9 of trading</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Units sold to get there</span><span class="v" id="be-payback-units">3,334 units</span></li>
+        </ul>
+        <div class="note" id="be-payback-note">Months to get the money back = what you put in ÷ the monthly profit at your sales volume = ₩10,000,000 ÷ ₩1,200,000 = 8.3 months, so the ₩10,000,000 is back during month 9 — about 3,334 units sold in all at 400 units a month. It assumes every month is like the one above; a slower month pushes the payback out, and the profit is before tax.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="Profit at six sales volumes">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">What happens as sales change</span>
+          <div class="value" style="font-size:1.15rem">Six volumes, one price</div>
+          <span class="sub" id="be-table-sub">At your price, variable cost and fixed costs · six volumes from 50% to 200% of the 400 units a month you entered</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Share of your sales</th><th>Units</th><th>Revenue</th><th>Total cost</th><th>Profit</th><th>Margin</th></tr>
+            </thead>
+            <tbody id="be-table-body">
+              <tr><td>50%</td><td>200</td><td>₩4,000,000</td><td>₩4,400,000</td><td>−₩400,000</td><td>−10.0%</td></tr>
+              <tr><td>75%</td><td>300</td><td>₩6,000,000</td><td>₩5,600,000</td><td>₩400,000</td><td>6.7%</td></tr>
+              <tr><td>100%</td><td>400</td><td>₩8,000,000</td><td>₩6,800,000</td><td>₩1,200,000</td><td>15.0%</td></tr>
+              <tr><td>125%</td><td>500</td><td>₩10,000,000</td><td>₩8,000,000</td><td>₩2,000,000</td><td>20.0%</td></tr>
+              <tr><td>150%</td><td>600</td><td>₩12,000,000</td><td>₩9,200,000</td><td>₩2,800,000</td><td>23.3%</td></tr>
+              <tr><td>200%</td><td>800</td><td>₩16,000,000</td><td>₩11,600,000</td><td>₩4,400,000</td><td>27.5%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" id="be-table-note">At your 400 units a month you make ₩1,200,000; at 200% (800 units) you make ₩4,400,000. Every unit above the 250-unit break-even adds ₩8,000 to profit, and before it, ₩8,000 a unit is what is still missing.</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>Break-even, written out</h2>
+    <p>Break-even is the sales volume at which revenue equals total cost — no profit and no loss. It rests on one number: what each sale leaves after its own cost.</p>
+    <ul>
+      <li><strong>Contribution per unit</strong> = price − variable cost per unit. On a ₩20,000 price and a ₩12,000 variable cost, ₩8,000 a sale is left to pay the fixed costs.</li>
+      <li><strong>Contribution margin ratio</strong> = contribution per unit ÷ price. ₩8,000 ÷ ₩20,000 = 40.0%.</li>
+      <li><strong>Break-even units</strong> = fixed costs ÷ contribution per unit. ₩2,000,000 ÷ ₩8,000 = <strong>250 sales</strong>. Rounded up to the next whole unit, because half a sale pays nothing.</li>
+      <li><strong>Break-even revenue</strong> = fixed costs ÷ contribution margin ratio, or simply break-even units × price. ₩2,000,000 ÷ 0.40 = <strong>₩5,000,000</strong>.</li>
+      <li><strong>Sales for a profit target</strong> = (fixed costs + target profit) ÷ contribution per unit. (₩2,000,000 + ₩1,000,000) ÷ ₩8,000 = <strong>375 sales</strong>.</li>
+      <li><strong>Margin of safety</strong> = (your sales − break-even sales) ÷ your sales. (400 − 250) ÷ 400 = <strong>37.5%</strong> — how far sales could fall before the business makes a loss.</li>
+    </ul>
+
+    <h2>What is a fixed cost and what is a variable cost?</h2>
+    <p>The split is the whole question. A cost is <strong>fixed</strong> if the month's bill is the same whether you sell nothing or everything: rent, wages and your own draw, insurance, software subscriptions, a loan payment, accounting. A cost is <strong>variable</strong> if it moves with each sale: materials, packaging, delivery, payment-processing and platform fees, the cost of the item you buy in to resell.</p>
+    <p>Some costs are mixed. A phone bill has a fixed line rental and variable usage; a delivery driver is fixed if paid by the day and variable if paid per drop. Split the mixed ones into their fixed and per-unit parts, or, when it is too messy to tell, keep them in fixed costs and treat the variable cost per unit as the materials only — the break-even point will then be slightly conservative.</p>
+    <div class="callout">
+      <p><strong>VAT (부가세) — keep both sides on the same basis.</strong> If you enter the price as the customer pays it (VAT included), enter the variable cost as you pay it (VAT included too). If you run the numbers without VAT — the cleaner way for a business that reclaims VAT — take 10% out of a VAT-inclusive price (divide by 1.1) and use the cost your supplier charged before VAT. Mixing one of each overstates the break-even point. Income tax and corporation tax are charged on profit and are not part of this calculation.</p>
+    </div>
+
+    <h2>Worked example: a ₩20,000 product with a ₩12,000 variable cost</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Units a month</th><th>Revenue</th><th>Variable cost</th><th>Fixed cost</th><th>Profit</th><th>Margin</th></tr></thead>
+        <tbody>
+          <tr><td>200</td><td>₩4,000,000</td><td>₩2,400,000</td><td>₩2,000,000</td><td>−₩400,000</td><td>−10.0%</td></tr>
+          <tr><td><strong>250</strong></td><td><strong>₩5,000,000</strong></td><td>₩3,000,000</td><td>₩2,000,000</td><td><strong>₩0</strong></td><td>0.0%</td></tr>
+          <tr><td>400</td><td>₩8,000,000</td><td>₩4,800,000</td><td>₩2,000,000</td><td>₩1,200,000</td><td>15.0%</td></tr>
+          <tr><td>600</td><td>₩12,000,000</td><td>₩7,200,000</td><td>₩2,000,000</td><td>₩2,800,000</td><td>23.3%</td></tr>
+          <tr><td>800</td><td>₩16,000,000</td><td>₩9,600,000</td><td>₩2,000,000</td><td>₩4,400,000</td><td>27.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Below 250 units the business loses ₩8,000 for every sale it does not make; above 250 it gains ₩8,000 for every extra sale. That is why the profit row grows in a straight line: the price and the variable cost do not change with volume.</p>
+
+    <h2>Why the break-even point moves</h2>
+    <ul>
+      <li><strong>Raise the price</strong> and every sale leaves more: ₩22,000 instead of ₩20,000 takes the contribution to ₩10,000 and the break-even point to 200 sales.</li>
+      <li><strong>Cut the variable cost</strong> to ₩11,000 by buying better and the contribution is ₩9,000 — 223 sales to break even.</li>
+      <li><strong>Add fixed cost</strong> — a hire, a bigger shop — and the same ₩8,000 contribution now has to cover more: ₩2,500,000 of fixed costs needs 313 sales.</li>
+      <li><strong>Step costs</strong>: fixed costs rarely stay flat. Hiring a second person or moving to a larger space lifts the line, and the break-even point has to be worked out again at the new level.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> It is arithmetic on the price, variable cost and fixed costs you enter. It does not include VAT, income or corporation tax, the timing of cash in and out (you may pay for materials weeks before the sale), card settlement delays, bad debt, or the owner's tax. The payback panel assumes the monthly profit stays the same every month. Treat the result as the scale of the question, not as a forecast.</p>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../margin-vat-calculator/">
+        <h3>Margin, VAT &amp; platform fee calculator</h3>
+        <p>What one order earns after the 10% VAT inside a Korean price, platform commission, ad spend, product cost and shipping — or the price to charge for a margin you want.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../freelance-rate-calculator/">
+        <h3>Freelance hourly rate calculator</h3>
+        <p>If you sell hours rather than units: the minimum hourly, day and month rate implied by the income you need after tax and the hours you can bill.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The AI Prompt Vault for Small Business</h3>
+        <p>150 copy-and-paste prompts for the owner who is also the marketing department, sales team and bookkeeper. Seven parts cover marketing, sales and offers, customer service, operations and admin, and money and numbers — with a &quot;use when&quot; line on every prompt, a 30-day sprint and a full prompt index. 83-page PDF (US Letter) plus A4 PDF and EPUB.</p>
+        <p class="promo__price">$14 · PDF + EPUB</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/ai-prompt-vault-small-business" rel="sponsored noopener" target="_blank">Get the vault →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 21 December 2026 · The break-even point, contribution margin, target-profit sales, margin of safety and payback are exact arithmetic on the price, variable cost, fixed costs and volume you enter. Nothing is sent to a server; the calculation runs in your browser.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../aspect-ratio-calculator/">Aspect ratio</a>
+        <a href="../korea-loan-calculator/">Loan repayment</a>
+        <a href="../dividend-yield-calculator/">Dividend yield</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261221a"></script>
+<script src="../assets/js/site.js?v=20261221a"></script>
+<script src="../assets/js/tools.js?v=20261221a"></script>
+</body>
+</html>

@@ -2495,4 +2495,254 @@
     onInput(["dv-amount", "dv-price", "dv-dps", "dv-tax", "dv-currency-krw", "dv-currency-usd",
       "dv-goal-amount", "dv-start", "dv-start-yield", "dv-growth", "dv-price-growth", "dv-tax-rate", "dv-years"], dvRefresh);
   }
+
+  /* ---------- 15. Break-even point, profit target, start-up payback and volume table ---------- */
+  var be = $("be-calc");
+  if (be) {
+    var beCur = function () {
+      var el = be.querySelector('input[name="be-currency"]:checked');
+      return el && el.value === "usd" ? "usd" : "krw";
+    };
+
+    var beSym = function () { return beCur() === "usd" ? "$" : "₩"; };
+
+    var beMoney = function (v, digits) {
+      if (!isFinite(v)) return "–";
+      var d = typeof digits === "number" ? digits : 0;
+      var neg = v < 0;
+      var abs = Math.abs(v);
+      var body = d > 0
+        ? abs.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })
+        : Math.round(abs).toLocaleString("en-US");
+      return (neg ? "−" : "") + beSym() + body;
+    };
+
+    var bePct = function (v, digits) {
+      if (!isFinite(v)) return "–";
+      var d = typeof digits === "number" ? digits : 1;
+      var s = (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d);
+      return s.replace("-", "−") + "%";
+    };
+
+    var beUnits = function (n) {
+      return int(n) + (n === 1 ? " unit" : " units");
+    };
+
+    var beUnitAdj = function (n) {
+      return int(n) + "-unit";
+    };
+
+    var beArticle = function (pctStr) {
+      var s = String(pctStr).replace("−", "");
+      return /^(8|11|18)/.test(s) ? "an" : "a";
+    };
+
+    var beRead = function () {
+      return {
+        fixed: Math.max(0, num($("be-fixed"), 0)),
+        price: Math.max(0, num($("be-price"), 0)),
+        varCost: Math.max(0, num($("be-var"), 0)),
+        sales: Math.max(0, num($("be-sales"), 0))
+      };
+    };
+
+    var beState = function (q) {
+      var contrib = q.price - q.varCost;
+      var st = { contrib: contrib, ratio: q.price > 0 ? contrib / q.price * 100 : NaN };
+      if (!(q.price > 0)) { st.ok = false; st.reason = "price"; return st; }
+      if (!(contrib > 0)) { st.ok = false; st.reason = "contrib"; return st; }
+      st.ok = true;
+      st.beUnits = q.fixed > 0 ? Math.ceil(q.fixed / contrib - 1e-9) : 0;
+      st.beRev = st.beUnits * q.price;
+      st.revenue = q.sales * q.price;
+      st.totalCost = q.fixed + q.sales * q.varCost;
+      st.profit = st.revenue - st.totalCost;
+      st.margin = st.revenue > 0 ? st.profit / st.revenue * 100 : NaN;
+      st.mosUnits = q.sales - st.beUnits;
+      st.mosPct = q.sales > 0 ? st.mosUnits / q.sales * 100 : NaN;
+      return st;
+    };
+
+    /* --- 15a. Break-even point and the profit at your sales volume --- */
+    var beUpdate = function () {
+      setText("be-fixed-affix", beSym());
+      setText("be-price-affix", beSym());
+      setText("be-var-affix", beSym());
+
+      var q = beRead();
+      var st = beState(q);
+      var ids = ["be-units", "be-units-sub", "be-contrib", "be-breakeven-rev", "be-revenue",
+        "be-total-cost", "be-profit", "be-margin", "be-mos"];
+      var z;
+      if (!st.ok) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        if (st.reason === "price") {
+          setText("be-units-sub", "Enter a price per unit");
+          setText("be-note", "Enter a price per unit and a variable cost per unit — the break-even point is fixed costs ÷ (price − variable cost).");
+        } else {
+          setText("be-units-sub", "The price does not cover the variable cost");
+          setText("be-note", "A " + beMoney(q.price) + " price against a " + beMoney(q.varCost) + " variable cost leaves " + beMoney(st.contrib) + " toward fixed costs, so no number of sales breaks even. Raise the price above " + beMoney(q.varCost) + ".");
+        }
+        return;
+      }
+
+      setText("be-units", beUnits(st.beUnits));
+      if (q.fixed > 0) {
+        setText("be-units-sub", "a month to cover " + beMoney(q.fixed) + " of fixed costs · " + beMoney(st.beRev) + " in sales");
+      } else {
+        setText("be-units-sub", "no fixed costs to cover — every sale adds " + beMoney(st.contrib) + " to profit");
+      }
+      setText("be-contrib", beMoney(st.contrib) + " (" + bePct(st.ratio) + " of the price)");
+      setText("be-breakeven-rev", beMoney(st.beRev));
+      setText("be-revenue", beMoney(st.revenue));
+      setText("be-total-cost", beMoney(st.totalCost));
+      setText("be-profit", beMoney(st.profit));
+      setText("be-margin", q.sales > 0 ? bePct(st.margin) : "–");
+      setText("be-mos", q.sales <= 0 ? "–" : (st.mosUnits >= 0 ? beUnits(st.mosUnits) : "−" + beUnits(Math.abs(st.mosUnits))) + " (" + bePct(st.mosPct) + ")");
+
+      var note = "Each sale leaves " + beMoney(st.contrib) + " after its " + beMoney(q.varCost) + " variable cost — " + bePct(st.ratio) + " of the " + beMoney(q.price) + " price. ";
+      if (q.fixed > 0) {
+        note += "Fixed costs of " + beMoney(q.fixed) + " a month take " + beUnits(st.beUnits) + " to cover (" + beMoney(st.beRev) + " in revenue). ";
+      } else {
+        note += "With no fixed costs there is nothing to cover, so the first sale is profit. ";
+      }
+      if (q.sales <= 0) {
+        note += "At zero sales you lose the whole " + beMoney(q.fixed) + " of fixed costs a month.";
+      } else if (st.profit > 0) {
+        note += "At " + beUnits(q.sales) + " a month you make " + beMoney(st.profit) + " — " + beArticle(bePct(st.margin)) + " " + bePct(st.margin) + " margin — and sales could fall " + beUnits(st.mosUnits) + " (" + bePct(st.mosPct) + ") before you hit a loss.";
+      } else if (st.profit < 0) {
+        note += "At " + beUnits(q.sales) + " a month you are " + beUnits(st.beUnits - q.sales) + " short of the " + beUnitAdj(st.beUnits) + " break-even and lose " + beMoney(-st.profit) + " a month. Each extra sale narrows the loss by " + beMoney(st.contrib) + ".";
+      } else {
+        note += "At " + beUnits(q.sales) + " a month you are exactly at break-even: no profit and no loss.";
+      }
+      setText("be-note", note);
+    };
+
+    /* --- 15b. The sales behind a monthly profit target --- */
+    var beTarget = function () {
+      setText("be-target-affix", beSym());
+      var q = beRead();
+      var st = beState(q);
+      var target = Math.max(0, num($("be-target-profit"), 0));
+      var ids = ["be-target-units", "be-target-sub", "be-target-rev", "be-target-above", "be-target-varcost"];
+      var z;
+      if (!st.ok) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        if (st.reason === "price") {
+          setText("be-target-sub", "Enter a price and a variable cost per unit above");
+          setText("be-target-note", "Enter a price per unit and a variable cost per unit above — the sales behind a profit target are (fixed costs + target profit) ÷ contribution per unit.");
+        } else {
+          setText("be-target-sub", "Set a price above the variable cost first");
+          setText("be-target-note", "A " + beMoney(q.price) + " price against a " + beMoney(q.varCost) + " variable cost leaves nothing toward fixed costs, so no volume reaches a profit. Raise the price above " + beMoney(q.varCost) + ".");
+        }
+        return;
+      }
+      if (!(target > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("be-target-sub", "Enter a monthly profit target above zero");
+        setText("be-target-note", "Enter the profit you want to clear in a month — the sales needed are (fixed costs + target profit) ÷ contribution per unit.");
+        return;
+      }
+
+      var tUnits = Math.ceil((q.fixed + target) / st.contrib - 1e-9);
+      var tRev = tUnits * q.price;
+      var tVar = tUnits * q.varCost;
+      var tAbove = tUnits - st.beUnits;
+      setText("be-target-units", beUnits(tUnits));
+      setText("be-target-sub", "a month to clear " + beMoney(q.fixed) + " of fixed costs and leave " + beMoney(target) + " — " + beMoney(tRev) + " in sales");
+      setText("be-target-rev", beMoney(tRev));
+      setText("be-target-above", beUnits(tAbove));
+      setText("be-target-varcost", beMoney(tVar));
+      setText("be-target-note", "Sales needed = (fixed costs + target profit) ÷ contribution per unit = (" + beMoney(q.fixed) + " + " + beMoney(target) + ") ÷ " + beMoney(st.contrib) + " = " + beUnits(tUnits) + " a month — " + beMoney(tRev) + " in revenue, " + beUnits(tAbove) + " beyond the " + beUnitAdj(st.beUnits) + " break-even. Variable cost at that volume is " + beMoney(tVar) + ", and the " + beMoney(target) + " is what is left after the " + beMoney(q.fixed) + " of fixed costs.");
+    };
+
+    /* --- 15c. Payback of a start-up cost --- */
+    var bePayback = function () {
+      setText("be-invest-affix", beSym());
+      var q = beRead();
+      var st = beState(q);
+      var invest = Math.max(0, num($("be-invest"), 0));
+      var ids = ["be-payback", "be-payback-sub", "be-payback-units"];
+      var z;
+      if (!st.ok) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        if (st.reason === "price") {
+          setText("be-payback-sub", "Enter a price and a variable cost per unit above");
+          setText("be-payback-note", "Enter a price, a variable cost per unit and what you put in to start — the payback is that sum ÷ the monthly profit your sales make.");
+        } else {
+          setText("be-payback-sub", "Set a price above the variable cost first");
+          setText("be-payback-note", "No number of sales makes a profit at this price, so the start-up money cannot be paid back. Raise the price above " + beMoney(q.varCost) + ".");
+        }
+        return;
+      }
+      if (!(invest > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("be-payback-sub", "Enter what it cost to start");
+        setText("be-payback-note", "Enter the money already put in — equipment, a deposit, stock, a website — and the months to earn it back are that sum ÷ the monthly profit at your sales volume.");
+        return;
+      }
+      if (!(st.profit > 0)) {
+        for (z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("be-payback-sub", q.sales > 0 ? "Your sales are below the break-even point" : "Enter the units you sell a month above");
+        setText("be-payback-note", q.sales > 0
+          ? "At " + beUnits(q.sales) + " a month you are " + beUnits(st.beUnits - q.sales) + " short of the " + beUnitAdj(st.beUnits) + " break-even, so there is no monthly profit yet to pay the " + beMoney(invest) + " back. The payback starts the month sales clear break-even."
+          : "At zero sales there is no monthly profit to pay back the " + beMoney(invest) + " — enter the sales you make a month.");
+        return;
+      }
+
+      var months = invest / st.profit;
+      var ceilMonths = Math.ceil(months - 1e-9);
+      var totalUnits = Math.ceil(months * q.sales - 1e-9);
+      var monthsStr = (Math.round(months * 10) / 10).toFixed(1) + " months";
+      setText("be-payback", monthsStr);
+      setText("be-payback-sub", "at " + beMoney(st.profit) + " profit a month from " + beUnits(q.sales) + " — back in month " + ceilMonths + " of trading");
+      setText("be-payback-units", beUnits(totalUnits));
+      setText("be-payback-note", "Months to get the money back = what you put in ÷ the monthly profit at your sales volume = " + beMoney(invest) + " ÷ " + beMoney(st.profit) + " = " + monthsStr + ", so the " + beMoney(invest) + " is back during month " + ceilMonths + " — about " + beUnits(totalUnits) + " sold in all at " + beUnits(q.sales) + " a month. It assumes every month is like the one above; a slower month pushes the payback out, and the profit is before tax.");
+    };
+
+    /* --- 15d. Profit at six volumes, from 50% to 200% of your sales --- */
+    var beTable = function () {
+      var q = beRead();
+      var st = beState(q);
+      var body = $("be-table-body");
+      if (!st.ok) {
+        if (body) body.innerHTML = "";
+        setText("be-table-sub", st.reason === "price" ? "Enter a price and a variable cost per unit above" : "Set a price above the variable cost first");
+        setText("be-table-note", "");
+        return;
+      }
+      if (!(q.sales > 0)) {
+        if (body) body.innerHTML = "";
+        setText("be-table-sub", "Enter the units you sell a month above");
+        setText("be-table-note", "");
+        return;
+      }
+      var pcts = [50, 75, 100, 125, 150, 200];
+      var html = "";
+      var lastProfit = 0;
+      var lastUnits = 0;
+      for (var k = 0; k < pcts.length; k++) {
+        var units = Math.round(q.sales * pcts[k] / 100);
+        var rev = units * q.price;
+        var cost = q.fixed + units * q.varCost;
+        var profit = rev - cost;
+        var margin = rev > 0 ? profit / rev * 100 : NaN;
+        if (k === pcts.length - 1) { lastProfit = profit; lastUnits = units; }
+        html += "<tr><td>" + pcts[k] + "%</td><td>" + int(units) + "</td><td>" + beMoney(rev) + "</td><td>" + beMoney(cost) + "</td><td>" + beMoney(profit) + "</td><td>" + (rev > 0 ? bePct(margin) : "–") + "</td></tr>";
+      }
+      if (body) body.innerHTML = html;
+      setText("be-table-sub", "At your price, variable cost and fixed costs · six volumes from 50% to 200% of the " + beUnits(q.sales) + " a month you entered");
+      setText("be-table-note", "At your " + beUnits(q.sales) + " a month " + (st.profit >= 0 ? "you make " + beMoney(st.profit) : "you lose " + beMoney(-st.profit)) + "; at 200% (" + beUnits(lastUnits) + ") " + (lastProfit >= 0 ? "you make " + beMoney(lastProfit) : "you lose " + beMoney(-lastProfit)) + ". Every unit above the " + beUnitAdj(st.beUnits) + " break-even adds " + beMoney(st.contrib) + " to profit, and before it, " + beMoney(st.contrib) + " a unit is what is still missing.");
+    };
+
+    var beRefresh = function () {
+      beUpdate();
+      beTarget();
+      bePayback();
+      beTable();
+    };
+
+    onInput(["be-fixed", "be-price", "be-var", "be-sales", "be-target-profit", "be-invest",
+      "be-currency-krw", "be-currency-usd"], beRefresh);
+  }
 })();
