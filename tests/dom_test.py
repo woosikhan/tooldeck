@@ -1876,7 +1876,7 @@ def main():
     check("electricity appliance at 100 kWh bill", r["appl100"]["bill"], "₩16,120")
     check("electricity appliance at 100 kWh cost", r["appl100"]["acost"], "₩36,490 a month")
     check("electricity appliance at 100 kWh year", r["appl100"]["ayear"], "₩437,880 a year")
-    check("electricity appliance at 100 kWh note", r["appl100"]["anote"], "1,500 W for 4 hours a day over 30 days is 180 kWh a month. On top of your 100 kWh it lifts the bill from ₩16,120 to ₩52,610 — ₩36,490 more, or ₩202.7 per kWh. At your tier-1 rate it would be ₩151.0 a kWh (₩27,183), but the extra load crosses the 200 kWh step, so it costs more.")
+    check("electricity appliance at 100 kWh note", r["appl100"]["anote"], "1,500 W for 4 hours a day over 30 days is 180 kWh a month. On top of your 100 kWh it lifts the bill from ₩16,120 to ₩52,610 — ₩36,490 more, or ₩202.7 per kWh. At the next kWh's rate (₩151.0 a kWh) it would be ₩27,183, but the extra load crosses the 200 kWh step, so it costs more.")
     check("electricity appliance zero watt kwh", r["applZero"]["akwh"], "–")
     check("electricity appliance zero watt cost", r["applZero"]["acost"], "–")
     check("electricity appliance zero watt year", r["applZero"]["ayear"], "–")

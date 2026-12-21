@@ -3003,7 +3003,7 @@
         note += "That is " + elWon(cost) + " a month on its own — " + elWon(cost / kwh, 1) + " per kWh with VAT and the fund.";
       } else {
         note += "On top of your " + int(usage) + " kWh it lifts the bill from " + elWon(r0.total) + " to " + elWon(r1.total) + " — " + elWon(cost) + " more, or " + elWon(cost / kwh, 1) + " per kWh. ";
-        note += "At your tier-" + r0.tier + " rate it would be " + elWon(elUnitCost(elNextRate(r0), fuel), 1) + " a kWh (" + elWon(simple) + ")";
+        note += "At the next kWh's rate (" + elWon(elUnitCost(elNextRate(r0), fuel), 1) + " a kWh) it would be " + elWon(simple);
         var marks = [r0.b1, r0.b2];
         if (r0.superOn) marks.push(1000);
         var crossed = 0;
