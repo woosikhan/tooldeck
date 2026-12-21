@@ -1687,6 +1687,201 @@ def main():
     check("small start-up cost payback sub", r["quickPay"]["paySub"], "at ₩1,200,000 profit a month from 400 units — back in month 1 of trading")
     check("small start-up cost payback units", r["quickPay"]["payUnits"], "167 units")
 
+    # ---- Korea household electricity bill (주택용 전기요금 누진제) ----
+    el_page = os.path.join(ROOT, "korea-electricity-bill-calculator", "index.html")
+    el_script = """
+    (function () {
+      var out = {};
+      function snap() {
+        return {
+          bill: __get('el-bill'), billSub: __get('el-bill-sub'), base: __get('el-base'),
+          energy: __get('el-energy'), detail: __get('el-energy-detail'), climate: __get('el-climate'),
+          fuelcost: __get('el-fuelcost'), subtotal: __get('el-subtotal'), vat: __get('el-vat'),
+          fund: __get('el-fund'), perkwh: __get('el-perkwh'), marginal: __get('el-marginal'), note: __get('el-note'),
+          bval: __get('el-boundary-value'), bsub: __get('el-boundary-sub'), bnote: __get('el-boundary-note'),
+          akwh: __get('el-appl-kwh'), acost: __get('el-appl-cost'), ayear: __get('el-appl-year'), anote: __get('el-appl-note'),
+          tsub: __get('el-table-sub'), tnote: __get('el-table-note')
+        };
+      }
+      function table() { return document.getElementById('el-table-body').innerHTML; }
+
+      out.base = snap(); out.baseTable = table();
+
+      __checkRadio('el-plan-high');
+      out.high = snap(); out.highTable = table();
+      __checkRadio('el-plan-low');
+
+      __set('el-usage', '450');
+      __checkRadio('el-season-summer');
+      out.summer450 = snap();
+
+      __set('el-usage', '300');
+      out.summer300 = snap(); out.summer300Table = table();
+      __checkRadio('el-season-normal');
+
+      __checkRadio('el-season-winter');
+      __set('el-usage', '1200');
+      out.winter1200 = snap();
+      __set('el-usage', '1000');
+      out.winter1000 = snap();
+      __set('el-usage', '1001');
+      out.winter1001 = snap();
+      __checkRadio('el-season-normal');
+      __set('el-usage', '350');
+
+      __set('el-fuel', '0');
+      out.fuel0 = snap();
+      __set('el-fuel', '-5');
+      out.fuelM5 = snap();
+      __set('el-fuel', '5.0');
+
+      __set('el-usage', '0');
+      out.zeroLow = snap();
+      __checkRadio('el-plan-high');
+      out.zeroHigh = snap();
+      __checkRadio('el-plan-low');
+
+      __set('el-usage', '100');
+      out.appl100 = snap();
+      __set('el-appl-watt', '0');
+      out.applZero = snap();
+      __set('el-appl-watt', '1500');
+
+      __set('el-usage', '300');
+      out.t300note = __get('el-table-note');
+      __set('el-usage', '350');
+
+      return out;
+    })()
+    """
+    r = run(el_page, el_script)
+
+    check("electricity base bill", r["base"]["bill"], "₩70,640")
+    check("electricity base sub line", r["base"]["billSub"], "a month for 350 kWh · tier 2 · household low-voltage")
+    check("electricity base fee", r["base"]["base"], "₩1,600")
+    check("electricity energy charge", r["base"]["energy"], "₩56,190")
+    check("electricity energy breakdown", r["base"]["detail"], "200 kWh × ₩120.0 + 150 kWh × ₩214.6")
+    check("electricity climate fee", r["base"]["climate"], "₩3,150 (350 kWh × ₩9.0)")
+    check("electricity fuel adjustment", r["base"]["fuelcost"], "₩1,750 (350 kWh × +₩5.00)")
+    check("electricity subtotal", r["base"]["subtotal"], "₩62,690")
+    check("electricity VAT", r["base"]["vat"], "₩6,269")
+    check("electricity fund", r["base"]["fund"], "₩1,690")
+    check("electricity all-in unit price", r["base"]["perkwh"], "₩201.8 per kWh all in")
+    check("electricity next kWh", r["base"]["marginal"], "₩257.6 — the next kWh in tier 2")
+    check("electricity note energy line", "the energy charge is ₩56,190 — 200 kWh × ₩120.0 + 150 kWh × ₩214.6." in r["base"]["note"], True)
+    check("electricity note bill line", "make the bill ₩70,640 — ₩201.8 per kWh." in r["base"]["note"], True)
+    check("electricity boundary value", r["base"]["bval"], "50 kWh below the 400 kWh step into tier 3")
+    check("electricity boundary saving", r["base"]["bsub"], "Dropping back to 200 kWh saves ₩39,420 (that bill would be ₩31,220).")
+    check("electricity boundary jump note", r["base"]["bnote"], "Crossing 400 kWh adds ₩6,780 to that single extra kWh, because the base fee steps from ₩1,600 to ₩7,300 and the rate from ₩214.6 to ₩307.3. A kWh in tier 2 costs ₩257.6 all in (rate + climate + fuel + VAT + fund).")
+    check("electricity appliance kWh", r["base"]["akwh"], "180 kWh a month")
+    check("electricity appliance cost", r["base"]["acost"], "₩66,380 a month")
+    check("electricity appliance year", r["base"]["ayear"], "₩796,560 a year")
+    check("electricity appliance note", "it lifts the bill from ₩70,640 to ₩137,020 — ₩66,380 more, or ₩368.8 per kWh." in r["base"]["anote"], True)
+    check("electricity appliance crossing note", "crosses the 400 kWh step" in r["base"]["anote"], True)
+    check("electricity table sub", r["base"]["tsub"], "Household low voltage · normal months · fuel adjustment +₩5.00/kWh · VAT and fund included")
+    check("electricity table note", r["base"]["tnote"], "Your 350 kWh gives ₩70,640 — between the 300 kWh row (₩57,760) and the 400 kWh row (₩83,530).")
+    check("electricity table has eight rows", r["baseTable"].count("<tr>"), 8)
+    check("electricity table 400 kWh row", "<tr><td>400</td><td>₩1,600</td><td>₩66,920</td><td>₩5,600</td><td>₩74,120</td><td>₩9,412</td><td><strong>₩83,530</strong></td><td>₩208.8</td></tr>" in r["baseTable"], True)
+    check("electricity table exact 300 kWh note", r["t300note"], "Your 300 kWh gives ₩57,760 — the 300 kWh row of the table.")
+
+    check("electricity high voltage bill", r["high"]["bill"], "₩60,010")
+    check("electricity high voltage sub", r["high"]["billSub"], "a month for 350 kWh · tier 2 · household high-voltage")
+    check("electricity high voltage base", r["high"]["base"], "₩1,260")
+    check("electricity high voltage energy", r["high"]["energy"], "₩47,100")
+    check("electricity high voltage breakdown", r["high"]["detail"], "200 kWh × ₩105.0 + 150 kWh × ₩174.0")
+    check("electricity high voltage next kWh", r["high"]["marginal"], "₩211.9 — the next kWh in tier 2")
+    check("electricity high voltage boundary saving", r["high"]["bsub"], "Dropping back to 200 kWh saves ₩32,370 (that bill would be ₩27,640).")
+    check("electricity high voltage boundary jump", r["high"]["bnote"], "Crossing 400 kWh adds ₩5,690 to that single extra kWh, because the base fee steps from ₩1,260 to ₩6,060 and the rate from ₩174.0 to ₩242.3. A kWh in tier 2 costs ₩211.9 all in (rate + climate + fuel + VAT + fund).")
+    check("electricity high voltage table sub", r["high"]["tsub"], "Household high voltage · normal months · fuel adjustment +₩5.00/kWh · VAT and fund included")
+    check("electricity high voltage table 400 kWh row", "<tr><td>400</td><td>₩1,260</td><td>₩55,800</td><td>₩5,600</td><td>₩62,660</td><td>₩7,956</td><td><strong>₩70,610</strong></td><td>₩176.5</td></tr>" in r["highTable"], True)
+
+    check("electricity summer 450 kWh bill", r["summer450"]["bill"], "₩85,740")
+    check("electricity summer 450 kWh sub", r["summer450"]["billSub"], "a month for 450 kWh · tier 2 · household low-voltage")
+    check("electricity summer 450 kWh breakdown", r["summer450"]["detail"], "300 kWh × ₩120.0 + 150 kWh × ₩214.6")
+    check("electricity summer 450 kWh base", r["summer450"]["base"], "₩1,600")
+    check("electricity summer 450 kWh boundary", r["summer450"]["bval"], "At the 450 kWh step into tier 3 — the next kWh crosses it")
+    check("electricity summer 450 kWh saving", r["summer450"]["bsub"], "Dropping back to 300 kWh saves ₩39,420 (that bill would be ₩46,320).")
+    check("electricity summer 450 kWh jump", "Crossing 450 kWh adds ₩6,790 to that single extra kWh, because the base fee steps from ₩1,600 to ₩7,300 and the rate from ₩214.6 to ₩307.3." in r["summer450"]["bnote"], True)
+    check("electricity summer table sub", r["summer450"]["tsub"], "Household low voltage · summer (Jul–Aug) · fuel adjustment +₩5.00/kWh · VAT and fund included")
+    check("electricity summer table note", r["summer450"]["tnote"], "Your 450 kWh gives ₩85,740 — between the 400 kWh row (₩72,860) and the 500 kWh row (₩110,280).")
+
+    check("electricity summer 300 kWh bill", r["summer300"]["bill"], "₩46,320")
+    check("electricity summer 300 kWh tier", r["summer300"]["billSub"], "a month for 300 kWh · tier 1 · household low-voltage")
+    check("electricity summer 300 kWh boundary", r["summer300"]["bval"], "At the 300 kWh step into tier 2 — the next kWh crosses it")
+    check("electricity summer 300 kWh boundary sub", r["summer300"]["bsub"], "Staying at or under 300 kWh keeps the base fee at ₩910 and the rate at ₩120.0 a kWh.")
+    check("electricity summer 300 kWh jump", "Crossing 300 kWh adds ₩1,040 to that single extra kWh, because the base fee steps from ₩910 to ₩1,600 and the rate from ₩120.0 to ₩214.6. A kWh in tier 1 costs ₩151.0 all in" in r["summer300"]["bnote"], True)
+    check("electricity summer 300 kWh table note", r["summer300"]["tnote"], "Your 300 kWh gives ₩46,320 — the 300 kWh row of the table.")
+
+    check("electricity winter 1200 kWh bill", r["winter1200"]["bill"], "₩476,310")
+    check("electricity winter 1200 kWh sub", r["winter1200"]["billSub"], "a month for 1,200 kWh · tier 3 + super-user · household low-voltage")
+    check("electricity winter 1200 kWh energy", r["winter1200"]["energy"], "₩398,540")
+    check("electricity winter 1200 kWh breakdown", r["winter1200"]["detail"], "200 kWh × ₩120.0 + 200 kWh × ₩214.6 + 600 kWh × ₩307.3 + 200 kWh × ₩736.2 super-user")
+    check("electricity winter 1200 kWh climate", r["winter1200"]["climate"], "₩10,800 (1,200 kWh × ₩9.0)")
+    check("electricity winter 1200 kWh fuel", r["winter1200"]["fuelcost"], "₩6,000 (1,200 kWh × +₩5.00)")
+    check("electricity winter 1200 kWh subtotal", r["winter1200"]["subtotal"], "₩422,640")
+    check("electricity winter 1200 kWh VAT", r["winter1200"]["vat"], "₩42,264")
+    check("electricity winter 1200 kWh fund", r["winter1200"]["fund"], "₩11,410")
+    check("electricity winter 1200 kWh per kWh", r["winter1200"]["perkwh"], "₩396.9 per kWh all in")
+    check("electricity winter 1200 kWh next kWh", r["winter1200"]["marginal"], "₩845.5 — the next kWh in super-user")
+    check("electricity winter 1200 kWh note super-user", r["winter1200"]["note"].startswith("The 200 kWh above 1,000 are charged at the super-user rate of ₩736.2 a kWh."), True)
+    check("electricity winter 1200 kWh note season", "in winter (Dec–Feb), the base fee is ₩7,300 (tier 3)" in r["winter1200"]["note"], True)
+    check("electricity winter 1200 kWh boundary", r["winter1200"]["bval"], "In the super-user band — every kWh above 1,000 kWh")
+    check("electricity winter 1200 kWh saving", r["winter1200"]["bsub"], "Dropping back to 400 kWh saves ₩392,780 (that bill would be ₩83,530).")
+    check("electricity winter 1200 kWh boundary note", r["winter1200"]["bnote"], "The super-user rate of ₩736.2 applies to every kWh above 1,000 in summer (Jul–Aug) and winter (Dec–Feb): ₩845.5 all in with climate, fuel, VAT and the fund.")
+
+    check("electricity winter 1000 kWh bill", r["winter1000"]["bill"], "₩307,220")
+    check("electricity winter 1000 kWh boundary", r["winter1000"]["bval"], "At the 1,000 kWh super-user threshold — the next kWh crosses it")
+    check("electricity winter 1000 kWh boundary note", r["winter1000"]["bnote"], "Crossing 1,000 kWh moves every extra kWh to the super-user rate of ₩736.2 — ₩845.5 with climate, fuel, VAT and the fund. A kWh in tier 3 costs ₩362.1 all in.")
+
+    check("electricity winter 1001 kWh bill", r["winter1001"]["bill"], "₩308,060")
+    check("electricity winter 1001 kWh breakdown", r["winter1001"]["detail"], "200 kWh × ₩120.0 + 200 kWh × ₩214.6 + 600 kWh × ₩307.3 + 1 kWh × ₩736.2 super-user")
+    check("electricity winter 1001 kWh subtotal", r["winter1001"]["subtotal"], "₩273,350")
+    check("electricity winter 1001 kWh saving", r["winter1001"]["bsub"], "Dropping back to 400 kWh saves ₩224,530 (that bill would be ₩83,530).")
+
+    check("electricity fuel 0 bill", r["fuel0"]["bill"], "₩68,670")
+    check("electricity fuel 0 line", r["fuel0"]["fuelcost"], "₩0 (350 kWh × ₩0.00)")
+    check("electricity fuel 0 subtotal", r["fuel0"]["subtotal"], "₩60,940")
+    check("electricity fuel 0 VAT", r["fuel0"]["vat"], "₩6,094")
+    check("electricity fuel 0 fund", r["fuel0"]["fund"], "₩1,640")
+    check("electricity fuel -5 bill", r["fuelM5"]["bill"], "₩66,690")
+    check("electricity fuel -5 line", r["fuelM5"]["fuelcost"], "−₩1,750 (350 kWh × −₩5.00)")
+    check("electricity fuel -5 subtotal", r["fuelM5"]["subtotal"], "₩59,190")
+    check("electricity fuel -5 VAT", r["fuelM5"]["vat"], "₩5,919")
+    check("electricity fuel -5 fund", r["fuelM5"]["fund"], "₩1,590")
+
+    check("electricity zero low voltage bill", r["zeroLow"]["bill"], "₩1,120")
+    check("electricity zero low voltage sub", r["zeroLow"]["billSub"], "a month for 0 kWh · minimum monthly charge · household low-voltage")
+    check("electricity zero low voltage base", r["zeroLow"]["base"], "₩910")
+    check("electricity zero low voltage subtotal", r["zeroLow"]["subtotal"], "₩1,000")
+    check("electricity zero low voltage VAT", r["zeroLow"]["vat"], "₩100")
+    check("electricity zero low voltage fund", r["zeroLow"]["fund"], "₩20")
+    check("electricity zero low voltage detail", r["zeroLow"]["detail"], "no energy used")
+    check("electricity zero low voltage per kWh", r["zeroLow"]["perkwh"], "–")
+    check("electricity zero low voltage marginal", r["zeroLow"]["marginal"], "₩151.0 — the first kWh (tier 1)")
+    check("electricity zero low voltage boundary", r["zeroLow"]["bval"], "–")
+    check("electricity zero low voltage boundary sub", r["zeroLow"]["bsub"], "Enter the monthly usage in kWh above")
+    check("electricity zero low voltage boundary note", r["zeroLow"]["bnote"], "The base fee is ₩910 on low voltage and the first 200 kWh are charged ₩120.0 a kWh.")
+    check("electricity zero low voltage table note", r["zeroLow"]["tnote"], "Enter the monthly usage above to see where it sits in this table.")
+    check("electricity zero use appliance cost", r["zeroLow"]["acost"], "₩27,080 a month")
+    check("electricity zero use appliance year", r["zeroLow"]["ayear"], "₩324,960 a year")
+    check("electricity zero use appliance note", r["zeroLow"]["anote"].endswith("That is ₩27,080 a month on its own — ₩150.4 per kWh with VAT and the fund."), True)
+
+    check("electricity zero high voltage bill", r["zeroHigh"]["bill"], "₩400")
+    check("electricity zero high voltage sub", r["zeroHigh"]["billSub"], "a month for 0 kWh · zero use — half the tier-1 base fee · household high-voltage")
+    check("electricity zero high voltage base", r["zeroHigh"]["base"], "₩365")
+    check("electricity zero high voltage VAT", r["zeroHigh"]["vat"], "₩37")
+    check("electricity zero high voltage fund", r["zeroHigh"]["fund"], "₩0")
+
+    check("electricity appliance at 100 kWh kWh", r["appl100"]["akwh"], "180 kWh a month")
+    check("electricity appliance at 100 kWh bill", r["appl100"]["bill"], "₩16,120")
+    check("electricity appliance at 100 kWh cost", r["appl100"]["acost"], "₩36,490 a month")
+    check("electricity appliance at 100 kWh year", r["appl100"]["ayear"], "₩437,880 a year")
+    check("electricity appliance at 100 kWh note", r["appl100"]["anote"], "1,500 W for 4 hours a day over 30 days is 180 kWh a month. On top of your 100 kWh it lifts the bill from ₩16,120 to ₩52,610 — ₩36,490 more, or ₩202.7 per kWh. At your tier-1 rate it would be ₩151.0 a kWh (₩27,183), but the extra load crosses the 200 kWh step, so it costs more.")
+    check("electricity appliance zero watt kwh", r["applZero"]["akwh"], "–")
+    check("electricity appliance zero watt cost", r["applZero"]["acost"], "–")
+    check("electricity appliance zero watt year", r["applZero"]["ayear"], "–")
+    check("electricity appliance zero watt note", r["applZero"]["anote"].startswith("Enter the appliance's power in watts"), True)
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

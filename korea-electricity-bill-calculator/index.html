@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea electricity bill calculator (전기요금 계산기) — household progressive tariff</title>
+<meta name="description" content="Estimate a household electricity bill in Korea from the month's kWh: the KEPCO 주택용 누진제 base fee and stepped energy rate (low and high voltage), climate and fuel add-ons, 10% VAT and the 2.7% industry fund. Also what the next kWh costs, what an appliance adds, and the summer 300/450 kWh steps and super-user rate above 1,000 kWh.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/korea-electricity-bill-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Korea electricity bill calculator (전기요금 계산기) — 주택용 누진제">
+<meta property="og:description" content="350 kWh in a normal month on the household low-voltage tariff is ₩70,640: ₩1,600 base fee, ₩56,190 energy charge, ₩3,150 climate, ₩1,750 fuel, ₩6,269 VAT and ₩1,690 industry fund. Crossing 400 kWh adds ₩6,780 to the next kWh alone.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/korea-electricity-bill-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea electricity bill calculator (전기요금 계산기)">
+<meta name="twitter:description" content="The month's kWh into the KEPCO household progressive tariff: base fee, stepped energy charge, climate and fuel fees, VAT and the industry fund — plus what the next kWh and an appliance add.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261221b">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Electricity Bill Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/korea-electricity-bill-calculator/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Estimate a household electricity bill in Korea from the month's kWh on the KEPCO 주택용 progressive tariff: the base fee and stepped energy charge for low and high voltage, climate and fuel add-ons, 10% VAT and the 2.7% industry fund, the cost of the next kWh, what an appliance adds, and the summer and winter super-user rules.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How is a Korean household electricity bill calculated?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Bill = base fee + stepped energy charge + climate change fee + fuel cost adjustment, then 10% VAT and the 2.7% electricity industry fund. On the household low-voltage tariff, 350 kWh in a normal month gives a ₩1,600 base fee, 200 kWh × ₩120.0 + 150 kWh × ₩214.6 = ₩56,190, ₩3,150 climate (₩9.0/kWh), ₩1,750 fuel (+₩5.0/kWh) — a ₩62,690 subtotal. VAT is ₩6,269 and the fund ₩1,690, so the bill is ₩70,640 with the final 10 won dropped." }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does the electricity bill jump when use passes 400 kWh?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The base fee is not added step by step — the month's total usage picks one base fee. On the household low-voltage tariff 400 kWh bills ₩83,530, and 401 kWh bills ₩90,310: one extra kWh costs ₩6,780 because the base fee steps from ₩1,600 to ₩7,300 and the next kWh moves from ₩214.6 to ₩307.3. The higher rate applies only to the kWh above the step, not to all of them." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the summer electricity tariff in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "In July and August the progressive steps widen: tier 1 runs to 300 kWh (₩120.0/kWh low voltage) and tier 2 to 450 kWh (₩214.6), so the base fee does not rise to ₩7,300 until use passes 450 kWh. The rates themselves do not change. In December to February the steps stay at 200 and 400 kWh, but the super-user rate applies above 1,000 kWh." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the super-user electricity rate?",
+      "acceptedAnswer": { "@type": "Answer", "text": "In July–August and December–February, every kWh above 1,000 kWh in a month is charged at the super-user rate: ₩736.2/kWh on household low voltage and ₩601.3/kWh on household high voltage, on top of the other fees. In the other months, use above 1,000 kWh stays on the tier-3 rate of ₩307.3 (low) or ₩242.3 (high)." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between household low voltage and high voltage?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Household low voltage (주택용 저압) covers most detached houses, villas and households that take power at 220/380 V — base fee ₩910/₩1,600/₩7,300 and energy ₩120.0/₩214.6/₩307.3 per kWh. Household high voltage (주택용 고압) is for apartment complexes that contract at high voltage as one site — base fee ₩730/₩1,260/₩6,060 and energy ₩105.0/₩174.0/₩242.3 per kWh. The contract type (계약종별) is printed on the bill." }
+    },
+    {
+      "@type": "Question",
+      "name": "Are VAT and the industry fund included in the bill?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. On top of the electricity charge (base fee + energy + climate + fuel), the bill adds 10% VAT rounded to the won and the 2.7% electricity industry fund (전력산업기반기금, down from 3.7% on use from 1 July 2025) truncated to 10 won; the total is then truncated to 10 won. A low-voltage household also pays a ₩1,000 minimum monthly charge before VAT and the fund." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Electricity bill</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Korea electricity bill calculator</h1>
+      <p class="lead">Household electricity in Korea runs on a three-step rising tariff (주택용 누진제). Put the month's <strong>kWh</strong> from the meter or bill in and the calculator lists each line: the <strong>base fee</strong>, the <strong>energy charge</strong> split across the steps, the <strong>climate</strong> and <strong>fuel</strong> add-ons, then <strong>10% VAT</strong> and the <strong>2.7% industry fund</strong>. On the household low-voltage tariff, <strong>350 kWh</strong> in a normal month comes to <strong>₩70,640</strong> — and the step at 400 kWh adds <strong>₩6,780</strong> to a single extra kWh, because the base fee jumps from ₩1,600 to ₩7,300. Below: the bill, what the next kWh costs, what an appliance adds, and a table from 100 to 1,000 kWh.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="el-calc" class="tool" aria-label="Monthly household electricity bill">
+      <div class="panel">
+        <div class="field">
+          <span class="label" id="el-plan-label">Household tariff (계약종별)</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="el-plan-label">
+            <input type="radio" name="el-plan" id="el-plan-low" value="low" checked>
+            <label for="el-plan-low">Low voltage 저압</label>
+            <input type="radio" name="el-plan" id="el-plan-high" value="high">
+            <label for="el-plan-high">High voltage 고압</label>
+          </div>
+          <span class="hint">Most detached houses, villas and multi-household homes take power at low voltage (저압). Apartment complexes contracted as one high-voltage site (단일계약) are high voltage (고압). The 계약종별 on your bill says which — when in doubt, low voltage is the common case.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="el-season-label">Season</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="el-season-label">
+            <input type="radio" name="el-season" id="el-season-normal" value="normal" checked>
+            <label for="el-season-normal">Normal</label>
+            <input type="radio" name="el-season" id="el-season-summer" value="summer">
+            <label for="el-season-summer">Summer Jul–Aug</label>
+            <input type="radio" name="el-season" id="el-season-winter" value="winter">
+            <label for="el-season-winter">Winter Dec–Feb</label>
+          </div>
+          <span class="hint">In July–August the steps widen to 300 kWh and 450 kWh, which keeps you on the lower rates for longer. December–February keeps the 200 / 400 kWh steps, but adds the super-user rate above 1,000 kWh — the same super-user rate July–August has.</span>
+        </div>
+
+        <div class="field">
+          <label for="el-usage">Electricity used this month (kWh)</label>
+          <input type="number" id="el-usage" value="350" min="0" step="10" inputmode="numeric">
+          <span class="hint">The 사용량 printed on the bill or shown on the meter, in kWh (not kW). A typical household uses 200–400 kWh a month; a winter with electric heating can pass 1,000 kWh.</span>
+        </div>
+
+        <div class="field">
+          <label for="el-fuel">Fuel cost adjustment (연료비조정단가, ₩/kWh)</label>
+          <div class="input-group">
+            <input type="number" id="el-fuel" value="5.0" min="-5" max="5" step="0.1" inputmode="decimal">
+            <span class="affix">₩</span>
+          </div>
+          <span class="hint">+₩5.00/kWh in the fourth quarter of 2026 (October–December), unchanged from the third quarter. KEPCO resets it every quarter within ±₩5/kWh; the calculator caps the entry at ±₩5.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">The monthly bill</span>
+          <div class="value" id="el-bill">₩70,640</div>
+          <span class="sub" id="el-bill-sub">a month for 350 kWh · tier 2 · household low-voltage</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Base fee (기본요금)</span><span class="v" id="el-base">₩1,600</span></li>
+          <li><span class="k">Energy charge (전력량요금)</span><span class="v" id="el-energy">₩56,190</span></li>
+          <li><span class="k">Rate at each step</span><span class="v" id="el-energy-detail">200 kWh × ₩120.0 + 150 kWh × ₩214.6</span></li>
+          <li><span class="k">Climate change fee (기후환경요금)</span><span class="v" id="el-climate">₩3,150 (350 kWh × ₩9.0)</span></li>
+          <li><span class="k">Fuel cost adjustment (연료비조정요금)</span><span class="v" id="el-fuelcost">₩1,750 (350 kWh × +₩5.00)</span></li>
+          <li><span class="k">Electricity charge (전기요금계)</span><span class="v" id="el-subtotal">₩62,690</span></li>
+          <li><span class="k">VAT 10% (부가가치세)</span><span class="v" id="el-vat">₩6,269</span></li>
+          <li><span class="k">Industry fund 2.7% (전력산업기반기금)</span><span class="v" id="el-fund">₩1,690</span></li>
+          <li><span class="k">All-in unit price</span><span class="v" id="el-perkwh">₩201.8 per kWh all in</span></li>
+          <li><span class="k">The next kWh costs</span><span class="v" id="el-marginal">₩257.6 — the next kWh in tier 2</span></li>
+        </ul>
+        <div class="note" id="el-note">At 350 kWh on the household low-voltage tariff in normal months, the base fee is ₩1,600 (tier 2) and the energy charge is ₩56,190 — 200 kWh × ₩120.0 + 150 kWh × ₩214.6. Climate (₩9.0) and fuel (+₩5.00) add ₩3,150 + ₩1,750, giving a subtotal of ₩62,690. 10% VAT of ₩6,269 and the 2.7% industry fund of ₩1,690 make the bill ₩70,640 — ₩201.8 per kWh.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="What the next kWh costs and where the steps are">
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">What the next kWh costs</span>
+          <div class="value" id="el-boundary-value" style="font-size:1.15rem">50 kWh below the 400 kWh step into tier 3</div>
+          <span class="sub" id="el-boundary-sub">Dropping back to 200 kWh saves ₩39,420 (that bill would be ₩31,220).</span>
+        </div>
+        <div class="note" id="el-boundary-note">Crossing 400 kWh adds ₩6,780 to that single extra kWh, because the base fee steps from ₩1,600 to ₩7,300 and the rate from ₩214.6 to ₩307.3. A kWh in tier 2 costs ₩257.6 all in (rate + climate + fuel + VAT + fund).</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section id="el-appl-sec" class="tool" aria-label="What an appliance adds to the bill">
+      <div class="panel">
+        <div class="row">
+          <div class="field">
+            <label for="el-appl-watt">Appliance power (W)</label>
+            <input type="number" id="el-appl-watt" value="1500" min="0" step="10" inputmode="numeric">
+            <span class="hint">The watts on the label or the plug — an electric heater is often 1,500–3,000 W, a hairdryer 1,500–2,000 W, a fridge around 30–50 W average.</span>
+          </div>
+          <div class="field">
+            <label for="el-appl-hours">Hours a day</label>
+            <input type="number" id="el-appl-hours" value="4" min="0" max="24" step="0.5" inputmode="decimal">
+            <span class="hint">How long it actually runs in a day.</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="el-appl-days">Days a month</label>
+          <input type="number" id="el-appl-days" value="30" min="0" max="31" step="1" inputmode="numeric">
+          <span class="hint">kWh a month = watts × hours a day × days ÷ 1,000. The cost is the difference in the whole bill — the side effects of crossing a step are included.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">What it adds</span>
+          <div class="value" id="el-appl-cost">₩66,380 a month</div>
+          <span class="sub" id="el-appl-kwh">180 kWh a month</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Over a year</span><span class="v" id="el-appl-year">₩796,560 a year</span></li>
+        </ul>
+        <div class="note" id="el-appl-note">1,500 W for 4 hours a day over 30 days is 180 kWh a month. On top of your 350 kWh it lifts the bill from ₩70,640 to ₩137,020 — ₩66,380 more, or ₩368.8 per kWh. At your tier-2 rate it would be ₩257.6 a kWh (₩46,374), but the extra load crosses the 400 kWh step, so it costs more.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="Monthly bill at eight usages">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">The bill at eight usages</span>
+          <div class="value" style="font-size:1.15rem">100 to 1,000 kWh</div>
+          <span class="sub" id="el-table-sub">Household low voltage · normal months · fuel adjustment +₩5.00/kWh · VAT and fund included</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Usage (kWh)</th><th>Base fee</th><th>Energy charge</th><th>Climate + fuel</th><th>Charge before tax</th><th>VAT + fund</th><th>Monthly bill</th><th>Per kWh</th></tr>
+            </thead>
+            <tbody id="el-table-body">
+              <tr><td>100</td><td>₩910</td><td>₩12,000</td><td>₩1,400</td><td>₩14,310</td><td>₩1,811</td><td><strong>₩16,120</strong></td><td>₩161.2</td></tr>
+              <tr><td>200</td><td>₩910</td><td>₩24,000</td><td>₩2,800</td><td>₩27,710</td><td>₩3,511</td><td><strong>₩31,220</strong></td><td>₩156.1</td></tr>
+              <tr><td>300</td><td>₩1,600</td><td>₩45,460</td><td>₩4,200</td><td>₩51,260</td><td>₩6,506</td><td><strong>₩57,760</strong></td><td>₩192.5</td></tr>
+              <tr><td>400</td><td>₩1,600</td><td>₩66,920</td><td>₩5,600</td><td>₩74,120</td><td>₩9,412</td><td><strong>₩83,530</strong></td><td>₩208.8</td></tr>
+              <tr><td>500</td><td>₩7,300</td><td>₩97,650</td><td>₩7,000</td><td>₩111,950</td><td>₩14,215</td><td><strong>₩126,160</strong></td><td>₩252.3</td></tr>
+              <tr><td>600</td><td>₩7,300</td><td>₩128,380</td><td>₩8,400</td><td>₩144,080</td><td>₩18,298</td><td><strong>₩162,370</strong></td><td>₩270.6</td></tr>
+              <tr><td>800</td><td>₩7,300</td><td>₩189,840</td><td>₩11,200</td><td>₩208,340</td><td>₩26,454</td><td><strong>₩234,790</strong></td><td>₩293.5</td></tr>
+              <tr><td>1000</td><td>₩7,300</td><td>₩251,300</td><td>₩14,000</td><td>₩272,600</td><td>₩34,620</td><td><strong>₩307,220</strong></td><td>₩307.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" id="el-table-note">Your 350 kWh gives ₩70,640 — between the 300 kWh row (₩57,760) and the 400 kWh row (₩83,530).</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>How the Korean electricity bill is worked out</h2>
+    <p>KEPCO's household tariff (주택용 전력) is set out in the basic supply terms (기본공급약관 별표1). The bill is built in six steps:</p>
+    <ol>
+      <li><strong>Base fee (기본요금)</strong> — one fee for the step the month's total usage falls in: ₩910 up to 200 kWh, ₩1,600 for 201–400 kWh, ₩7,300 above 400 kWh on low voltage. It is not added across steps.</li>
+      <li><strong>Energy charge (전력량요금)</strong> — each band of kWh is charged its own rate: 200 kWh × ₩120.0 + 150 kWh × ₩214.6 for 350 kWh. The higher rate applies only to the kWh above the boundary.</li>
+      <li><strong>Climate change fee (기후환경요금)</strong> — ₩9.0 per kWh on the whole usage, unchanged since 1 January 2023.</li>
+      <li><strong>Fuel cost adjustment (연료비조정요금)</strong> — a per-kWh figure reset every quarter within ±₩5; it is +₩5.00/kWh for October–December 2026.</li>
+      <li><strong>Electricity charge (전기요금계)</strong> — the four lines above added together. A low-voltage household pays at least ₩1,000 a month before tax and fund.</li>
+      <li><strong>VAT and the industry fund</strong> — 10% VAT on the charge (rounded to the won) and 2.7% to the electricity industry fund (전력산업기반기금, rounded down to 10 won). The final bill is rounded down to 10 won.</li>
+    </ol>
+
+    <h2>The household tariff tables</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Step</th><th>Normal months</th><th>Summer (Jul–Aug)</th><th>Low voltage: base · rate</th><th>High voltage: base · rate</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tier 1</td><td>up to 200 kWh</td><td>up to 300 kWh</td><td>₩910 · ₩120.0/kWh</td><td>₩730 · ₩105.0/kWh</td></tr>
+          <tr><td>Tier 2</td><td>201–400 kWh</td><td>301–450 kWh</td><td>₩1,600 · ₩214.6/kWh</td><td>₩1,260 · ₩174.0/kWh</td></tr>
+          <tr><td>Tier 3</td><td>over 400 kWh</td><td>over 450 kWh</td><td>₩7,300 · ₩307.3/kWh</td><td>₩6,060 · ₩242.3/kWh</td></tr>
+          <tr><td>Super-user</td><td>—</td><td>over 1,000 kWh (also Dec–Feb)</td><td>₩736.2/kWh</td><td>₩601.3/kWh</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Every kWh also carries ₩9.0 climate and +₩5.00 fuel (2026 Q4), and the whole charge carries 10% VAT and the 2.7% fund. Household low voltage is the tariff for houses, villas and most households; high voltage applies where an apartment complex contracts at high voltage as one site, so the rates are lower but shared areas are billed through the management fee.</p>
+
+    <h2>Worked example: 350 kWh, low voltage, normal month</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Line</th><th>How it is worked out</th><th>Amount</th></tr></thead>
+        <tbody>
+          <tr><td>Base fee</td><td>350 kWh falls in tier 2</td><td>₩1,600</td></tr>
+          <tr><td>Energy charge</td><td>200 kWh × ₩120.0 = ₩24,000; 150 kWh × ₩214.6 = ₩32,190</td><td>₩56,190</td></tr>
+          <tr><td>Climate fee</td><td>350 kWh × ₩9.0</td><td>₩3,150</td></tr>
+          <tr><td>Fuel adjustment</td><td>350 kWh × ₩5.00</td><td>₩1,750</td></tr>
+          <tr><td><strong>Electricity charge</strong></td><td>1,600 + 56,190 + 3,150 + 1,750</td><td><strong>₩62,690</strong></td></tr>
+          <tr><td>VAT 10%</td><td>₩62,690 × 10%, rounded to the won</td><td>₩6,269</td></tr>
+          <tr><td>Industry fund 2.7%</td><td>₩62,690 × 2.7% = ₩1,692.6, rounded down to 10 won</td><td>₩1,690</td></tr>
+          <tr><td><strong>Bill</strong></td><td>62,690 + 6,269 + 1,690 = ₩70,649, rounded down to 10 won</td><td><strong>₩70,640</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Why the bill jumps at a step</h2>
+    <p>The base fee is chosen by the month's total usage, so the kWh that crosses a boundary carries the whole increase in the base fee. On low voltage in a normal month, 400 kWh bills <strong>₩83,530</strong> and 401 kWh bills <strong>₩90,310</strong> — the 401st kWh costs <strong>₩6,780</strong>: ₩5,700 more base fee, ₩92.7 more energy rate, and VAT and fund on top. In July–August the step sits at 450 kWh instead, which is why the same 450 kWh costs ₩85,740 in summer and ₩108,050 in a normal month.</p>
+    <p>The flip side is that if you are a few kWh over a step, trimming back to it saves a lot: dropping from 401 kWh to 400 kWh saves ₩6,780. The calculator's "what the next kWh costs" panel tells you how far you are from the next step and what dropping back to the previous one saves.</p>
+
+    <h2>Summer, winter and the super-user rate</h2>
+    <ul>
+      <li><strong>July–August</strong> — the steps widen to 300 kWh and 450 kWh, and usage above 1,000 kWh is charged the super-user rate.</li>
+      <li><strong>December–February</strong> — the steps stay at 200 and 400 kWh, but usage above 1,000 kWh is charged the super-user rate: ₩736.2/kWh low voltage, ₩601.3/kWh high voltage.</li>
+      <li><strong>March–June and September–November</strong> — no super-user rate; usage above 1,000 kWh stays on the tier-3 rate.</li>
+      <li>Only the kWh above 1,000 are charged the super-user rate; the first 1,000 kWh follow the normal steps.</li>
+    </ul>
+
+    <h2>Why your bill can differ from this figure</h2>
+    <ul>
+      <li><strong>Reading period</strong> — if the meter reading spans a month end or a season boundary (1 July, 1 September, 1 December), KEPCO splits the usage by days and applies each period's rules.</li>
+      <li><strong>Apartment shared areas</strong> — lifts, corridors and the water pump are added to the household bill or paid through the management fee.</li>
+      <li><strong>Discounts</strong> — welfare, large-family and birth-support discounts, and the automatic-payment discount, are subtracted before tax. This calculator shows the undiscounted bill.</li>
+      <li><strong>TV licence fee</strong> — the ₩2,500 monthly TV fee is collected on the same bill but is not part of the electricity charge and is not included here.</li>
+      <li><strong>Fuel adjustment</strong> — the per-kWh figure is republished each quarter; the next quarter's bill may differ even at the same usage.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> It is arithmetic on the KEPCO household tariff: rates applied from 16 May 2023 (unchanged through 2026), the climate fee of ₩9.0/kWh, the Q4 2026 fuel adjustment of +₩5.00/kWh, 10% VAT and the 2.7% industry fund, with KEPCO's rounding. Discounts, shared-area charges, the TV licence fee, a reading period that straddles two months and the next quarter's fuel adjustment are not included. Compare the result with the breakdown on your bill; the bill and the KEPCO:ON app are the final word.</p>
+    </div>
+
+    <h2>Questions people ask</h2>
+    <div class="faq">
+      <details>
+        <summary>How is a Korean household electricity bill calculated?</summary>
+        <p>Base fee + stepped energy charge + climate fee (₩9.0/kWh) + fuel adjustment (+₩5.00/kWh in Q4 2026), then 10% VAT and the 2.7% industry fund. For 350 kWh low voltage in a normal month: ₩1,600 + ₩56,190 + ₩3,150 + ₩1,750 = ₩62,690, then ₩6,269 VAT and ₩1,690 fund give <strong>₩70,640</strong>.</p>
+      </details>
+      <details>
+        <summary>Does the higher rate apply to all the kWh once I pass a step?</summary>
+        <p>No. Only the kWh above the boundary get the higher rate — 350 kWh is 200 kWh at ₩120.0 and 150 kWh at ₩214.6. What jumps is the base fee, which is selected by total usage: ₩1,600 at 400 kWh against ₩7,300 at 401 kWh.</p>
+      </details>
+      <details>
+        <summary>Is low voltage or high voltage my home?</summary>
+        <p>Look at 계약종별 on the bill. Most houses, villas and households on a direct contract are household low voltage; apartment complexes that take high voltage as one site are high voltage and are billed through the management office.</p>
+      </details>
+      <details>
+        <summary>What about zero use or a vacant home?</summary>
+        <p>Low-voltage households pay a ₩1,000 minimum monthly charge (₩1,120 with VAT and fund). High-voltage households with zero use pay half the tier-1 base fee, ₩365 (₩400 with VAT and fund).</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../korea-net-salary-calculator/">
+        <h3>Korea salary after tax (연봉 실수령액)</h3>
+        <p>What a salary leaves each month after pension, health insurance, long-term care, employment insurance, income tax and local tax — the income side of the household budget.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-loan-calculator/">
+        <h3>Korea loan repayment (대출 이자 계산기)</h3>
+        <p>The monthly payment and total interest under 원리금균등, 원금균등 and 만기일시, what paying it off early costs, and the DSR test.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The 2027 Money Reset Workbook</h3>
+        <p>A household money workbook: a monthly cash-flow plan, the bills you can trim, a savings plan and a snowball-or-avalanche debt payoff plan, with room to write it in. 83 pages, US Letter and A4 PDF.</p>
+        <p class="promo__price">$8.99 · PDF</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/2027-money-reset-workbook" rel="sponsored noopener" target="_blank">Get the workbook →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 21 December 2026 · Rates follow KEPCO's 주택용 전력 tariff (applied 16 May 2023, unchanged through 2026), the Q4 2026 fuel cost adjustment of +₩5.00/kWh, the climate fee of ₩9.0/kWh, 10% VAT and the 2.7% electricity industry fund. Nothing is sent to a server; the calculation runs in your browser.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../aspect-ratio-calculator/">Aspect ratio</a>
+        <a href="../korea-loan-calculator/">Loan repayment</a>
+        <a href="../dividend-yield-calculator/">Dividend yield</a>
+        <a href="../break-even-calculator/">Break-even</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261221b"></script>
+<script src="../assets/js/site.js?v=20261221b"></script>
+<script src="../assets/js/tools.js?v=20261221b"></script>
+</body>
+</html>

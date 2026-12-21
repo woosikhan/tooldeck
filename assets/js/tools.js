@@ -2745,4 +2745,323 @@
     onInput(["be-fixed", "be-price", "be-var", "be-sales", "be-target-profit", "be-invest",
       "be-currency-krw", "be-currency-usd"], beRefresh);
   }
+
+  /* ---------- 16. Korea household electricity bill (주택용 전기요금 누진제) ---------- */
+  var el = $("el-calc");
+  if (el) {
+    /* KEPCO 주택용 전력 요금표 (2023-05-16 적용, 2026년 동결): 기본요금 · 전력량요금 · 슈퍼유저 */
+    var EL_RATES = {
+      low:  { base: [910, 1600, 7300], rate: [120.0, 214.6, 307.3], superRate: 736.2 },
+      high: { base: [730, 1260, 6060], rate: [105.0, 174.0, 242.3], superRate: 601.3 }
+    };
+    var EL_CLIMATE = 9.0;
+    var EL_VAT = 0.10;
+    var EL_FUND = 0.027;
+    var EL_MIN_LOW = 1000;
+
+    var elPlan = function () {
+      var r = el.querySelector('input[name="el-plan"]:checked');
+      return r && r.value === "high" ? "high" : "low";
+    };
+    var elSeason = function () {
+      var r = el.querySelector('input[name="el-season"]:checked');
+      if (!r) return "normal";
+      return r.value === "summer" ? "summer" : (r.value === "winter" ? "winter" : "normal");
+    };
+    var elFuel = function () {
+      var v = num($("el-fuel"), 5);
+      if (!isFinite(v)) v = 5;
+      if (v < -5) v = -5;
+      if (v > 5) v = 5;
+      return v;
+    };
+    var elUsage = function () {
+      var v = num($("el-usage"), 0);
+      return isFinite(v) && v > 0 ? v : 0;
+    };
+    var elTrunc = function (v) { return v < 0 ? Math.ceil(v) : Math.floor(v); };
+
+    var elFmt = function (v, d) {
+      var dig = typeof d === "number" ? d : 0;
+      var neg = v < 0;
+      var abs = Math.abs(v);
+      var body = abs.toLocaleString("en-US", { minimumFractionDigits: dig, maximumFractionDigits: dig });
+      return (neg ? "−" : "") + body;
+    };
+    var elWon = function (v, d) {
+      if (!isFinite(v)) return "–";
+      return (v < 0 ? "−" : "") + "₩" + elFmt(Math.abs(v), d);
+    };
+    var elRate = function (r) { return "₩" + r.toFixed(1); };
+    var elSignedRate = function (f) {
+      if (f > 0) return "+₩" + f.toFixed(2);
+      if (f < 0) return "−₩" + Math.abs(f).toFixed(2);
+      return "₩0.00";
+    };
+    var elSeasonName = function (s) {
+      return s === "summer" ? "summer (Jul–Aug)" : (s === "winter" ? "winter (Dec–Feb)" : "normal months");
+    };
+    var elPlanName = function (p) { return p === "high" ? "household high-voltage" : "household low-voltage"; };
+
+    /* usage kWh → every line of the KEPCO bill, with KEPCO's own rounding:
+       energy · climate · fuel truncated to the won, VAT rounded to the won,
+       fund truncated to 10 won, final bill truncated to 10 won. */
+    var elCalc = function (usage, plan, season, fuel) {
+      var t = EL_RATES[plan];
+      var b1 = season === "summer" ? 300 : 200;
+      var b2 = season === "summer" ? 450 : 400;
+      var superOn = season === "summer" || season === "winter";
+      var u1 = Math.min(usage, b1);
+      var u2 = Math.min(Math.max(usage - b1, 0), b2 - b1);
+      var over = Math.max(usage - b2, 0);
+      var uS = superOn ? Math.max(usage - 1000, 0) : 0;
+      var u3 = over - uS;
+      var tier = usage <= b1 ? 1 : (usage <= b2 ? 2 : 3);
+      var base = t.base[tier - 1];
+      if (usage <= 0) base = plan === "low" ? t.base[0] : Math.round(t.base[0] * 0.5);
+      var energy = Math.floor(u1 * t.rate[0] + u2 * t.rate[1] + u3 * t.rate[2] + uS * t.superRate);
+      var climate = Math.floor(usage * EL_CLIMATE);
+      var fuelCost = usage > 0 ? elTrunc(usage * fuel) : 0;
+      var subtotal = base + energy + climate + fuelCost;
+      var minApplied = false;
+      if (plan === "low" && subtotal < EL_MIN_LOW) { subtotal = EL_MIN_LOW; minApplied = true; }
+      var vat = Math.round(subtotal * EL_VAT);
+      var fund = Math.floor(subtotal * EL_FUND / 10) * 10;
+      var total = Math.floor((subtotal + vat + fund) / 10) * 10;
+      return {
+        usage: usage, plan: plan, season: season, fuel: fuel, b1: b1, b2: b2, superOn: superOn,
+        u1: u1, u2: u2, u3: u3, uS: uS, tier: tier, base: base, energy: energy, climate: climate,
+        fuelCost: fuelCost, subtotal: subtotal, minApplied: minApplied, vat: vat, fund: fund, total: total
+      };
+    };
+
+    var elUnitCost = function (rate, fuel) {
+      return (rate + EL_CLIMATE + fuel) * (1 + EL_VAT + EL_FUND);
+    };
+    var elNextRate = function (r) {
+      var t = EL_RATES[r.plan];
+      if (r.usage < r.b1) return t.rate[0];
+      if (r.usage < r.b2) return t.rate[1];
+      if (r.superOn && r.usage >= 1000) return t.superRate;
+      return t.rate[2];
+    };
+
+    /* --- 16a. The monthly bill --- */
+    var elUpdate = function () {
+      var usage = elUsage();
+      var plan = elPlan();
+      var season = elSeason();
+      var fuel = elFuel();
+      var r = elCalc(usage, plan, season, fuel);
+      var t = EL_RATES[plan];
+
+      if (usage <= 0) {
+        setText("el-bill", elWon(r.total));
+        setText("el-bill-sub", "a month for 0 kWh · " + (plan === "low" ? "minimum monthly charge" : "zero use — half the tier-1 base fee") + " · " + elPlanName(plan));
+        setText("el-base", elWon(r.base));
+        setText("el-energy", elWon(0));
+        setText("el-energy-detail", "no energy used");
+        setText("el-climate", "₩0 (0 kWh × ₩9.0)");
+        setText("el-fuelcost", "₩0 (0 kWh × " + elSignedRate(fuel) + ")");
+        setText("el-subtotal", elWon(r.subtotal));
+        setText("el-vat", elWon(r.vat));
+        setText("el-fund", elWon(r.fund));
+        setText("el-perkwh", "–");
+        setText("el-marginal", "₩" + elUnitCost(t.rate[0], fuel).toFixed(1) + " — the first kWh (tier 1)");
+        setText("el-note", "No usage entered — the household low-voltage minimum monthly charge of ₩1,000 (₩1,120 with VAT and the industry fund) is what a zero-use month bills, and household high voltage pays half the tier-1 base fee, ₩365 (₩400 with VAT and fund). Enter the kWh shown on the meter or bill.");
+        return;
+      }
+
+      var perKwh = r.total / usage;
+      var parts = [];
+      if (r.u1 > 0) parts.push(int(r.u1) + " kWh × " + elRate(t.rate[0]));
+      if (r.u2 > 0) parts.push(int(r.u2) + " kWh × " + elRate(t.rate[1]));
+      if (r.u3 > 0) parts.push(int(r.u3) + " kWh × " + elRate(t.rate[2]));
+      if (r.uS > 0) parts.push(int(r.uS) + " kWh × " + elRate(t.superRate) + " super-user");
+      var detail = parts.join(" + ");
+      var nextRate = elNextRate(r);
+      var marginal = elUnitCost(nextRate, fuel);
+      var marginalTier = (r.superOn && usage >= 1000) ? "super-user" : ("tier " + (usage < r.b1 ? 1 : (usage < r.b2 ? 2 : 3)));
+
+      setText("el-bill", elWon(r.total));
+      setText("el-bill-sub", "a month for " + int(usage) + " kWh · tier " + r.tier + (r.uS > 0 ? " + super-user" : "") + " · " + elPlanName(plan));
+      setText("el-base", elWon(r.base));
+      setText("el-energy", elWon(r.energy));
+      setText("el-energy-detail", detail);
+      setText("el-climate", elWon(r.climate) + " (" + int(usage) + " kWh × ₩" + EL_CLIMATE.toFixed(1) + ")");
+      setText("el-fuelcost", elWon(r.fuelCost) + " (" + int(usage) + " kWh × " + elSignedRate(fuel) + ")");
+      setText("el-subtotal", elWon(r.subtotal));
+      setText("el-vat", elWon(r.vat));
+      setText("el-fund", elWon(r.fund));
+      setText("el-perkwh", elWon(perKwh, 1) + " per kWh all in");
+      setText("el-marginal", elWon(marginal, 1) + " — the next kWh in " + marginalTier);
+
+      var note = "";
+      if (r.uS > 0) {
+        note += "The " + int(r.uS) + " kWh above 1,000 are charged at the super-user rate of " + elRate(t.superRate) + " a kWh. ";
+      }
+      note += "At " + int(usage) + " kWh on the " + elPlanName(plan) + " tariff in " + elSeasonName(season) +
+        ", the base fee is " + elWon(r.base) + " (tier " + r.tier + ") and the energy charge is " + elWon(r.energy) + " — " + detail + ". " +
+        "Climate (₩" + EL_CLIMATE.toFixed(1) + ") and fuel (" + elSignedRate(fuel) + ") add " + elWon(r.climate) + " + " + elWon(r.fuelCost) +
+        ", giving a subtotal of " + elWon(r.subtotal) + ". " +
+        "10% VAT of " + elWon(r.vat) + " and the 2.7% industry fund of " + elWon(r.fund) + " make the bill " + elWon(r.total) +
+        " — " + elWon(perKwh, 1) + " per kWh.";
+      if (r.minApplied && !(usage <= 0)) {
+        note += " The ₩1,000 minimum monthly charge lifts the subtotal to ₩1,000.";
+      }
+      setText("el-note", note);
+    };
+
+    /* --- 16b. What the next kWh costs and where the steps are --- */
+    var elBoundary = function () {
+      var usage = elUsage();
+      var plan = elPlan();
+      var season = elSeason();
+      var fuel = elFuel();
+      var r = elCalc(usage, plan, season, fuel);
+      var t = EL_RATES[plan];
+      var idsV = ["el-boundary-value", "el-boundary-sub", "el-boundary-note"];
+
+      if (usage <= 0) {
+        setText("el-boundary-value", "–");
+        setText("el-boundary-sub", "Enter the monthly usage in kWh above");
+        setText("el-boundary-note", "The base fee is ₩" + t.base[0] + " on " + (plan === "high" ? "high" : "low") + " voltage and the first " + r.b1 + " kWh are charged " + elRate(t.rate[0]) + " a kWh" + (season === "summer" ? " (300 kWh in July–August)" : "") + ".");
+        return;
+      }
+
+      var nextB = null, targetTier = 0;
+      if (r.tier === 1) { nextB = r.b1; targetTier = 2; }
+      else if (r.tier === 2) { nextB = r.b2; targetTier = 3; }
+      else if (r.superOn && usage <= 1000) { nextB = 1000; targetTier = 4; }
+
+      var lowerB = r.tier === 1 ? 0 : (r.tier === 2 ? r.b1 : r.b2);
+      var tierRate = r.tier === 3 && r.superOn && usage >= 1000 ? t.superRate : t.rate[r.tier - 1];
+
+      if (nextB === null) {
+        if (r.superOn && usage >= 1000) {
+          setText("el-boundary-value", "In the super-user band — every kWh above 1,000 kWh");
+        } else {
+          setText("el-boundary-value", "Tier 3 — no further step");
+        }
+      } else {
+        var dist = nextB - usage;
+        var label = targetTier === 2 ? "step into tier 2" : (targetTier === 3 ? "step into tier 3" : "super-user threshold");
+        if (dist <= 0) {
+          setText("el-boundary-value", "At the " + int(nextB) + " kWh " + label + " — the next kWh crosses it");
+        } else {
+          setText("el-boundary-value", int(dist) + " kWh below the " + int(nextB) + " kWh " + label);
+        }
+      }
+
+      if (r.tier === 1) {
+        setText("el-boundary-sub", "Staying at or under " + int(r.b1) + " kWh keeps the base fee at " + elWon(t.base[0]) + " and the rate at " + elRate(t.rate[0]) + " a kWh.");
+      } else {
+        var lowBill = elCalc(lowerB, plan, season, fuel).total;
+        setText("el-boundary-sub", "Dropping back to " + int(lowerB) + " kWh saves " + elWon(r.total - lowBill) + " (that bill would be " + elWon(lowBill) + ").");
+      }
+
+      if (nextB !== null && targetTier <= 3) {
+        var jump = elCalc(nextB + 1, plan, season, fuel).total - elCalc(nextB, plan, season, fuel).total;
+        setText("el-boundary-note", "Crossing " + int(nextB) + " kWh adds " + elWon(jump) + " to that single extra kWh, because the base fee steps from " + elWon(t.base[targetTier - 2]) + " to " + elWon(t.base[targetTier - 1]) + " and the rate from " + elRate(t.rate[targetTier - 2]) + " to " + elRate(t.rate[targetTier - 1]) + ". A kWh in tier " + r.tier + " costs " + elWon(elUnitCost(tierRate, fuel), 1) + " all in (rate + climate + fuel + VAT + fund).");
+      } else if (nextB !== null && targetTier === 4) {
+        setText("el-boundary-note", "Crossing 1,000 kWh moves every extra kWh to the super-user rate of " + elRate(t.superRate) + " — " + elWon(elUnitCost(t.superRate, fuel), 1) + " with climate, fuel, VAT and the fund. A kWh in tier 3 costs " + elWon(elUnitCost(t.rate[2], fuel), 1) + " all in.");
+      } else if (r.superOn && usage >= 1000) {
+        setText("el-boundary-note", "The super-user rate of " + elRate(t.superRate) + " applies to every kWh above 1,000 in summer (Jul–Aug) and winter (Dec–Feb): " + elWon(elUnitCost(t.superRate, fuel), 1) + " all in with climate, fuel, VAT and the fund.");
+      } else {
+        setText("el-boundary-note", "Every extra kWh is charged at " + elRate(t.rate[2]) + " plus ₩" + EL_CLIMATE.toFixed(1) + " climate and " + elSignedRate(fuel) + " fuel — " + elWon(elUnitCost(t.rate[2], fuel), 1) + " with VAT and the fund. Super-user rates apply only above 1,000 kWh in summer (Jul–Aug) and winter (Dec–Feb).");
+      }
+    };
+
+    /* --- 16c. What an appliance adds --- */
+    var elAppliance = function () {
+      var watt = Math.max(0, num($("el-appl-watt"), 0));
+      var hours = Math.max(0, Math.min(24, num($("el-appl-hours"), 0)));
+      var days = Math.max(0, Math.min(31, num($("el-appl-days"), 0)));
+      var kwh = watt * hours * days / 1000;
+      var usage = elUsage();
+      var plan = elPlan();
+      var season = elSeason();
+      var fuel = elFuel();
+
+      var ids = ["el-appl-kwh", "el-appl-cost", "el-appl-year"];
+      if (!(kwh > 0)) {
+        for (var z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("el-appl-note", "Enter the appliance's power in watts, how long it runs a day and how many days a month — kWh a month = watts × hours a day × days ÷ 1,000.");
+        return;
+      }
+      var r0 = elCalc(usage, plan, season, fuel);
+      var r1 = elCalc(usage + kwh, plan, season, fuel);
+      var cost = r1.total - r0.total;
+      var simple = kwh * elUnitCost(elNextRate(r0), fuel);
+
+      setText("el-appl-kwh", int(kwh) + " kWh a month");
+      setText("el-appl-cost", elWon(cost) + " a month");
+      setText("el-appl-year", elWon(cost * 12) + " a year");
+
+      var note = int(watt) + " W for " + elFmt(hours, hours % 1 ? 1 : 0) + " hours a day over " + elFmt(days, days % 1 ? 1 : 0) + " days is " + int(kwh) + " kWh a month. ";
+      if (usage <= 0) {
+        note += "That is " + elWon(cost) + " a month on its own — " + elWon(cost / kwh, 1) + " per kWh with VAT and the fund.";
+      } else {
+        note += "On top of your " + int(usage) + " kWh it lifts the bill from " + elWon(r0.total) + " to " + elWon(r1.total) + " — " + elWon(cost) + " more, or " + elWon(cost / kwh, 1) + " per kWh. ";
+        note += "At your tier-" + r0.tier + " rate it would be " + elWon(elUnitCost(elNextRate(r0), fuel), 1) + " a kWh (" + elWon(simple) + ")";
+        var marks = [r0.b1, r0.b2];
+        if (r0.superOn) marks.push(1000);
+        var crossed = 0;
+        for (var m = 0; m < marks.length; m++) {
+          if (usage <= marks[m] && usage + kwh > marks[m]) crossed = marks[m];
+        }
+        if (crossed && cost > simple + 500) {
+          note += ", but the extra load crosses the " + int(crossed) + " kWh step, so it costs more.";
+        } else {
+          note += ".";
+        }
+      }
+      setText("el-appl-note", note);
+    };
+
+    /* --- 16d. The bill at eight usages --- */
+    var elTable = function () {
+      var plan = elPlan();
+      var season = elSeason();
+      var fuel = elFuel();
+      var usage = elUsage();
+      var rows = [100, 200, 300, 400, 500, 600, 800, 1000];
+      var body = $("el-table-body");
+      var html = "";
+      var curAt = null;
+      for (var k = 0; k < rows.length; k++) {
+        var rr = elCalc(rows[k], plan, season, fuel);
+        if (curAt === null && usage <= rows[k]) curAt = k;
+        html += "<tr><td>" + int(rows[k]) + "</td><td>" + elWon(rr.base) + "</td><td>" + elWon(rr.energy) + "</td><td>" + elWon(rr.climate + rr.fuelCost) + "</td><td>" + elWon(rr.subtotal) + "</td><td>" + elWon(rr.vat + rr.fund) + "</td><td><strong>" + elWon(rr.total) + "</strong></td><td>" + elWon(rr.total / rows[k], 1) + "</td></tr>";
+      }
+      if (body) body.innerHTML = html;
+      setText("el-table-sub", (plan === "high" ? "Household high voltage" : "Household low voltage") + " · " + elSeasonName(season) + " · fuel adjustment " + elSignedRate(fuel) + "/kWh · VAT and fund included");
+
+      if (usage <= 0) {
+        setText("el-table-note", "Enter the monthly usage above to see where it sits in this table.");
+        return;
+      }
+      var r = elCalc(usage, plan, season, fuel);
+      if (curAt === null) {
+        setText("el-table-note", "Your " + int(usage) + " kWh gives " + elWon(r.total) + " — above the 1,000 kWh row (" + elWon(elCalc(1000, plan, season, fuel).total) + ").");
+      } else if (usage === rows[curAt]) {
+        setText("el-table-note", "Your " + int(usage) + " kWh gives " + elWon(r.total) + " — the " + int(rows[curAt]) + " kWh row of the table.");
+      } else if (curAt === 0) {
+        setText("el-table-note", "Your " + int(usage) + " kWh gives " + elWon(r.total) + " — below the 100 kWh row (" + elWon(elCalc(100, plan, season, fuel).total) + ").");
+      } else {
+        var lo = rows[curAt - 1], hi = rows[curAt];
+        setText("el-table-note", "Your " + int(usage) + " kWh gives " + elWon(r.total) + " — between the " + int(lo) + " kWh row (" + elWon(elCalc(lo, plan, season, fuel).total) + ") and the " + int(hi) + " kWh row (" + elWon(elCalc(hi, plan, season, fuel).total) + ").");
+      }
+    };
+
+    var elRefresh = function () {
+      elUpdate();
+      elBoundary();
+      elAppliance();
+      elTable();
+    };
+
+    onInput(["el-usage", "el-fuel", "el-plan-low", "el-plan-high", "el-season-normal", "el-season-summer", "el-season-winter",
+      "el-appl-watt", "el-appl-hours", "el-appl-days"], elRefresh);
+  }
 })();

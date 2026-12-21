@@ -153,6 +153,7 @@ def main():
         "ln": "korea-loan-calculator/index.html",
         "dv": "dividend-yield-calculator/index.html",
         "be": "break-even-calculator/index.html",
+        "el": "korea-electricity-bill-calculator/index.html",
     }
     for prefix, rel_path in groups.items():
         page = pages.get(os.path.join(ROOT, rel_path))
