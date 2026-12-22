@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea acquisition tax calculator (취득세 계산기) — 지방교육세 · 농어촌특별세 · 생애최초</title>
+<meta name="description" content="Work out the Korean acquisition tax (취득세) on a home purchase: the 1-home 1–3% rate with the 6억–9억 formula, the 8% and 12% heavy rates for a second or third home in a 조정대상지역, the 지방교육세 and 농어촌특별세 above 85㎡, and the 생애최초 first-time buyer relief (200만원 or 300만원 cap).">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/korea-acquisition-tax-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Korea acquisition tax calculator (취득세 계산기) — 주택 취득세·지방교육세·농어촌특별세">
+<meta property="og:description" content="A ₩700,000,000 first home is charged 1.6667%: ₩11,666,900 acquisition tax plus ₩1,166,690 local education tax = ₩12,833,590 (₩1,400,000 more over 85㎡). A second home in 조정대상지역 is 8% — ₩58,800,000. The 생애최초 relief takes up to ₩2,000,000 (₩3,000,000) off.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/korea-acquisition-tax-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea acquisition tax calculator (취득세 계산기)">
+<meta name="twitter:description" content="The acquisition tax on a Korean home: 1–3% for one home, 8% and 12% heavy rates for more homes in a 조정대상지역, 지방교육세, 농어촌특별세 over 85㎡, and the 생애최초 first-time buyer relief.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261222a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Acquisition Tax Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/korea-acquisition-tax-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Work out the acquisition tax (취득세) on a home purchase in Korea: the 1-home 1–3% rate and the 6억–9억 formula, the 8% and 12% heavy rates for a second, third or fourth home in a 조정대상지역, the 지방교육세 (local education tax) and the 농어촌특별세 (rural special tax) above 85㎡, and the 생애최초 first-time buyer relief with its 200만원 and 300만원 caps.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much is the acquisition tax on a ₩700,000,000 home in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "For a first home bought alone, a ₩700,000,000 home sits between ₩600 million and ₩900 million, so the rate is (700,000,000 × 2 ÷ 300,000,000 − 3) × 1/100 = 1.6667%. Acquisition tax is ₩11,666,900 and the local education tax (지방교육세) is 10% of that, ₩1,166,690, making ₩12,833,590 — 1.83% of the price. Above 85㎡ of exclusive area a rural special tax (농어촌특별세) of 0.2% adds ₩1,400,000 for ₩14,233,590." }
+    },
+    {
+      "@type": "Question",
+      "name": "When is the 8% or 12% heavy acquisition tax charged?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Under 지방세법 제13조의2, an individual pays 8% on a second home bought in a 조정대상지역 (unless it is a temporary second home, old home sold within 3 years — 2 years if both are in a 조정대상지역), 12% on a third or further home in a 조정대상지역, 8% on a third home outside it, and 12% on a fourth or further home anywhere. A corporation pays 12% on any home. Above 85㎡ the rural special tax on a heavy rate is 0.6% (8%) or 1.0% (12%) and the local education tax is 0.4%." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I pay 농어촌특별세 on a Korean home?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Only above the national housing size of 85㎡ of exclusive area (100㎡ in an 읍·면 outside the capital region). On the 1–3% rate it is 0.2% of the price; on the 8% heavy rate 0.6%; on 12% it is 1.0%. At 85㎡ or less it is not charged." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the 생애최초 first-time buyer acquisition tax relief in 2026?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Under 지방세특례제한법 제36조의3 (in force through 31 December 2028), a Korean citizen who has never owned a home, nor has their spouse, and who buys a home of ₩1.2 billion or less to live in pays acquisition tax reduced by up to ₩2,000,000 — up to ₩3,000,000 for a home of 60㎡ or less and ₩300 million or less (₩600 million in the capital region) that is 공동주택 other than an apartment, a 도시형 생활주택 or a qualifying 다가구 house, or any home in an 인구감소지역. Where the tax is at or below the cap it is waived in full and the local education tax with it; the relief ratio also reduces the local education tax. Sell, gift or rent the home within 3 years and the relief is clawed back. The heavy rate is not applied." }
+    },
+    {
+      "@type": "Question",
+      "name": "When must Korean acquisition tax be filed and paid?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Within 60 days of the acquisition date — for a purchase, the day the balance was paid or the registration date, whichever is earlier — and before registration if registration comes first (지방세법 제20조). File and pay at 위택스 or the 시·군·구 tax office. Missing the deadline adds a 20% penalty for not filing and 0.022% a day for late payment." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the 85㎡ limit exclusive area or supply area?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Exclusive area (전용면적) — the area inside the walls of the home, not the 공급면적 that adds the shared corridors and stairs. The line is 85㎡ (the national housing size), but a house built in an 읍 or 면 outside the capital region where the land is not a 도시지역 uses 100㎡." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Acquisition tax</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Korea acquisition tax calculator</h1>
+      <p class="lead">The one-off tax on buying a home in Korea (취득세), with everything that is charged beside it: the <strong>지방교육세</strong> (local education tax) and the <strong>농어촌특별세</strong> (rural special tax, above 85㎡). Put in the <strong>price</strong>, how many <strong>homes your household will own</strong> after the purchase and whether the home is in a <strong>조정대상지역</strong>: a first home of <strong>₩700,000,000</strong> is charged <strong>1.6667%</strong> — ₩11,666,900 + ₩1,166,690 = <strong>₩12,833,590</strong> — while a second home in a 조정대상지역 is <strong>8%</strong>, ₩58,800,000. Below: the bill, the <strong>생애최초</strong> first-time buyer relief, the heavy-rate comparison table and the rate for every price from 3억 to 15억.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="at-calc" class="tool" aria-label="Acquisition tax on a Korean home purchase">
+      <div class="panel">
+        <div class="field">
+          <label for="at-price">Purchase price (취득가액, in 만원)</label>
+          <input type="number" id="at-price" value="70000" min="0" step="1000" inputmode="numeric">
+          <span class="hint">The price actually paid, in 만원 (10,000 KRW): ₩700,000,000 is 70,000. This is 취득당시가액 — the price plus costs paid to the seller or a third party before acquisition; the buyer's brokerage fee and loan interest are not included.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="at-houses-label">Homes your household owns after this purchase (취득 후 주택 수)</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="at-houses-label">
+            <input type="radio" name="at-houses" id="at-houses-1" value="1" checked>
+            <label for="at-houses-1">1</label>
+            <input type="radio" name="at-houses" id="at-houses-2" value="2">
+            <label for="at-houses-2">2</label>
+            <input type="radio" name="at-houses" id="at-houses-3" value="3">
+            <label for="at-houses-3">3</label>
+            <input type="radio" name="at-houses" id="at-houses-4" value="4">
+            <label for="at-houses-4">4+</label>
+          </div>
+          <span class="hint">Count the home you are buying plus every 주택, 분양권, 입주권 and 주거용 오피스텔 owned by you and your spouse (1세대 기준). A home whose 시가표준액 is ₩100 million or less (₩200 million outside the capital region) is not counted, and several other exceptions exist.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="at-region-label">Is the home in a 조정대상지역? (regulated area)</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="at-region-label">
+            <input type="radio" name="at-region" id="at-region-reg" value="reg" checked>
+            <label for="at-region-reg">Yes 조정대상지역</label>
+            <input type="radio" name="at-region" id="at-region-other" value="other">
+            <label for="at-region-other">No</label>
+          </div>
+          <span class="hint">As of 18 December 2026: all 25 districts of Seoul and 15 places in Gyeonggi — 과천, 광명, 하남, 의왕, 구리, 수원 장안·팔달·영통, 성남 수정·중원·분당, 안양 동안, 용인 수지·기흥, 화성 동탄. Being in a 조정대상지역 only changes the tax when the household ends up with 2 or more homes.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="at-owner-label">Buyer</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="at-owner-label">
+            <input type="radio" name="at-owner" id="at-owner-person" value="person" checked>
+            <label for="at-owner-person">Individual 개인</label>
+            <input type="radio" name="at-owner" id="at-owner-corp" value="corp">
+            <label for="at-owner-corp">Corporation 법인</label>
+          </div>
+          <span class="hint">A corporation (법인) pays the 12% heavy rate on any home it buys, whatever else it owns.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="at-area-label">Exclusive area (전용면적)</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="at-area-label">
+            <input type="radio" name="at-area" id="at-area-le" value="le" checked>
+            <label for="at-area-le">85㎡ or less</label>
+            <input type="radio" name="at-area" id="at-area-gt" value="gt">
+            <label for="at-area-gt">Over 85㎡</label>
+          </div>
+          <span class="hint">전용면적, not 공급면적. Over 85㎡ (the national housing size) adds 농어촌특별세: 0.2% on the 1–3% rate, 0.6% at 8%, 1.0% at 12%. In an 읍·면 outside the capital region that is not a 도시지역, the line is 100㎡.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="at-temp-label">Temporary second home (일시적 2주택)?</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="at-temp-label">
+            <input type="radio" name="at-temp" id="at-temp-no" value="no" checked>
+            <label for="at-temp-no">No</label>
+            <input type="radio" name="at-temp" id="at-temp-yes" value="yes">
+            <label for="at-temp-yes">Yes</label>
+          </div>
+          <span class="hint">Moving, study or a new job while still owning the old home: if the old home is sold within 3 years (2 years if both homes are in a 조정대상지역), the second home keeps the 1-home rate instead of 8%. It only matters for a 2nd home in a 조정대상지역.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Total acquisition tax to pay</span>
+          <div class="value" id="at-total">₩12,833,590</div>
+          <span class="sub" id="at-total-sub">1 home · 조정대상지역 · 85㎡ or less · 1.6667%</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Acquisition tax rate (취득세율)</span><span class="v" id="at-rate">1.6667%</span></li>
+          <li><span class="k">Acquisition tax (취득세)</span><span class="v" id="at-acq">₩11,666,900</span></li>
+          <li><span class="k">Local education tax (지방교육세)</span><span class="v" id="at-edu">₩1,166,690</span></li>
+          <li><span class="k">Rural special tax (농어촌특별세)</span><span class="v" id="at-rural">₩0 (not charged — 85㎡ or less)</span></li>
+          <li><span class="k">Effective rate</span><span class="v" id="at-eff">1.83% of the price</span></li>
+          <li><span class="k">File and pay</span><span class="v">within 60 days of 취득일 (before registration if earlier)</span></li>
+        </ul>
+        <div class="note" id="at-note">At ₩700,000,000 a first home sits between ₩600 million and ₩900 million, so the rate is (700,000,000 × 2 ÷ 300,000,000 − 3) × 1/100 = 1.6667%, rounded to four decimal places. Acquisition tax is ₩11,666,900 and the local education tax is 10% of that, ₩1,166,690. Up to 85㎡ the rural special tax is not charged. The total is ₩12,833,590 — 1.83% of the price.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="at-first-sec" class="tool" aria-label="생애최초 first-time buyer relief">
+      <div class="panel">
+        <div class="field">
+          <span class="label" id="at-first-label">생애최초 first-time buyer relief (uses the price and area above)</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="at-first-label">
+            <input type="radio" name="at-first" id="at-first-200" value="200" checked>
+            <label for="at-first-200">Cap 200만원 (general)</label>
+            <input type="radio" name="at-first" id="at-first-300" value="300">
+            <label for="at-first-300">Cap 300만원 (small · 인구감소지역)</label>
+          </div>
+          <span class="hint">The relief is applied to the 1-home rate (중과세율 is not applied) for a home of ₩1.2 billion or less, bought by a Korean citizen who (with their spouse) has never owned a home, to live in. The 300만원 cap applies to a 공동주택 other than an apartment that is 60㎡ or less and ₩300 million or less (₩600 million in the capital region), a 도시형 생활주택 or qualifying 다가구 house of the same size and price, or any home in an 인구감소지역.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Total after the 생애최초 relief</span>
+          <div class="value" id="at-first-total">₩10,633,590</div>
+          <span class="sub" id="at-first-total-sub">₩700,000,000 · cap ₩2,000,000 · 1-home rate 1.6667%</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Relief cap</span><span class="v" id="at-first-cap">₩2,000,000 (general home)</span></li>
+          <li><span class="k">Acquisition tax before relief</span><span class="v" id="at-first-acq">₩11,666,900</span></li>
+          <li><span class="k">Relief on acquisition tax</span><span class="v" id="at-first-relief">−₩2,000,000</span></li>
+          <li><span class="k">Acquisition tax after relief</span><span class="v" id="at-first-acq-after">₩9,666,900</span></li>
+          <li><span class="k">Local education tax after relief</span><span class="v" id="at-first-edu">₩966,690 (₩1,166,690 less ₩200,000)</span></li>
+          <li><span class="k">Rural special tax</span><span class="v" id="at-first-rural">₩0 (85㎡ or less)</span></li>
+          <li><span class="k">Saved</span><span class="v" id="at-first-saved">₩2,200,000</span></li>
+        </ul>
+        <div class="note" id="at-first-note">At ₩700,000,000 the 1-home acquisition tax is ₩11,666,900; the relief is the smaller of that and the ₩2,000,000 cap, so ₩2,000,000 comes off the acquisition tax and the same ratio (17.14%) comes off the ₩1,166,690 local education tax — ₩200,000. Up to 85㎡ the rural special tax is not charged. The total falls from ₩12,833,590 to ₩10,633,590.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="Acquisition tax by household homes and area">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">The same home, by number of homes and area</span>
+          <div class="value" style="font-size:1.15rem">1 home to 4 or more</div>
+          <span class="sub" id="at-compare-sub">Individual · ₩700,000,000 · 85㎡ or less · no relief · no temporary-2-home exception</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Homes after purchase</th><th>조정대상지역: rate</th><th>조정대상지역: total</th><th>Outside: rate</th><th>Outside: total</th></tr>
+            </thead>
+            <tbody id="at-compare-body">
+              <tr><td>1 home</td><td>1.6667%</td><td><strong>₩12,833,590</strong></td><td>1.6667%</td><td><strong>₩12,833,590</strong></td></tr>
+              <tr><td>2 homes</td><td>8%</td><td><strong>₩58,800,000</strong></td><td>1.6667%</td><td><strong>₩12,833,590</strong></td></tr>
+              <tr><td>3 homes</td><td>12%</td><td><strong>₩86,800,000</strong></td><td>8%</td><td><strong>₩58,800,000</strong></td></tr>
+              <tr><td>4+ homes</td><td>12%</td><td><strong>₩86,800,000</strong></td><td>12%</td><td><strong>₩86,800,000</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" id="at-compare-note">At ₩700,000,000 a first home costs ₩12,833,590 in either area. A second home in a 조정대상지역 is 8% — ₩58,800,000 — while outside it stays at the 1-home rate; a third home is ₩86,800,000 inside and ₩58,800,000 outside, and a fourth home or a corporation pays 12% anywhere. Above 85㎡ each row also carries 농어촌특별세: 0.2% on the 1–3% rate, 0.6% at 8% and 1.0% at 12%.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="Acquisition tax at nine prices, one home">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">One home, by price</span>
+          <div class="value" style="font-size:1.15rem">3억 to 15억</div>
+          <span class="sub" id="at-price-sub">Individual · 1 home · no relief · local education tax included · the over-85㎡ column adds 농어촌특별세 0.2%</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Price</th><th>Rate</th><th>Acquisition tax</th><th>Local education tax</th><th>Total (85㎡ or less)</th><th>Total (over 85㎡)</th></tr>
+            </thead>
+            <tbody id="at-price-body">
+              <tr><td>3억</td><td>1%</td><td>₩3,000,000</td><td>₩300,000</td><td><strong>₩3,300,000</strong></td><td>₩3,900,000</td></tr>
+              <tr><td>5억</td><td>1%</td><td>₩5,000,000</td><td>₩500,000</td><td><strong>₩5,500,000</strong></td><td>₩6,500,000</td></tr>
+              <tr><td>6억</td><td>1%</td><td>₩6,000,000</td><td>₩600,000</td><td><strong>₩6,600,000</strong></td><td>₩7,800,000</td></tr>
+              <tr><td>7억</td><td>1.6667%</td><td>₩11,666,900</td><td>₩1,166,690</td><td><strong>₩12,833,590</strong></td><td>₩14,233,590</td></tr>
+              <tr><td>8억</td><td>2.3333%</td><td>₩18,666,400</td><td>₩1,866,640</td><td><strong>₩20,533,040</strong></td><td>₩22,133,040</td></tr>
+              <tr><td>9억</td><td>3%</td><td>₩27,000,000</td><td>₩2,700,000</td><td><strong>₩29,700,000</strong></td><td>₩31,500,000</td></tr>
+              <tr><td>10억</td><td>3%</td><td>₩30,000,000</td><td>₩3,000,000</td><td><strong>₩33,000,000</strong></td><td>₩35,000,000</td></tr>
+              <tr><td>12억</td><td>3%</td><td>₩36,000,000</td><td>₩3,600,000</td><td><strong>₩39,600,000</strong></td><td>₩42,000,000</td></tr>
+              <tr><td>15억</td><td>3%</td><td>₩45,000,000</td><td>₩4,500,000</td><td><strong>₩49,500,000</strong></td><td>₩52,500,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" id="at-price-note">Your ₩700,000,000 is the 7억 row: ₩12,833,590 at 85㎡ or less and ₩14,233,590 above 85㎡.</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>How the Korean acquisition tax is worked out</h2>
+    <p>When you buy a home in Korea, the one-off tax on the purchase is 취득세 plus two surtaxes charged with it: <strong>지방교육세</strong> (local education tax) and, above 85㎡ of exclusive area, <strong>농어촌특별세</strong> (rural special tax). The rate depends on the price and on how many homes the household (1세대 — you, your spouse and your children) will own after the purchase, and on whether the home is in a 조정대상지역.</p>
+    <ol>
+      <li><strong>Acquisition tax (취득세)</strong> — 지방세법 제11조제1항제8호: for an individual buying a home the rate is 1% up to ₩600 million, 3% above ₩900 million, and between the two a formula: (취득가액 × 2 ÷ 300,000,000 − 3) × 1/100, rounded to four decimal places. The formula makes one rate for the whole price — ₩700 million is 1.6667% of ₩700 million, not 1% up to ₩600 million plus a higher slice.</li>
+      <li><strong>Heavy rate (중과)</strong> — 지방세법 제13조의2: a second home in a 조정대상지역 is 8% (4% standard + 2% × 200%), a third or further home in a 조정대상지역 and a fourth or further home anywhere is 12% (4% + 2% × 400%), a third home outside a 조정대상지역 is 8%, and a corporation pays 12% on any home. A <em>temporary</em> second home is excluded from the 8% and keeps the 1–3% rate.</li>
+      <li><strong>Local education tax (지방교육세)</strong> — 지방세법 제151조: on the 1–3% rate it is the rate halved and multiplied by 20%, which comes to 10% of the acquisition tax (0.1–0.3% of the price). When the heavy rate applies it is a fixed 0.4% of the price.</li>
+      <li><strong>Rural special tax (농어촌특별세)</strong> — 농어촌특별세법 제4조·제5조: only above 85㎡ of exclusive area. On the 1–3% rate it is 0.2% of the price; on the 8% heavy rate 0.6%; on 12% it is 1.0%. Up to 85㎡ it is not charged.</li>
+      <li><strong>Rounding</strong> — each tax is cut to 10 won (지방회계법 제55조); the figures here do the same.</li>
+    </ol>
+
+    <h2>The rate by number of homes and area</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Homes after purchase</th><th>조정대상지역</th><th>Outside</th><th>지방교육세</th><th>농어촌특별세 over 85㎡</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 home</td><td>1–3%</td><td>1–3%</td><td>10% of the acquisition tax</td><td>0.2%</td></tr>
+          <tr><td>2 homes</td><td>8% (일시적 2주택 제외)</td><td>1–3%</td><td>0.4% at 8% · 10% at 1–3%</td><td>0.6% at 8% · 0.2% at 1–3%</td></tr>
+          <tr><td>3 homes</td><td>12%</td><td>8%</td><td>0.4%</td><td>1.0% at 12% · 0.6% at 8%</td></tr>
+          <tr><td>4 homes or more</td><td>12%</td><td>12%</td><td>0.4%</td><td>1.0%</td></tr>
+          <tr><td>Corporation (법인)</td><td>12%</td><td>12%</td><td>0.4%</td><td>1.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The all-in rate is therefore 1.1% (1% + 0.1%) for a first home of ₩600 million or less up to 85㎡, 1.3% over 85㎡, 3.3% and 3.5% for a first home over ₩900 million, 8.4% and 9.0% at 8%, and 12.4% and 13.4% at 12%.</p>
+
+    <h2>What counts toward the number of homes</h2>
+    <ul>
+      <li><strong>Household (1세대)</strong> — you and your spouse on the resident register, plus children under 30 living with you; a household member owning a home counts as owning it (지방세법 시행령 제28조의4).</li>
+      <li><strong>What is counted</strong> — houses, 조합원입주권 (redevelopment rights), 주택분양권 (the right to an unbuilt home) and 주거용 오피스텔 taxed as a home (지방세법 제13조의3).</li>
+      <li><strong>What is left out</strong> — a house with a 시가표준액 of ₩100 million or less (₩200 million outside the capital region, outside a 정비구역), a house inherited and held for less than 5 years, a newly built home of 60㎡ or less and ₩300 million or less (₩600 million in the capital region) bought between 10 January 2024 and 31 December 2027, and several others (시행령 제28조의2·제28조의4).</li>
+      <li><strong>Temporary second home (일시적 2주택)</strong> — one home already owned, a second bought to live in because of a move, study or job, and the old home sold within 3 years (2 years if both homes are in a 조정대상지역; the period was cut from 3 years to 2 on 1 October 2026). The second home keeps the 1–3% rate; miss the deadline and the difference is collected with penalty (시행령 제28조의5).</li>
+    </ul>
+
+    <h2>Worked example: ₩700,000,000, one home</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Line</th><th>How it is worked out</th><th>Amount</th></tr></thead>
+        <tbody>
+          <tr><td>Rate</td><td>(700,000,000 × 2 ÷ 300,000,000 − 3) × 1/100 = 1.6667%</td><td>1.6667%</td></tr>
+          <tr><td>Acquisition tax</td><td>₩700,000,000 × 1.6667%</td><td>₩11,666,900</td></tr>
+          <tr><td>Local education tax</td><td>₩11,666,900 × 10%</td><td>₩1,166,690</td></tr>
+          <tr><td>Rural special tax</td><td>85㎡ or less — not charged</td><td>₩0</td></tr>
+          <tr><td><strong>Total</strong></td><td>11,666,900 + 1,166,690</td><td><strong>₩12,833,590</strong></td></tr>
+          <tr><td>If over 85㎡</td><td>+ ₩700,000,000 × 0.2%</td><td>+₩1,400,000 → ₩14,233,590</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>With the <strong>생애최초</strong> relief (cap ₩2,000,000): acquisition tax ₩11,666,900 − ₩2,000,000 = ₩9,666,900; the local education tax falls by the same ratio, ₩1,166,690 − ₩200,000 = ₩966,690; total <strong>₩10,633,590</strong> — ₩2,200,000 less. A second home in a 조정대상지역 at the same price: 8% × ₩700,000,000 = ₩56,000,000, plus 0.4% 지방교육세 ₩2,800,000 = <strong>₩58,800,000</strong> (₩63,000,000 over 85㎡ with 0.6% 농어촌특별세).</p>
+
+    <h2>The 생애최초 first-time buyer relief (2026)</h2>
+    <p>지방세특례제한법 제36조의3, in force for homes acquired up to 31 December 2028. A Korean citizen who, together with their spouse, has never owned a home, buys a home of <strong>₩1.2 billion or less</strong> through a sale to live in it (not a minor, not a 부담부증여) gets:</p>
+    <ul>
+      <li><strong>₩2,000,000 cap</strong> — the general case, including apartments.</li>
+      <li><strong>₩3,000,000 cap</strong> — a 공동주택 other than an apartment (연립·다세대) of 60㎡ or less and ₩300 million or less (₩600 million in the capital region); a 도시형 생활주택 of the same size and price; the qualifying 전용 60㎡ or less part of a 다가구 house of that price; or any home in an <strong>인구감소지역</strong>.</li>
+      <li>If the calculated acquisition tax is at or below the cap it is waived in full, and the local education tax with it. Above the cap, the cap is subtracted and the local education tax is reduced by the same relief ratio.</li>
+      <li>The heavy rate (제13조의2) is not applied to a home bought with this relief; a joint purchase shares one cap.</li>
+      <li>Above 85㎡, 농어촌특별세 is charged on 20% of the amount relieved as well as on the 0.2% purchase part.</li>
+      <li><strong>Clawback</strong> — sell, gift (except to a spouse) or use it for another purpose including renting within 3 years of acquisition and the relief is collected back. From 1 January 2026 the old conditions — moving in within 3 months and not buying another home within 3 months — were removed.</li>
+    </ul>
+
+    <h2>조정대상지역 in December 2026</h2>
+    <p>All 25 districts of Seoul and 15 places in Gyeonggi: 과천, 광명, 하남, 의왕, 구리, 수원 장안·팔달·영통, 성남 수정·중원·분당, 안양 동안, 용인 수지·기흥, 화성 동탄. Twelve were designated on 16 October 2025 and 화성 동탄, 용인 기흥 and 구리 on 1 July 2026; on 18 December 2026 the Ministry of Land, Infrastructure and Transport decided to keep the regulated areas in place. Whether a home is in one is decided by the date of acquisition (잔금일 and 등기일, whichever is earlier), not the contract date, unless the contract was signed and the deposit paid before the designation notice. Check the latest 공고 before you rely on it.</p>
+
+    <h2>Filing, paying and penalties</h2>
+    <ul>
+      <li><strong>Deadline</strong> — within 60 days of the acquisition date (지방세법 제20조): for a purchase, the day the balance was paid or the registration date, whichever comes first; if you register earlier, before registration. (Inheritance: 6 months from the end of the month of death; gift: 3 months.)</li>
+      <li><strong>Where</strong> — 위택스 (wetax.go.kr) or the 시·군·구 tax office where the home is.</li>
+      <li><strong>Late</strong> — 20% of the tax for failing to file, 10% for under-reporting, and 0.022% a day for late payment (지방세기본법 제53조–제55조).</li>
+      <li><strong>Who pays</strong> — the buyer who acquires the home; on a joint purchase, each by their share.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> It covers a home bought by sale (유상거래) at the standard rates: 지방세법 제11조·제13조의2·제151조 and 농어촌특별세법 as in force on 22 December 2026. Not included: inheritance (2.8%), gifts (3.5% — 12% for a gift of a ₩300 million+ home in a 조정대상지역), new-build registration (2.8%), the special rates for a house inherited within one household, local 조례 adjustments, the 출산·양육 relief of up to ₩5,000,000, low-price-home and temporary-2-home exceptions other than the switch above, individual exceptions to the home count, and late-filing penalties. Compare the result with the calculation at 위택스 or your 시·군·구 tax office before you file; the notice they issue is final.</p>
+    </div>
+
+    <h2>Questions people ask</h2>
+    <div class="faq">
+      <details>
+        <summary>How much is the acquisition tax on a ₩700,000,000 home in Korea?</summary>
+        <p>As a first home to live in, 1.6667% — acquisition tax ₩11,666,900 and 지방교육세 ₩1,166,690, <strong>₩12,833,590</strong> in total (₩14,233,590 over 85㎡ with 농어촌특별세). A second home in a 조정대상지역 at the same price is 8%, ₩58,800,000.</p>
+      </details>
+      <details>
+        <summary>When is the 8% or 12% heavy rate charged?</summary>
+        <p>A second home in a 조정대상지역 is 8% (a temporary second home excepted); a third home there and a fourth home anywhere are 12%; a third home outside a 조정대상지역 is 8%; a corporation pays 12% on any home. The rate is set by the number of homes the household owns <em>after</em> the purchase, including 분양권, 입주권 and 주거용 오피스텔.</p>
+      </details>
+      <details>
+        <summary>Do I pay 농어촌특별세?</summary>
+        <p>Only above 85㎡ of exclusive area: 0.2% of the price on the 1–3% rate, 0.6% at the 8% heavy rate and 1.0% at 12%. At 85㎡ or less it is not charged. The 85㎡ is 전용면적 (100㎡ in an 읍·면 outside the capital region that is not a 도시지역).</p>
+      </details>
+      <details>
+        <summary>What does the 생애최초 relief take off?</summary>
+        <p>Up to ₩2,000,000 of acquisition tax (₩3,000,000 for a small 공동주택 other than an apartment, 도시형 생활주택, qualifying 다가구 part, or a home in an 인구감소지역) for a home of ₩1.2 billion or less, if neither you nor your spouse has ever owned a home and you will live in it. The same ratio also cuts the 지방교육세, and selling or renting within 3 years claws it back.</p>
+      </details>
+      <details>
+        <summary>When must I file and pay?</summary>
+        <p>Within 60 days of the acquisition date — the day the balance was paid or the registration date, whichever is earlier — at 위택스 or the local 시·군·구 office. Late filing adds 20% and late payment 0.022% a day.</p>
+      </details>
+      <details>
+        <summary>Does the rate depend on the price when I am buying a second home?</summary>
+        <p>No. The 8% and 12% heavy rates are flat percentages of the price; the 6억–9억 formula and the 1%/3% steps only apply to the 1–3% rate (a first home, a second home outside a 조정대상지역, or a temporary second home).</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../korea-loan-calculator/">
+        <h3>Korea loan repayment (대출 이자 계산기)</h3>
+        <p>The monthly payment and total interest on the mortgage that goes with the purchase, under 원리금균등, 원금균등 and 만기일시, and the DSR test.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-jeonse-calculator/">
+        <h3>Jeonse ↔ monthly rent converter (전월세 전환)</h3>
+        <p>Compare the rent of the home you are leaving or buying with the deposit and the conversion rate the law sets.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The 2027 Money Reset Workbook</h3>
+        <p>A household money workbook: a monthly cash-flow plan, the bills you can trim, a savings plan and a snowball-or-avalanche debt payoff plan, with room to write it in. 83 pages, US Letter and A4 PDF.</p>
+        <p class="promo__price">$8.99 · PDF</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/2027-money-reset-workbook" rel="sponsored noopener" target="_blank">Get the workbook →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 22 December 2026 · Rates follow 지방세법 (법률 제21308호, in force 1 July 2026) 제11조·제13조의2·제151조, its 시행령 제28조의2–제28조의5, 농어촌특별세법 제4조·제5조 and 지방세특례제한법 제36조의3 (in force 2 June 2026). Nothing is sent to a server; the calculation runs in your browser.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../aspect-ratio-calculator/">Aspect ratio</a>
+        <a href="../korea-loan-calculator/">Loan repayment</a>
+        <a href="../dividend-yield-calculator/">Dividend yield</a>
+        <a href="../break-even-calculator/">Break-even</a>
+        <a href="../korea-electricity-bill-calculator/">Electricity bill</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261222a"></script>
+<script src="../assets/js/site.js?v=20261222a"></script>
+<script src="../assets/js/tools.js?v=20261222a"></script>
+</body>
+</html>

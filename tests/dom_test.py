@@ -1882,6 +1882,237 @@ def main():
     check("electricity appliance zero watt year", r["applZero"]["ayear"], "–")
     check("electricity appliance zero watt note", r["applZero"]["anote"].startswith("Enter the appliance's power in watts"), True)
 
+    # ---- Korea property acquisition tax (주택 취득세 · 지방교육세 · 농어촌특별세 · 생애최초) ----
+    at_page = os.path.join(ROOT, "korea-acquisition-tax-calculator", "index.html")
+    at_script = """
+    (function () {
+      var out = {};
+      function snap() {
+        return {
+          total: __get('at-total'), sub: __get('at-total-sub'), rate: __get('at-rate'), acq: __get('at-acq'),
+          edu: __get('at-edu'), rural: __get('at-rural'), eff: __get('at-eff'), note: __get('at-note'),
+          ftotal: __get('at-first-total'), fsub: __get('at-first-total-sub'), fcap: __get('at-first-cap'),
+          facq: __get('at-first-acq'), frelief: __get('at-first-relief'), fafter: __get('at-first-acq-after'),
+          fedu: __get('at-first-edu'), frural: __get('at-first-rural'), fsaved: __get('at-first-saved'), fnote: __get('at-first-note'),
+          csub: __get('at-compare-sub'), cnote: __get('at-compare-note'),
+          psub: __get('at-price-sub'), pnote: __get('at-price-note')
+        };
+      }
+      function cmp() { return document.getElementById('at-compare-body').innerHTML; }
+      function ptab() { return document.getElementById('at-price-body').innerHTML; }
+
+      out.base = snap(); out.baseCompare = cmp(); out.basePrice = ptab();
+
+      __checkRadio('at-houses-2');
+      out.twoReg = snap();
+      __checkRadio('at-temp-yes');
+      out.twoRegTemp = snap();
+      __checkRadio('at-temp-no');
+      __checkRadio('at-region-other');
+      out.twoOther = snap();
+      __checkRadio('at-houses-3');
+      __checkRadio('at-region-reg');
+      out.threeReg = snap();
+      __checkRadio('at-region-other');
+      out.threeOther = snap();
+      __checkRadio('at-houses-4');
+      out.fourOther = snap();
+      __checkRadio('at-owner-corp');
+      out.corp = snap();
+      __checkRadio('at-owner-person');
+      __checkRadio('at-region-reg');
+      __checkRadio('at-houses-1');
+
+      __checkRadio('at-area-gt');
+      out.gt = snap(); out.gtCompare = cmp();
+      __checkRadio('at-first-300');
+      out.gt300 = snap();
+      __checkRadio('at-area-le');
+      out.le300 = snap();
+      __checkRadio('at-first-200');
+      out.baseFirst = snap();
+
+      __set('at-price', '50000');
+      out.p5 = snap(); out.p5Compare = cmp();
+      __set('at-price', '20000');
+      out.p2 = snap();
+      __set('at-price', '30000');
+      out.p3 = snap();
+      __set('at-price', '65000');
+      out.p65 = snap();
+      __set('at-price', '80000');
+      out.p8 = snap();
+      __set('at-price', '90000');
+      out.p9 = snap();
+      __set('at-price', '100000');
+      out.p10 = snap();
+      __set('at-price', '120000');
+      out.p12 = snap();
+      __set('at-price', '130000');
+      out.p13 = snap();
+      __set('at-price', '150000');
+      out.p15 = snap();
+      __set('at-price', '160000');
+      out.p16 = snap();
+      __set('at-price', '0');
+      out.zero = snap(); out.zeroCompare = cmp(); out.zeroPrice = ptab();
+      __set('at-price', '70000');
+      return out;
+    })()
+    """
+    r = run(at_page, at_script)
+
+    check("acquisition base total", r["base"]["total"], "₩12,833,590")
+    check("acquisition base sub line", r["base"]["sub"], "1 home · 조정대상지역 · 85㎡ or less · 1.6667%")
+    check("acquisition base rate", r["base"]["rate"], "1.6667%")
+    check("acquisition base tax", r["base"]["acq"], "₩11,666,900")
+    check("acquisition base local education tax", r["base"]["edu"], "₩1,166,690")
+    check("acquisition base rural tax line", r["base"]["rural"], "₩0 (not charged — 85㎡ or less)")
+    check("acquisition base effective rate", r["base"]["eff"], "1.83% of the price")
+    check("acquisition base note formula", "(700,000,000 × 2 ÷ 300,000,000 − 3) × 1/100 = 1.6667%, rounded to four decimal places" in r["base"]["note"], True)
+    check("acquisition base note total", "The total is ₩12,833,590 — 1.83% of the price. File and pay within 60 days of the 취득일." in r["base"]["note"], True)
+    check("acquisition compare sub", r["base"]["csub"], "Individual · ₩700,000,000 · 85㎡ or less · no relief · no temporary-2-home exception")
+    check("acquisition compare has four rows", r["baseCompare"].count("<tr>"), 4)
+    check("acquisition compare 2 homes row", "<tr><td>2 homes</td><td>8%</td><td><strong>₩58,800,000</strong></td><td>1.6667%</td><td><strong>₩12,833,590</strong></td></tr>" in r["baseCompare"], True)
+    check("acquisition compare 3 homes row", "<tr><td>3 homes</td><td>12%</td><td><strong>₩86,800,000</strong></td><td>8%</td><td><strong>₩58,800,000</strong></td></tr>" in r["baseCompare"], True)
+    check("acquisition compare note", "A second home in a 조정대상지역 is 8% — ₩58,800,000 — while outside it stays at ₩12,833,590" in r["base"]["cnote"], True)
+    check("acquisition compare note temporary home", "A temporary second home (old home sold within 3 years, 2 years if both are in 조정대상지역) keeps the 1-home rate" in r["base"]["cnote"], True)
+    check("acquisition price table has nine rows", r["basePrice"].count("<tr>"), 9)
+    check("acquisition price table 7억 row", "<tr><td>7억</td><td>1.6667%</td><td>₩11,666,900</td><td>₩1,166,690</td><td><strong>₩12,833,590</strong></td><td>₩14,233,590</td></tr>" in r["basePrice"], True)
+    check("acquisition price table 8억 row", "<tr><td>8억</td><td>2.3333%</td><td>₩18,666,400</td><td>₩1,866,640</td><td><strong>₩20,533,040</strong></td><td>₩22,133,040</td></tr>" in r["basePrice"], True)
+    check("acquisition price note exact row", r["base"]["pnote"], "Your ₩700,000,000 is the 7억 row: ₩12,833,590 at 85㎡ or less and ₩14,233,590 above 85㎡.")
+    check("acquisition base first-time total", r["base"]["ftotal"], "₩10,633,590")
+    check("acquisition base first-time sub", r["base"]["fsub"], "₩700,000,000 · cap ₩2,000,000 · 1-home rate 1.6667%")
+    check("acquisition base first-time cap", r["base"]["fcap"], "₩2,000,000 (general home)")
+    check("acquisition base first-time acq", r["base"]["facq"], "₩11,666,900")
+    check("acquisition base first-time relief", r["base"]["frelief"], "−₩2,000,000")
+    check("acquisition base first-time acq after", r["base"]["fafter"], "₩9,666,900")
+    check("acquisition base first-time edu", r["base"]["fedu"], "₩966,690 (₩1,166,690 less ₩200,000)")
+    check("acquisition base first-time rural", r["base"]["frural"], "₩0 (85㎡ or less)")
+    check("acquisition base first-time saved", r["base"]["fsaved"], "₩2,200,000")
+    check("acquisition base first-time note ratio", "the same ratio (17.14%) comes off the ₩1,166,690 local education tax — ₩200,000" in r["base"]["fnote"], True)
+
+    check("acquisition 2 homes regulated total", r["twoReg"]["total"], "₩58,800,000")
+    check("acquisition 2 homes regulated sub", r["twoReg"]["sub"], "2 homes · 조정대상지역 · 85㎡ or less · 8%")
+    check("acquisition 2 homes regulated rate", r["twoReg"]["rate"], "8%")
+    check("acquisition 2 homes regulated tax", r["twoReg"]["acq"], "₩56,000,000")
+    check("acquisition 2 homes regulated edu", r["twoReg"]["edu"], "₩2,800,000")
+    check("acquisition 2 homes regulated eff", r["twoReg"]["eff"], "8.40% of the price")
+    check("acquisition 2 homes regulated note", r["twoReg"]["note"].startswith("A second home in a 조정대상지역 is charged the heavy rate of 8%: 4% standard + 2% × 200%."), True)
+
+    check("acquisition temporary 2nd home total", r["twoRegTemp"]["total"], "₩12,833,590")
+    check("acquisition temporary 2nd home rate", r["twoRegTemp"]["rate"], "1.6667%")
+    check("acquisition temporary 2nd home note", r["twoRegTemp"]["note"].startswith("일시적 2주택 exception: the 8% heavy rate is waived as long as the old home is sold within 3 years (2 years if both homes are in a 조정대상지역)"), True)
+
+    check("acquisition 2 homes outside total", r["twoOther"]["total"], "₩12,833,590")
+    check("acquisition 2 homes outside sub", r["twoOther"]["sub"], "2 homes · outside 조정대상지역 · 85㎡ or less · 1.6667%")
+
+    check("acquisition 3 homes regulated total", r["threeReg"]["total"], "₩86,800,000")
+    check("acquisition 3 homes regulated rate", r["threeReg"]["rate"], "12%")
+    check("acquisition 3 homes regulated tax", r["threeReg"]["acq"], "₩84,000,000")
+    check("acquisition 3 homes regulated edu", r["threeReg"]["edu"], "₩2,800,000")
+    check("acquisition 3 homes regulated eff", r["threeReg"]["eff"], "12.40% of the price")
+    check("acquisition 3 homes regulated note", r["threeReg"]["note"].startswith("With this household holding 3 homes and buying in a 조정대상지역, the heavy rate is 12%: 4% standard + 2% × 400%."), True)
+
+    check("acquisition 3 homes outside total", r["threeOther"]["total"], "₩58,800,000")
+    check("acquisition 3 homes outside rate", r["threeOther"]["rate"], "8%")
+    check("acquisition 3 homes outside note", r["threeOther"]["note"].startswith("A third home outside a 조정대상지역 is charged the heavy rate of 8%: 4% standard + 2% × 200%."), True)
+
+    check("acquisition 4 homes outside total", r["fourOther"]["total"], "₩86,800,000")
+    check("acquisition 4 homes outside sub", r["fourOther"]["sub"], "4+ homes · outside 조정대상지역 · 85㎡ or less · 12%")
+    check("acquisition 4 homes outside note", r["fourOther"]["note"].startswith("With this household holding 4+ homes, the heavy rate is 12%"), True)
+
+    check("acquisition corporation total", r["corp"]["total"], "₩86,800,000")
+    check("acquisition corporation sub", r["corp"]["sub"], "법인 (corporation) · outside 조정대상지역 · 85㎡ or less · 12%")
+    check("acquisition corporation note", r["corp"]["note"].startswith("A corporation (법인) pays a flat 12% on any home it buys: 4% standard + 2% × 400% (지방세법 제13조의2)."), True)
+
+    check("acquisition over 85 total", r["gt"]["total"], "₩14,233,590")
+    check("acquisition over 85 sub", r["gt"]["sub"], "1 home · 조정대상지역 · over 85㎡ · 1.6667%")
+    check("acquisition over 85 rural tax", r["gt"]["rural"], "₩1,400,000 (0.2% of the price)")
+    check("acquisition over 85 eff", r["gt"]["eff"], "2.03% of the price")
+    check("acquisition over 85 note", "Above 85㎡ the rural special tax (농어촌특별세) adds ₩1,400,000." in r["gt"]["note"], True)
+    check("acquisition over 85 compare sub", r["gt"]["csub"], "Individual · ₩700,000,000 · over 85㎡ · 농어촌특별세 included · no relief · no temporary-2-home exception")
+    check("acquisition over 85 compare 2 homes row", "<tr><td>2 homes</td><td>8%</td><td><strong>₩63,000,000</strong></td><td>1.6667%</td><td><strong>₩14,233,590</strong></td></tr>" in r["gtCompare"], True)
+    check("acquisition over 85 compare 3 homes row", "<tr><td>3 homes</td><td>12%</td><td><strong>₩93,800,000</strong></td><td>8%</td><td><strong>₩63,000,000</strong></td></tr>" in r["gtCompare"], True)
+    check("acquisition over 85 compare note", "농어촌특별세 (0.2% · 0.6% · 1.0%) is already in these totals." in r["gt"]["cnote"], True)
+    check("acquisition over 85 first-time total", r["gt"]["ftotal"], "₩12,433,590")
+    check("acquisition over 85 first-time rural", r["gt"]["frural"], "₩1,800,000 (₩1,400,000 + ₩400,000 on the relieved tax)")
+    check("acquisition over 85 first-time saved", r["gt"]["fsaved"], "₩1,800,000")
+    check("acquisition over 85 first-time note", "the rural special tax is ₩1,400,000 on the purchase plus 20% of the relieved tax (₩400,000)" in r["gt"]["fnote"], True)
+
+    check("acquisition 300 cap total", r["gt300"]["ftotal"], "₩11,533,590")
+    check("acquisition 300 cap label", r["gt300"]["fcap"], "₩3,000,000 (small 공동주택 · 도시형 · 다가구 · 인구감소지역)")
+    check("acquisition 300 cap relief", r["gt300"]["frelief"], "−₩3,000,000")
+    check("acquisition 300 cap edu", r["gt300"]["fedu"], "₩866,690 (₩1,166,690 less ₩300,000)")
+    check("acquisition 300 cap rural", r["gt300"]["frural"], "₩2,000,000 (₩1,400,000 + ₩600,000 on the relieved tax)")
+    check("acquisition 300 cap saved", r["gt300"]["fsaved"], "₩2,700,000")
+    check("acquisition 300 cap 85 total", r["le300"]["ftotal"], "₩9,533,590")
+    check("acquisition 300 cap 85 sub", r["le300"]["fsub"], "₩700,000,000 · cap ₩3,000,000 · 1-home rate 1.6667%")
+    check("acquisition 300 cap 85 note ratio", "the same ratio (25.71%) comes off" in r["le300"]["fnote"], True)
+    check("acquisition back to 200 cap", r["baseFirst"]["ftotal"], "₩10,633,590")
+
+    check("acquisition 5억 total", r["p5"]["total"], "₩5,500,000")
+    check("acquisition 5억 rate", r["p5"]["rate"], "1%")
+    check("acquisition 5억 eff", r["p5"]["eff"], "1.10% of the price")
+    check("acquisition 5억 note", r["p5"]["note"].startswith("At ₩500,000,000 the home is at or under ₩600 million, so the standard 1–3% rate is 1%."), True)
+    check("acquisition 5억 compare 2 homes row", "<tr><td>2 homes</td><td>8%</td><td><strong>₩42,000,000</strong></td><td>1%</td><td><strong>₩5,500,000</strong></td></tr>" in r["p5Compare"], True)
+    check("acquisition 5억 first-time total", r["p5"]["ftotal"], "₩3,300,000")
+    check("acquisition 5억 first-time edu", r["p5"]["fedu"], "₩300,000 (₩500,000 less ₩200,000)")
+    check("acquisition 2억 total", r["p2"]["total"], "₩2,200,000")
+    check("acquisition 2억 first-time total", r["p2"]["ftotal"], "₩0")
+    check("acquisition 2억 first-time relief", r["p2"]["frelief"], "−₩2,000,000")
+    check("acquisition 2억 first-time after", r["p2"]["fafter"], "₩0")
+    check("acquisition 2억 first-time edu", r["p2"]["fedu"], "₩0 (₩200,000 less ₩200,000)")
+    check("acquisition 2억 first-time saved", r["p2"]["fsaved"], "₩2,200,000")
+    check("acquisition 2억 first-time note", "at or under the ₩2,000,000 cap — so the acquisition tax is waived in full, and the ₩200,000 local education tax with it." in r["p2"]["fnote"], True)
+    check("acquisition 2억 price note below the table", r["p2"]["pnote"], "Your ₩200,000,000 is below the 3억 row: at the 1% rate it is ₩2,200,000 at 85㎡ or less and ₩2,600,000 above 85㎡.")
+    check("acquisition 3억 first-time total", r["p3"]["ftotal"], "₩1,100,000")
+    check("acquisition 3억 first-time acq after", r["p3"]["fafter"], "₩1,000,000")
+    check("acquisition 3억 first-time edu", r["p3"]["fedu"], "₩100,000 (₩300,000 less ₩200,000)")
+    check("acquisition 6.5억 rate", r["p65"]["rate"], "1.3333%")
+    check("acquisition 6.5억 tax", r["p65"]["acq"], "₩8,666,450")
+    check("acquisition 6.5억 edu", r["p65"]["edu"], "₩866,640")
+    check("acquisition 6.5억 total", r["p65"]["total"], "₩9,533,090")
+    check("acquisition 6.5억 first-time total", r["p65"]["ftotal"], "₩7,333,090")
+    check("acquisition 6.5억 first-time edu", r["p65"]["fedu"], "₩666,640 (₩866,640 less ₩200,000)")
+    check("acquisition 6.5억 price note", r["p65"]["pnote"], "Your ₩650,000,000 sits between the 6억 row and the 7억 row: at 1.3333% it is ₩9,533,090 at 85㎡ or less and ₩10,833,090 above 85㎡.")
+    check("acquisition 8억 rate", r["p8"]["rate"], "2.3333%")
+    check("acquisition 8억 tax", r["p8"]["acq"], "₩18,666,400")
+    check("acquisition 8억 edu", r["p8"]["edu"], "₩1,866,640")
+    check("acquisition 8억 total", r["p8"]["total"], "₩20,533,040")
+    check("acquisition 8억 eff", r["p8"]["eff"], "2.57% of the price")
+    check("acquisition 8억 first-time total", r["p8"]["ftotal"], "₩18,333,040")
+    check("acquisition 9억 total", r["p9"]["total"], "₩29,700,000")
+    check("acquisition 9억 note formula reaches 3%", r["p9"]["note"].startswith("At ₩900,000,000 the price is between ₩600 million and ₩900 million, so the rate is (900,000,000 × 2 ÷ 300,000,000 − 3) × 1/100 = 3%, rounded to four decimal places."), True)
+    check("acquisition 9억 eff", r["p9"]["eff"], "3.30% of the price")
+    check("acquisition 10억 total", r["p10"]["total"], "₩33,000,000")
+    check("acquisition 10억 first-time total", r["p10"]["ftotal"], "₩30,800,000")
+    check("acquisition 10억 price note", r["p10"]["pnote"], "Your ₩1,000,000,000 is the 10억 row: ₩33,000,000 at 85㎡ or less and ₩35,000,000 above 85㎡.")
+    check("acquisition 12억 total", r["p12"]["total"], "₩39,600,000")
+    check("acquisition 12억 first-time total", r["p12"]["ftotal"], "₩37,400,000")
+    check("acquisition 12억 first-time relief", r["p12"]["frelief"], "−₩2,000,000")
+    check("acquisition 13억 total", r["p13"]["total"], "₩42,900,000")
+    check("acquisition 13억 first-time total is full tax", r["p13"]["ftotal"], "₩42,900,000")
+    check("acquisition 13억 first-time sub", r["p13"]["fsub"], "₩1,300,000,000 · over ₩1.2 billion — no 생애최초 relief · 1-home rate 3%")
+    check("acquisition 13억 first-time cap", r["p13"]["fcap"], "not available — the relief stops at ₩1.2 billion")
+    check("acquisition 13억 first-time relief", r["p13"]["frelief"], "₩0")
+    check("acquisition 13억 first-time saved", r["p13"]["fsaved"], "₩0")
+    check("acquisition 13억 first-time note", r["p13"]["fnote"].startswith("The 생애최초 relief is limited to a 취득당시가액 of ₩1.2 billion or less (지방세특례제한법 제36조의3)."), True)
+    check("acquisition 15억 total", r["p15"]["total"], "₩49,500,000")
+    check("acquisition 15억 price note", r["p15"]["pnote"], "Your ₩1,500,000,000 is the 15억 row: ₩49,500,000 at 85㎡ or less and ₩52,500,000 above 85㎡.")
+    check("acquisition 16억 total", r["p16"]["total"], "₩52,800,000")
+    check("acquisition 16억 price note above the table", r["p16"]["pnote"], "Your ₩1,600,000,000 is above the 15억 row: above ₩900 million the rate is a flat 3%, so ₩52,800,000 at 85㎡ or less and ₩56,000,000 above 85㎡.")
+
+    check("acquisition zero price total", r["zero"]["total"], "–")
+    check("acquisition zero price sub", r["zero"]["sub"], "Enter the purchase price above")
+    check("acquisition zero price note", r["zero"]["note"].startswith("Enter the price you are paying for the home, in 만원"), True)
+    check("acquisition zero price first-time total", r["zero"]["ftotal"], "–")
+    check("acquisition zero price first-time note", r["zero"]["fnote"].startswith("Enter the price above to see the 생애최초 relief"), True)
+    check("acquisition zero price compare cleared", r["zeroCompare"], "")
+    check("acquisition zero price compare sub", r["zero"]["csub"], "Enter the purchase price above")
+    check("acquisition zero price note", r["zero"]["pnote"], "Enter the price above to see which row of the table is yours.")
+    check("acquisition zero price still lists the price table", r["zeroPrice"].count("<tr>"), 9)
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

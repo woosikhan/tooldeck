@@ -3064,4 +3064,300 @@
     onInput(["el-usage", "el-fuel", "el-plan-low", "el-plan-high", "el-season-normal", "el-season-summer", "el-season-winter",
       "el-appl-watt", "el-appl-hours", "el-appl-days"], elRefresh);
   }
+
+  /* ---------- 17. Korea property acquisition tax (주택 취득세 · 지방교육세 · 농어촌특별세 · 생애최초) ---------- */
+  var atc = $("at-calc");
+  if (atc) {
+    /* 지방세법 [시행 2026-07-01, 법률 제21308호] 제11조①8(1~3% 표준세율), 제13조의2①(중과 8%·12%, 법인 12%),
+       제151조①1(지방교육세: 표준세율의 10%, 중과는 과세표준의 0.4%),
+       농어촌특별세법 제4조·제5조(85㎡ 초과: 0.2% · 8%는 0.6% · 12%는 1.0%),
+       지방세특례제한법 제36조의3(생애최초 200만원·300만원 한도, 12억 이하, 2028-12-31까지).
+       모든 세액은 10원 미만 절사(지방회계법 제55조). */
+    var AT_EDU_HEAVY = 0.004;
+    var AT_RURAL_STD = 0.002;
+    var AT_RURAL_8 = 0.006;
+    var AT_RURAL_12 = 0.010;
+    var AT_FIRST_LIMIT = 1200000000;
+
+    var atCut10 = function (v) { return Math.floor(v / 10) * 10; };
+    var atRound10 = function (v) { return Math.round(v / 10) * 10; };
+    var atFmt = function (v, d) {
+      var dig = typeof d === "number" ? d : 0;
+      var abs = Math.abs(v);
+      var body = abs.toLocaleString("en-US", { minimumFractionDigits: dig, maximumFractionDigits: dig });
+      return (v < 0 ? "−" : "") + body;
+    };
+    var atWon = function (v, d) {
+      if (!isFinite(v)) return "–";
+      return (v < 0 ? "−" : "") + "₩" + atFmt(Math.abs(v), d);
+    };
+    var atRateStr = function (pct) { return String(Math.round(pct * 10000) / 10000) + "%"; };
+    var atHouseLabel = function (h) {
+      return h === "1" ? "1 home" : (h === "2" ? "2 homes" : (h === "3" ? "3 homes" : "4+ homes"));
+    };
+    var atRadio = function (name, dflt) {
+      var r = document.querySelector('input[name="' + name + '"]:checked');
+      return r ? r.value : dflt;
+    };
+    var atPrice = function () {
+      var v = num($("at-price"), 70000);
+      if (!isFinite(v) || v < 0) v = 0;
+      if (v > 100000000) v = 100000000;
+      return Math.round(v) * 10000;
+    };
+
+    /* 6억 이하 1%, 9억 초과 3%, 그 사이는 (취득가액 × 2 ÷ 3억원 − 3) × 1/100을 소수점 넷째자리까지 반올림 */
+    var atStdRate = function (price) {
+      if (price <= 600000000) return 1;
+      if (price > 900000000) return 3;
+      return Math.round((price * 2 / 300000000 - 3) * 10000) / 10000;
+    };
+    var atRateOf = function (price, houses, region, owner, temp2) {
+      if (owner === "corp") return 12;
+      if (houses === "4") return 12;
+      if (houses === "3") return region === "reg" ? 12 : 8;
+      if (houses === "2") {
+        if (region === "reg" && temp2 !== "yes") return 8;
+        return atStdRate(price);
+      }
+      return atStdRate(price);
+    };
+    var atIsHeavy = function (pct) { return pct === 8 || pct === 12; };
+    var atTax = function (price, pct, area) {
+      var bp = Math.round(pct * 10000);
+      var acq = atCut10(price * bp / 1000000);
+      var edu = atIsHeavy(pct) ? atCut10(price * AT_EDU_HEAVY) : atCut10(acq / 10);
+      var rural = 0;
+      if (area === "gt") {
+        rural = atCut10(price * (pct === 12 ? AT_RURAL_12 : (pct === 8 ? AT_RURAL_8 : AT_RURAL_STD)));
+      }
+      return { pct: pct, acq: acq, edu: edu, rural: rural, total: acq + edu + rural };
+    };
+    var atState = function () {
+      return {
+        price: atPrice(),
+        houses: atRadio("at-houses", "1"),
+        region: atRadio("at-region", "reg"),
+        owner: atRadio("at-owner", "person"),
+        area: atRadio("at-area", "le"),
+        temp2: atRadio("at-temp", "no")
+      };
+    };
+
+    /* --- 17a. The acquisition tax bill --- */
+    var atUpdate = function () {
+      var st = atState();
+      var price = st.price;
+      var ids = ["at-total", "at-total-sub", "at-rate", "at-acq", "at-edu", "at-rural", "at-eff"];
+      if (!(price > 0)) {
+        for (var z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("at-total-sub", "Enter the purchase price above");
+        setText("at-note", "Enter the price you are paying for the home, in 만원 (₩700,000,000 is 70,000). The calculator then shows the acquisition tax, the local education tax and — above 85㎡ — the rural special tax.");
+        return;
+      }
+      var pct = atRateOf(price, st.houses, st.region, st.owner, st.temp2);
+      var t = atTax(price, pct, st.area);
+      var eff = t.total / price * 100;
+      var sub = st.owner === "corp"
+        ? "법인 (corporation) · " + (st.region === "reg" ? "조정대상지역" : "outside 조정대상지역")
+        : atHouseLabel(st.houses) + " · " + (st.region === "reg" ? "조정대상지역" : "outside 조정대상지역");
+      sub += " · " + (st.area === "gt" ? "over 85㎡" : "85㎡ or less") + " · " + atRateStr(pct);
+
+      setText("at-total", atWon(t.total));
+      setText("at-total-sub", sub);
+      setText("at-rate", atRateStr(pct));
+      setText("at-acq", atWon(t.acq));
+      setText("at-edu", atWon(t.edu));
+      if (st.area === "gt") {
+        setText("at-rural", atWon(t.rural) + " (" + (pct === 12 ? "1.0%" : (pct === 8 ? "0.6%" : "0.2%")) + " of the price)");
+      } else {
+        setText("at-rural", "₩0 (not charged — 85㎡ or less)");
+      }
+      setText("at-eff", atFmt(eff, 2) + "% of the price");
+
+      var prefix = "";
+      if (st.owner !== "corp" && st.houses === "2" && st.region === "reg" && st.temp2 === "yes") {
+        prefix = "일시적 2주택 exception: the 8% heavy rate is waived as long as the old home is sold within 3 years (2 years if both homes are in a 조정대상지역); if it is not, the difference and a penalty are collected. ";
+      }
+      var head;
+      if (st.owner === "corp") {
+        head = "A corporation (법인) pays a flat 12% on any home it buys: 4% standard + 2% × 400% (지방세법 제13조의2).";
+      } else if (pct === 12) {
+        head = "With this household holding " + atHouseLabel(st.houses) + (st.region === "reg" ? " and buying in a 조정대상지역" : "") + ", the heavy rate is 12%: 4% standard + 2% × 400%.";
+      } else if (pct === 8) {
+        head = "A " + (st.houses === "2" ? "second" : "third") + " home " + (st.region === "reg" ? "in a 조정대상지역" : "outside a 조정대상지역") + " is charged the heavy rate of 8%: 4% standard + 2% × 200%.";
+      } else if (price <= 600000000) {
+        head = "At ₩" + atFmt(price) + " the home is at or under ₩600 million, so the standard 1–3% rate is 1%.";
+      } else if (price > 900000000) {
+        head = "Above ₩900 million the standard 1–3% rate is 3%.";
+      } else {
+        head = "At ₩" + atFmt(price) + " the price is between ₩600 million and ₩900 million, so the rate is (" + atFmt(price) + " × 2 ÷ 300,000,000 − 3) × 1/100 = " + atRateStr(pct) + ", rounded to four decimal places.";
+      }
+      var sur;
+      if (atIsHeavy(pct)) {
+        sur = "Acquisition tax is " + atWon(t.acq) + " and the local education tax is 0.4% of the price (" + atWon(t.edu) + ").";
+      } else {
+        sur = "Acquisition tax is " + atWon(t.acq) + " and the local education tax is 10% of it (" + atWon(t.edu) + ").";
+      }
+      var ruralTxt = st.area === "gt"
+        ? "Above 85㎡ the rural special tax (농어촌특별세) adds " + atWon(t.rural) + "."
+        : "Up to 85㎡ the rural special tax (농어촌특별세) is not charged.";
+      setText("at-note", prefix + head + " " + sur + " " + ruralTxt + " The total is " + atWon(t.total) + " — " + atFmt(eff, 2) + "% of the price. File and pay within 60 days of the 취득일.");
+    };
+
+    /* --- 17b. 생애최초 first-time buyer relief --- */
+    var atFirst = function () {
+      var price = atPrice();
+      var area = atRadio("at-area", "le");
+      var kind = atRadio("at-first", "200");
+      var ids = ["at-first-total", "at-first-total-sub", "at-first-cap", "at-first-acq", "at-first-relief",
+        "at-first-acq-after", "at-first-edu", "at-first-rural", "at-first-saved"];
+      if (!(price > 0)) {
+        for (var z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("at-first-total-sub", "Enter the purchase price above");
+        setText("at-first-note", "Enter the price above to see the 생애최초 relief — up to ₩2,000,000 of acquisition tax (₩3,000,000 for a small 공동주택, 도시형 생활주택, qualifying 다가구 part or a home in an 인구감소지역) on a home of ₩1.2 billion or less.");
+        return;
+      }
+      var cap = kind === "300" ? 3000000 : 2000000;
+      var pct = atStdRate(price);
+      var t = atTax(price, pct, area);
+      var capLabel = atWon(cap) + (kind === "300" ? " (small 공동주택 · 도시형 · 다가구 · 인구감소지역)" : " (general home)");
+
+      if (price > AT_FIRST_LIMIT) {
+        setText("at-first-total", atWon(t.total));
+        setText("at-first-total-sub", atWon(price) + " · over ₩1.2 billion — no 생애최초 relief · 1-home rate " + atRateStr(pct));
+        setText("at-first-cap", "not available — the relief stops at ₩1.2 billion");
+        setText("at-first-acq", atWon(t.acq));
+        setText("at-first-relief", "₩0");
+        setText("at-first-acq-after", atWon(t.acq));
+        setText("at-first-edu", atWon(t.edu));
+        setText("at-first-rural", area === "gt" ? atWon(t.rural) : "₩0 (85㎡ or less)");
+        setText("at-first-saved", "₩0");
+        setText("at-first-note", "The 생애최초 relief is limited to a 취득당시가액 of ₩1.2 billion or less (지방세특례제한법 제36조의3). At " + atWon(price) + " the full tax applies: " + atWon(t.acq) + " acquisition tax and " + atWon(t.edu) + " local education tax" + (area === "gt" ? " plus " + atWon(t.rural) + " rural special tax" : "") + " — " + atWon(t.total) + " at the 1-home rate of " + atRateStr(pct) + ".");
+        return;
+      }
+
+      var relief = Math.min(t.acq, cap);
+      var ratio = t.acq > 0 ? relief / t.acq : 0;
+      var eduRed = t.acq > 0 ? atRound10(t.edu * relief / t.acq) : 0;
+      if (eduRed > t.edu) eduRed = t.edu;
+      var eduAfter = t.edu - eduRed;
+      var acqAfter = t.acq - relief;
+      var ruralExtra = area === "gt" ? atCut10(relief * 0.2) : 0;
+      var ruralTotal = t.rural + ruralExtra;
+      var totalAfter = acqAfter + eduAfter + ruralTotal;
+      var saved = t.total - totalAfter;
+
+      setText("at-first-total", atWon(totalAfter));
+      setText("at-first-total-sub", atWon(price) + " · cap " + atWon(cap) + " · 1-home rate " + atRateStr(pct));
+      setText("at-first-cap", capLabel);
+      setText("at-first-acq", atWon(t.acq));
+      setText("at-first-relief", relief > 0 ? "−" + atWon(relief) : "₩0");
+      setText("at-first-acq-after", atWon(acqAfter));
+      setText("at-first-edu", atWon(eduAfter) + " (" + atWon(t.edu) + " less " + atWon(eduRed) + ")");
+      setText("at-first-rural", area === "gt"
+        ? atWon(ruralTotal) + " (" + atWon(t.rural) + " + " + atWon(ruralExtra) + " on the relieved tax)"
+        : "₩0 (85㎡ or less)");
+      setText("at-first-saved", atWon(saved));
+
+      var note;
+      if (relief >= t.acq) {
+        note = "At " + atWon(price) + " the 1-home acquisition tax is " + atWon(t.acq) + " (rate " + atRateStr(pct) + "), at or under the " + atWon(cap) + " cap — so the acquisition tax is waived in full, and the " + atWon(t.edu) + " local education tax with it. ";
+      } else {
+        note = "At " + atWon(price) + " the 1-home acquisition tax is " + atWon(t.acq) + " (rate " + atRateStr(pct) + "); the relief is the smaller of that and the " + atWon(cap) + " cap, so " + atWon(relief) + " comes off the acquisition tax and the same ratio (" + atFmt(ratio * 100, 2) + "%) comes off the " + atWon(t.edu) + " local education tax — " + atWon(eduRed) + ". ";
+      }
+      note += area === "gt"
+        ? "Above 85㎡ the rural special tax is " + atWon(t.rural) + " on the purchase plus 20% of the relieved tax (" + atWon(ruralExtra) + "). "
+        : "Up to 85㎡ no rural special tax is charged. ";
+      note += "The total is " + atWon(totalAfter) + " — " + atWon(saved) + " less than without the relief. Requires that neither you nor your spouse has ever owned a home, that you will live in it, that you are not a minor and that you buy as an individual; the relief runs for homes acquired by 31 December 2028 and is clawed back if the home is sold, gifted or rented within 3 years.";
+      setText("at-first-note", note);
+    };
+
+    /* --- 17c. The same home by household home count and area --- */
+    var atCompare = function () {
+      var price = atPrice();
+      var area = atRadio("at-area", "le");
+      var body = $("at-compare-body");
+      if (!(price > 0)) {
+        if (body) body.innerHTML = "";
+        setText("at-compare-sub", "Enter the purchase price above");
+        setText("at-compare-note", "The table shows the total tax on the same home under every household home count, inside and outside a 조정대상지역.");
+        return;
+      }
+      var hs = ["1", "2", "3", "4"];
+      var gets = {};
+      var html = "";
+      for (var i = 0; i < hs.length; i++) {
+        var a = atTax(price, atRateOf(price, hs[i], "reg", "person", "no"), area);
+        var b = atTax(price, atRateOf(price, hs[i], "other", "person", "no"), area);
+        gets[hs[i]] = { a: a, b: b };
+        html += "<tr><td>" + atHouseLabel(hs[i]) + "</td><td>" + atRateStr(a.pct) + "</td><td><strong>" + atWon(a.total) + "</strong></td><td>" + atRateStr(b.pct) + "</td><td><strong>" + atWon(b.total) + "</strong></td></tr>";
+      }
+      if (body) body.innerHTML = html;
+      setText("at-compare-sub", "Individual · " + atWon(price) + " · " + (area === "gt" ? "over 85㎡ · 농어촌특별세 included" : "85㎡ or less") + " · no relief · no temporary-2-home exception");
+      var note = "At " + atWon(price) + " a first home costs " + atWon(gets["1"].a.total) + " in either area. ";
+      note += "A second home in a 조정대상지역 is " + atRateStr(gets["2"].a.pct) + " — " + atWon(gets["2"].a.total) + " — while outside it stays at " + atWon(gets["2"].b.total) + "; ";
+      note += "a third home is " + atWon(gets["3"].a.total) + " inside and " + atWon(gets["3"].b.total) + " outside, and a fourth home or a corporation pays " + atRateStr(gets["4"].a.pct) + " — " + atWon(gets["4"].a.total) + " — anywhere. ";
+      note += area === "gt"
+        ? "농어촌특별세 (0.2% · 0.6% · 1.0%) is already in these totals. "
+        : "Up to 85㎡ no 농어촌특별세 is charged; over 85㎡ it adds 0.2% at 1–3%, 0.6% at 8% and 1.0% at 12%. ";
+      note += "A temporary second home (old home sold within 3 years, 2 years if both are in 조정대상지역) keeps the 1-home rate, and a home with a 시가표준액 of ₩100 million or less (₩200 million outside the capital region) does not count.";
+      setText("at-compare-note", note);
+    };
+
+    /* --- 17d. One home, at nine prices --- */
+    var atEok = function (v) { return String(v / 100000000) + "억"; };
+    var atPriceTable = function () {
+      var rows = [300000000, 500000000, 600000000, 700000000, 800000000, 900000000, 1000000000, 1200000000, 1500000000];
+      var body = $("at-price-body");
+      var html = "";
+      for (var i = 0; i < rows.length; i++) {
+        var p = rows[i];
+        var pct = atStdRate(p);
+        var lo = atTax(p, pct, "le");
+        var hi = atTax(p, pct, "gt");
+        html += "<tr><td>" + atEok(p) + "</td><td>" + atRateStr(pct) + "</td><td>" + atWon(lo.acq) + "</td><td>" + atWon(lo.edu) + "</td><td><strong>" + atWon(lo.total) + "</strong></td><td>" + atWon(hi.total) + "</td></tr>";
+      }
+      if (body) body.innerHTML = html;
+
+      var price = atPrice();
+      if (!(price > 0)) {
+        setText("at-price-note", "Enter the price above to see which row of the table is yours.");
+        return;
+      }
+      var pctIn = atStdRate(price);
+      var cur = atTax(price, pctIn, "le");
+      var curHi = atTax(price, pctIn, "gt");
+      var note;
+      if (price < rows[0]) {
+        note = "Your " + atWon(price) + " is below the 3억 row: at the 1% rate it is " + atWon(cur.total) + " at 85㎡ or less and " + atWon(curHi.total) + " above 85㎡.";
+      } else if (price > rows[rows.length - 1]) {
+        note = "Your " + atWon(price) + " is above the 15억 row: above ₩900 million the rate is a flat 3%, so " + atWon(cur.total) + " at 85㎡ or less and " + atWon(curHi.total) + " above 85㎡.";
+      } else {
+        var idx = -1;
+        for (var j = 0; j < rows.length; j++) if (rows[j] === price) idx = j;
+        if (idx >= 0) {
+          note = "Your " + atWon(price) + " is the " + atEok(price) + " row: " + atWon(cur.total) + " at 85㎡ or less and " + atWon(curHi.total) + " above 85㎡.";
+        } else {
+          var prev = rows[0], next = rows[rows.length - 1];
+          for (var m = 0; m < rows.length; m++) if (rows[m] < price) prev = rows[m];
+          for (var n = rows.length - 1; n >= 0; n--) if (rows[n] > price) next = rows[n];
+          note = "Your " + atWon(price) + " sits between the " + atEok(prev) + " row and the " + atEok(next) + " row: at " + atRateStr(pctIn) + " it is " + atWon(cur.total) + " at 85㎡ or less and " + atWon(curHi.total) + " above 85㎡.";
+        }
+      }
+      setText("at-price-note", note);
+    };
+
+    var atRefresh = function () {
+      atUpdate();
+      atFirst();
+      atCompare();
+      atPriceTable();
+    };
+
+    onInput(["at-price", "at-houses-1", "at-houses-2", "at-houses-3", "at-houses-4",
+      "at-region-reg", "at-region-other", "at-owner-person", "at-owner-corp",
+      "at-area-le", "at-area-gt", "at-temp-no", "at-temp-yes",
+      "at-first-200", "at-first-300"], atRefresh);
+  }
 })();
