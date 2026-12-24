@@ -2113,6 +2113,296 @@ def main():
     check("acquisition zero price note", r["zero"]["pnote"], "Enter the price above to see which row of the table is yours.")
     check("acquisition zero price still lists the price table", r["zeroPrice"].count("<tr>"), 9)
 
+    # ---- Korea part-time pay (알바 급여: 주휴 · 연장 · 야간 · 휴일 + 최저임금 + 실수령) ----
+    pt_page = os.path.join(ROOT, "korea-part-time-pay-calculator", "index.html")
+    pt_script = """
+    (function () {
+      var out = {};
+      function snap() {
+        return {
+          total: __get('pt-total'), sub: __get('pt-total-sub'), contract: __get('pt-contract'),
+          hours: __get('pt-hours'), base: __get('pt-base'), ot: __get('pt-ot'), night: __get('pt-nightpay'),
+          hw: __get('pt-hwpay'), hh: __get('pt-holidaypay'), month: __get('pt-month'), eff: __get('pt-eff'),
+          status: __get('pt-status'), note: __get('pt-note')
+        };
+      }
+      function netsnap() {
+        return { result: __get('pt-net-result'), sub: __get('pt-net-sub'), gross: __get('pt-net-gross'),
+          nps: __get('pt-net-nps'), health: __get('pt-net-health'), ltc: __get('pt-net-ltc'), emp: __get('pt-net-emp'),
+          tax: __get('pt-net-tax'), local: __get('pt-net-local'), deduct: __get('pt-net-deduct'),
+          week: __get('pt-net-week'), note: __get('pt-net-note') };
+      }
+      function minsnap() {
+        return { v: __get('pt-min-verdict'), sub: __get('pt-min-sub'), g26: __get('pt-min-gap26'), g27: __get('pt-min-gap27'),
+          monthly: __get('pt-min-monthly'), short: __get('pt-min-short'), note: __get('pt-min-note') };
+      }
+      out.base = snap(); out.baseNet = netsnap(); out.baseMin = minsnap();
+      out.baseTable = document.getElementById('pt-net-table-body').innerHTML;
+      out.baseRate = document.getElementById('pt-rate-body').innerHTML;
+      out.baseCap = __get('pt-net-table-cap');
+      out.baseRateTitle = __get('pt-rate-title');
+      out.baseRateCap = __get('pt-rate-cap');
+      out.baseRateNote = __get('pt-rate-note');
+
+      __set('pt-overtime', '8');  out.ot8 = snap(); out.ot8Net = netsnap();
+      __set('pt-overtime', '0'); __set('pt-night', '5'); out.night5 = snap();
+      __set('pt-night', '0'); __set('pt-holiday', '8'); out.hw8 = snap();
+      __set('pt-holiday', '10'); out.hw10 = snap();
+      __set('pt-holiday', '0'); __set('pt-overtime', '5'); __set('pt-night', '3'); out.ot5n3 = snap();
+      __set('pt-overtime', '8'); __set('pt-night', '5'); __set('pt-holiday', '8');
+      __checkRadio('pt-size-small'); out.small = snap();
+      __checkRadio('pt-size-5');
+      __set('pt-overtime', '0'); __set('pt-night', '0'); __set('pt-holiday', '0');
+      __set('pt-day-hours', '4'); out.h20 = snap(); out.h20Net = netsnap();
+      __set('pt-day-hours', '6'); out.h30 = snap(); out.h30Net = netsnap();
+      __set('pt-day-hours', '3'); out.h15 = snap(); out.h15Net = netsnap();
+      __set('pt-day-hours', '7'); __set('pt-days', '2'); out.h14 = snap(); out.h14Net = netsnap();
+      __set('pt-day-hours', '8'); __set('pt-days', '5'); __checkRadio('pt-attend-no'); out.absent = snap();
+      __checkRadio('pt-attend-yes');
+      __set('pt-days', '6'); __set('pt-overtime', '2'); out.h48ot2 = snap();
+      __set('pt-day-hours', '10'); __set('pt-days', '4'); __set('pt-overtime', '0'); out.h10x4 = snap();
+      __set('pt-day-hours', '8'); __set('pt-days', '5');
+      __set('pt-day-hours', '2'); out.low = snap(); out.lowNet = netsnap();
+      __set('pt-day-hours', '8');
+
+      __checkRadio('pt-ded-3'); out.biz = netsnap();
+      __checkRadio('pt-ded-0'); out.none = netsnap();
+      __checkRadio('pt-ded-4');
+
+      __set('pt-wage', '10700'); out.w10700 = snap(); out.w10700Min = minsnap();
+      out.w10700Rate = document.getElementById('pt-rate-body').innerHTML;
+      __set('pt-wage', '10000'); out.w10000Min = minsnap();
+      __set('pt-wage', '12000'); out.w12000Min = minsnap();
+      __set('pt-wage', '0'); out.zero = snap(); out.zeroMin = minsnap(); out.zeroNet = netsnap();
+      out.zeroRate = document.getElementById('pt-rate-body').innerHTML;
+      out.zeroTable = document.getElementById('pt-net-table-body').innerHTML;
+      __set('pt-wage', '10320'); __set('pt-day-hours', '0'); out.zeroHours = snap();
+      __set('pt-day-hours', '8');
+      __click(document.getElementById('pt-minwage27').i); out.btn27 = document.getElementById('pt-wage').value;
+      __click(document.getElementById('pt-minwage').i); out.btn26 = document.getElementById('pt-wage').value;
+      out.afterBtn = snap();
+      return out;
+    })()
+    """
+    r = run(pt_page, pt_script)
+
+    check("part-time base total", r["base"]["total"], "₩495,360")
+    check("part-time base sub", r["base"]["sub"], "40 h worked · ₩2,156,880 a month · ₩12,384 an hour effectively")
+    check("part-time base contract", r["base"]["contract"], "40 h — 8 h × 5 days")
+    check("part-time base hours", r["base"]["hours"], "40 h")
+    check("part-time base pay", r["base"]["base"], "₩412,800")
+    check("part-time base overtime premium", r["base"]["ot"], "₩0")
+    check("part-time base night premium", r["base"]["night"], "₩0")
+    check("part-time base holiday premium", r["base"]["hw"], "₩0")
+    check("part-time base weekly holiday pay", r["base"]["hh"], "₩82,560")
+    check("part-time base month", r["base"]["month"], "₩2,156,880")
+    check("part-time base effective hourly", r["base"]["eff"], "₩12,384")
+    check("part-time base status", r["base"]["status"], "40 hours — met")
+    check("part-time base note weekly holiday", r["base"]["note"].startswith("Weekly holiday pay is a fifth of the contracted week — 40 ÷ 5 — so 8 h × ₩10,320 = ₩82,560 a week."), True)
+    check("part-time base note month convention", "A month is 4.345 weeks (365 ÷ 7 ÷ 12)" in r["base"]["note"], True)
+
+    check("part-time base net result", r["baseNet"]["result"], "₩1,924,485")
+    check("part-time base net sub", r["baseNet"]["sub"], "after ₩209,530 of insurances and ₩22,865 of income tax — 89.2% of ₩2,156,880")
+    check("part-time base net gross", r["baseNet"]["gross"], "₩2,156,880")
+    check("part-time base net pension", r["baseNet"]["nps"], "−₩102,410")
+    check("part-time base net health", r["baseNet"]["health"], "−₩77,530")
+    check("part-time base net long-term care", r["baseNet"]["ltc"], "−₩10,180")
+    check("part-time base net employment", r["baseNet"]["emp"], "−₩19,410")
+    check("part-time base net income tax", r["baseNet"]["tax"], "−₩20,786")
+    check("part-time base net local tax", r["baseNet"]["local"], "−₩2,079")
+    check("part-time base net deducted", r["baseNet"]["deduct"], "−₩232,395")
+    check("part-time base net week", r["baseNet"]["week"], "₩442,895")
+    check("part-time base net note pension", "national pension 4.75% (₩102,410)" in r["baseNet"]["note"], True)
+    check("part-time base net note accident insurance", "산재보험 is paid by the employer alone." in r["baseNet"]["note"], True)
+    check("part-time base net note meal allowance", r["baseNet"]["note"].endswith("No tax-free meal allowance is assumed."), True)
+
+    check("part-time base min verdict", r["baseMin"]["v"], "Exactly the 2026 minimum")
+    check("part-time base min sub", r["baseMin"]["sub"], "₩10,320 an hour · ₩2,156,880 for a 209-hour month")
+    check("part-time base min gap 2026", r["baseMin"]["g26"], "₩0 — at the minimum")
+    check("part-time base min gap 2027", r["baseMin"]["g27"], "−₩380 / h")
+    check("part-time base min monthly", r["baseMin"]["monthly"], "₩2,156,880")
+    check("part-time base min shortfall", r["baseMin"]["short"], "₩0")
+    check("part-time base min note 2027", "From 1 January 2027 the minimum rises 3.7% to ₩10,700 an hour and ₩2,236,300 a month (notice 2026-60), so this rate would be ₩380 under it." in r["baseMin"]["note"], True)
+
+    check("part-time net table has three rows", r["baseTable"].count("<tr>"), 3)
+    check("part-time net table employee row", "<tr><td>Employee — 4대보험 + income tax</td><td>−₩232,395</td><td><strong>₩1,924,485</strong></td><td>89.2%</td></tr>" in r["baseTable"], True)
+    check("part-time net table business row", "<tr><td>Business income — 3.3% withheld</td><td>−₩71,177</td><td>₩2,085,703</td><td>96.7%</td></tr>" in r["baseTable"], True)
+    check("part-time net table none row", "<tr><td>Nothing withheld</td><td>₩0</td><td>₩2,156,880</td><td>100%</td></tr>" in r["baseTable"], True)
+    check("part-time net table caption", r["baseCap"], "Monthly pay ₩2,156,880 (174 contracted h + 35 holiday h = 209 h) · the same month under each way of being paid")
+
+    check("part-time rate title", r["baseRateTitle"], "At ₩10,320 an hour, 5 or more employees")
+    check("part-time rate caption", r["baseRateCap"], "Your wage of ₩10,320 · each premium is added on top of the base hour, so overtime pays 1.5 × the wage")
+    check("part-time rate table has six rows", r["baseRate"].count("<tr>"), 6)
+    check("part-time rate overtime row", "<tr><td>Overtime (연장)</td><td><strong>₩15,480</strong></td><td>₩10,320</td><td>wage + 50%</td></tr>" in r["baseRate"], True)
+    check("part-time rate night row", "<tr><td>Night (야간, 22:00–06:00)</td><td><strong>₩15,480</strong></td><td>₩10,320</td><td>wage + 50%</td></tr>" in r["baseRate"], True)
+    check("part-time rate overtime-at-night row", "<tr><td>Overtime at night (연장 + 야간)</td><td><strong>₩20,640</strong></td><td>₩10,320</td><td>wage + 50% + 50%</td></tr>" in r["baseRate"], True)
+    check("part-time rate holiday over eight hours row", "<tr><td>Holiday work, beyond 8 h</td><td><strong>₩20,640</strong></td><td>₩10,320</td><td>wage + 100%</td></tr>" in r["baseRate"], True)
+    check("part-time rate note fewer than five", "In a workplace with fewer than five employees the premiums of article 56 do not apply" in r["baseRateNote"], True)
+
+    check("part-time overtime 8 total", r["ot8"]["total"], "₩619,200")
+    check("part-time overtime 8 sub", r["ot8"]["sub"], "48 h worked · ₩2,698,680 a month · ₩12,900 an hour effectively")
+    check("part-time overtime 8 base", r["ot8"]["base"], "₩495,360")
+    check("part-time overtime 8 premium", r["ot8"]["ot"], "₩41,280")
+    check("part-time overtime 8 holiday", r["ot8"]["hh"], "₩82,560")
+    check("part-time overtime 8 month", r["ot8"]["month"], "₩2,698,680")
+    check("part-time overtime 8 effective", r["ot8"]["eff"], "₩12,900")
+    check("part-time overtime 8 note", "Overtime: 8 h at wage × 1.5 — the 50% premium is ₩41,280 on top of the base pay." in r["ot8"]["note"], True)
+    check("part-time overtime 8 net result", r["ot8Net"]["result"], "₩2,377,416")
+    check("part-time overtime 8 net sub", r["ot8Net"]["sub"], "after ₩262,180 of insurances and ₩59,084 of income tax — 88.1% of ₩2,698,680")
+    check("part-time overtime 8 net pension", r["ot8Net"]["nps"], "−₩128,150")
+    check("part-time overtime 8 net income tax", r["ot8Net"]["tax"], "−₩53,713")
+    check("part-time overtime 8 net deducted", r["ot8Net"]["deduct"], "−₩321,264")
+
+    check("part-time night 5 total", r["night5"]["total"], "₩521,160")
+    check("part-time night 5 premium", r["night5"]["night"], "₩25,800")
+    check("part-time night 5 month", r["night5"]["month"], "₩2,270,400")
+    check("part-time night 5 effective", r["night5"]["eff"], "₩13,029")
+    check("part-time night 5 note", "Night work (22:00–06:00) adds 50% to every hour actually worked then: ₩25,800." in r["night5"]["note"], True)
+
+    check("part-time holiday 8 total", r["hw8"]["total"], "₩619,200")
+    check("part-time holiday 8 premium", r["hw8"]["hw"], "₩41,280")
+    check("part-time holiday 8 hours", r["hw8"]["hours"], "48 h")
+    check("part-time holiday 8 base", r["hw8"]["base"], "₩495,360")
+    check("part-time holiday 8 note", "Holiday work pays 150% for the first 8 hours and 200% beyond 8 hours: ₩41,280 on top of the base hour." in r["hw8"]["note"], True)
+
+    check("part-time holiday 10 total", r["hw10"]["total"], "₩660,480")
+    check("part-time holiday 10 premium", r["hw10"]["hw"], "₩61,920")
+    check("part-time holiday 10 base", r["hw10"]["base"], "₩516,000")
+    check("part-time holiday 10 hours", r["hw10"]["hours"], "50 h")
+    check("part-time holiday 10 month", r["hw10"]["month"], "₩2,884,440")
+    check("part-time holiday 10 effective", r["hw10"]["eff"], "₩13,210")
+
+    check("part-time overtime 5 night 3 total", r["ot5n3"]["total"], "₩588,240")
+    check("part-time overtime 5 night 3 base", r["ot5n3"]["base"], "₩464,400")
+    check("part-time overtime 5 night 3 overtime premium", r["ot5n3"]["ot"], "₩25,800")
+    check("part-time overtime 5 night 3 night premium", r["ot5n3"]["night"], "₩15,480")
+    check("part-time overtime 5 night 3 hours", r["ot5n3"]["hours"], "45 h")
+    check("part-time overtime 5 night 3 month", r["ot5n3"]["month"], "₩2,564,520")
+    check("part-time overtime 5 night 3 effective", r["ot5n3"]["eff"], "₩13,072")
+
+    check("part-time under five total", r["small"]["total"], "₩660,480")
+    check("part-time under five base", r["small"]["base"], "₩577,920")
+    check("part-time under five overtime premium", r["small"]["ot"], "₩0")
+    check("part-time under five night premium", r["small"]["night"], "₩0")
+    check("part-time under five holiday premium", r["small"]["hw"], "₩0")
+    check("part-time under five holiday pay", r["small"]["hh"], "₩82,560")
+    check("part-time under five hours", r["small"]["hours"], "56 h")
+    check("part-time under five month", r["small"]["month"], "₩2,879,280")
+    check("part-time under five effective", r["small"]["eff"], "₩11,794")
+    check("part-time under five note", "With fewer than five employees the 50% and 100% premiums of article 56 do not apply" in r["small"]["note"], True)
+
+    check("part-time 20 h total", r["h20"]["total"], "₩247,680")
+    check("part-time 20 h holiday pay", r["h20"]["hh"], "₩41,280")
+    check("part-time 20 h sub", r["h20"]["sub"], "20 h worked · ₩1,073,280 a month · ₩12,384 an hour effectively")
+    check("part-time 20 h status", r["h20"]["status"], "20 hours — met")
+    check("part-time 20 h note", "20 ÷ 5 — so 4 h × ₩10,320 = ₩41,280 a week." in r["h20"]["note"], True)
+    check("part-time 20 h net result", r["h20Net"]["result"], "₩969,030")
+    check("part-time 20 h net deducted", r["h20Net"]["deduct"], "−₩104,250")
+    check("part-time 20 h net income tax", r["h20Net"]["tax"], "₩0")
+    check("part-time 20 h net pension", r["h20Net"]["nps"], "−₩50,960")
+
+    check("part-time 30 h total", r["h30"]["total"], "₩371,520")
+    check("part-time 30 h holiday pay", r["h30"]["hh"], "₩61,920")
+    check("part-time 30 h month", r["h30"]["month"], "₩1,609,920")
+    check("part-time 30 h net result", r["h30Net"]["result"], "₩1,443,800")
+    check("part-time 30 h net deducted", r["h30Net"]["deduct"], "−₩166,120")
+    check("part-time 30 h net income tax", r["h30Net"]["tax"], "−₩8,864")
+    check("part-time 30 h net local tax", r["h30Net"]["local"], "−₩886")
+
+    check("part-time 15 h total", r["h15"]["total"], "₩185,760")
+    check("part-time 15 h holiday pay", r["h15"]["hh"], "₩30,960")
+    check("part-time 15 h status", r["h15"]["status"], "15 hours — met")
+    check("part-time 15 h net result", r["h15Net"]["result"], "₩726,800")
+    check("part-time 15 h net deducted", r["h15Net"]["deduct"], "−₩78,160")
+
+    check("part-time 14 h total", r["h14"]["total"], "₩144,480")
+    check("part-time 14 h holiday pay", r["h14"]["hh"], "₩0")
+    check("part-time 14 h status", r["h14"]["status"], "14 hours — under the 15-hour line")
+    check("part-time 14 h note", r["h14"]["note"].startswith("A contracted week under 15 hours is outside the paid weekly holiday (article 18(3))"), True)
+    check("part-time 14 h net result", r["h14Net"]["result"], "₩568,390")
+    check("part-time 14 h net pension (61 h month is over 60)", r["h14Net"]["nps"], "−₩29,870")
+    check("part-time 14 h net deducted", r["h14Net"]["deduct"], "−₩61,130")
+
+    check("part-time absence total", r["absent"]["total"], "₩412,800")
+    check("part-time absence holiday pay", r["absent"]["hh"], "₩0")
+    check("part-time absence status", r["absent"]["status"], "40 hours — a day missed")
+    check("part-time absence month", r["absent"]["month"], "₩1,795,680")
+    check("part-time absence note", r["absent"]["note"].startswith("You marked a scheduled day you did not work, so this week earns no weekly holiday pay (주휴수당)"), True)
+
+    check("part-time 48 h contract total", r["h48ot2"]["total"], "₩650,160")
+    check("part-time 48 h contract line", r["h48ot2"]["contract"], "48 h — 8 h × 6 days")
+    check("part-time 48 h overtime premium", r["h48ot2"]["ot"], "₩51,600")
+    check("part-time 48 h base", r["h48ot2"]["base"], "₩516,000")
+    check("part-time 48 h status", r["h48ot2"]["status"], "48 hours — met, first 40 count")
+    check("part-time 48 h note contract overtime", "Your contract already runs past the 8-hour day or the 40-hour week: 8 h of the contracted hours count as overtime and carry the premium." in r["h48ot2"]["note"], True)
+    check("part-time 48 h note ten overtime hours", "Overtime: 10 h at wage × 1.5 — the 50% premium is ₩51,600" in r["h48ot2"]["note"], True)
+
+    check("part-time 10 x 4 total", r["h10x4"]["total"], "₩536,640")
+    check("part-time 10 x 4 contract line", r["h10x4"]["contract"], "40 h — 10 h × 4 days")
+    check("part-time 10 x 4 overtime premium", r["h10x4"]["ot"], "₩41,280")
+    check("part-time 10 x 4 note daily overtime", "8 h of the contracted hours count as overtime" in r["h10x4"]["note"], True)
+    check("part-time 10 x 4 month", r["h10x4"]["month"], "₩2,698,680")
+
+    check("part-time 10 h total", r["low"]["total"], "₩103,200")
+    check("part-time 10 h holiday pay", r["low"]["hh"], "₩0")
+    check("part-time 10 h status", r["low"]["status"], "10 hours — under the 15-hour line")
+    check("part-time 10 h net result", r["lowNet"]["result"], "₩443,760")
+    check("part-time 10 h net pension", r["lowNet"]["nps"], "₩0 (under 60 h)")
+    check("part-time 10 h net health", r["lowNet"]["health"], "₩0 (under 60 h)")
+    check("part-time 10 h net income tax", r["lowNet"]["tax"], "₩0")
+    check("part-time 10 h net deducted", r["lowNet"]["deduct"], "₩0")
+    check("part-time 10 h net note 60-hour line", r["lowNet"]["note"].startswith("Your contracted month is 43 h — under 60 hours a month."), True)
+    check("part-time 10 h net note employment insurance", "from the first day once you have worked there three months or more it applies (고용보험법 시행령 제3조)" in r["lowNet"]["note"], True)
+
+    check("part-time business net result", r["biz"]["result"], "₩2,085,703")
+    check("part-time business net sub", r["biz"]["sub"], "after 3.3% withholding of ₩71,177 — 96.7% of ₩2,156,880")
+    check("part-time business net pension", r["biz"]["nps"], "—")
+    check("part-time business net income tax", r["biz"]["tax"], "−₩64,706 (3%)")
+    check("part-time business net local tax", r["biz"]["local"], "−₩6,471 (0.3%)")
+    check("part-time business net deducted", r["biz"]["deduct"], "−₩71,177")
+    check("part-time business net note", r["biz"]["note"].startswith("3.3% is withheld on 사업소득 (business income)"), True)
+
+    check("part-time none withheld result", r["none"]["result"], "₩2,156,880")
+    check("part-time none withheld sub", r["none"]["sub"], "nothing withheld — the whole ₩2,156,880 a month")
+    check("part-time none withheld deducted", r["none"]["deduct"], "₩0")
+
+    check("part-time 2027 wage total", r["w10700"]["total"], "₩513,600")
+    check("part-time 2027 wage holiday pay", r["w10700"]["hh"], "₩85,600")
+    check("part-time 2027 wage month", r["w10700"]["month"], "₩2,236,300")
+    check("part-time 2027 wage effective", r["w10700"]["eff"], "₩12,840")
+    check("part-time 2027 verdict", r["w10700Min"]["v"], "₩380 above the 2026 minimum")
+    check("part-time 2027 gap 2026", r["w10700Min"]["g26"], "+₩380 / h")
+    check("part-time 2027 gap 2027", r["w10700Min"]["g27"], "₩0 — at the minimum")
+    check("part-time 2027 min monthly", r["w10700Min"]["monthly"], "₩2,236,300")
+    check("part-time 2027 min note", "exactly the 2027 minimum of ₩10,700 from 1 January 2027" in r["w10700Min"]["note"], True)
+    check("part-time 2027 rate overtime row", "<tr><td>Overtime (연장)</td><td><strong>₩16,050</strong></td><td>₩10,700</td><td>wage + 50%</td></tr>" in r["w10700Rate"], True)
+
+    check("part-time below minimum verdict", r["w10000Min"]["v"], "₩320 below the 2026 minimum")
+    check("part-time below minimum gap 2026", r["w10000Min"]["g26"], "−₩320 / h")
+    check("part-time below minimum gap 2027", r["w10000Min"]["g27"], "−₩700 / h")
+    check("part-time below minimum monthly", r["w10000Min"]["monthly"], "₩2,090,000")
+    check("part-time below minimum shortfall", r["w10000Min"]["short"], "₩12,800 a week")
+    check("part-time below minimum note", "a shortfall of ₩12,800 a week at 40 h and ₩66,880 a month at 209 hours" in r["w10000Min"]["note"], True)
+
+    check("part-time above minimum verdict", r["w12000Min"]["v"], "₩1,680 above the 2026 minimum")
+    check("part-time above minimum gap 2027", r["w12000Min"]["g27"], "+₩1,300 / h")
+    check("part-time above minimum monthly", r["w12000Min"]["monthly"], "₩2,508,000")
+    check("part-time above minimum note", "and ₩1,300 above the 2027 minimum of ₩10,700 (notice 2026-60: ₩2,236,300 a month)." in r["w12000Min"]["note"], True)
+
+    check("part-time zero wage total", r["zero"]["total"], "–")
+    check("part-time zero wage sub", r["zero"]["sub"], "Enter an hourly wage and your contracted hours")
+    check("part-time zero wage contract", r["zero"]["contract"], "–")
+    check("part-time zero wage note", r["zero"]["note"].startswith("Enter an hourly wage and the hours your contract sets"), True)
+    check("part-time zero wage min verdict", r["zeroMin"]["v"], "–")
+    check("part-time zero wage net result", r["zeroNet"]["result"], "–")
+    check("part-time zero wage rate cleared", r["zeroRate"], "")
+    check("part-time zero wage table cleared", r["zeroTable"], "")
+    check("part-time zero hours total", r["zeroHours"]["total"], "–")
+    check("part-time zero hours sub", r["zeroHours"]["sub"], "Enter an hourly wage and your contracted hours")
+    check("part-time 2027 button sets the wage", r["btn27"], "10700")
+    check("part-time 2026 button sets the wage", r["btn26"], "10320")
+    check("part-time back at the 2026 minimum total", r["afterBtn"]["total"], "₩495,360")
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

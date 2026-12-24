@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Part-Time Pay Calculator 2026 — 알바 급여 계산기 (주휴·연장·야간·휴일)</title>
+<meta name="description" content="Korean part-time pay worked out in full: contracted hours, 주휴수당, overtime 150%, night work 150% and holiday work 150–200% in a workplace of five or more, the 2026 minimum wage of ₩10,320 — and take-home after 4대보험 or 3.3%.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/korea-part-time-pay-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Korea part-time pay calculator — 알바 급여 with overtime, night and holiday premiums">
+<meta property="og:description" content="Hours × wage plus the weekly holiday pay, 150% overtime and night work, 150–200% holiday work in a workplace of five or more, the 2026 minimum wage check and take-home after 4대보험 or 3.3%.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/korea-part-time-pay-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea part-time pay calculator 2026 (알바 급여 계산기)">
+<meta name="twitter:description" content="A part-time week at the 2026 minimum wage of ₩10,320: ₩412,800 of hours plus ₩82,560 of 주휴수당 — ₩495,360 a week, ₩2,156,880 a month. Add overtime, night and holiday hours.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261224a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Part-Time Pay Calculator",
+  "url": "https://woosikhan.github.io/tooldeck/korea-part-time-pay-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Work out a Korean part-time pay week: contracted hours, weekly holiday pay (주휴수당), the 50% overtime and night premiums, the 50–100% holiday-work premium in a workplace of five or more, the 2026 and 2027 minimum wage check, and take-home after the four insurances or the 3.3% business withholding.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much is part-time pay at the 2026 minimum wage in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "For 8 hours a day, 5 days a week at ₩10,320 an hour, the hours come to ₩412,800 and the weekly holiday pay (주휴수당) to ₩82,560 — ₩495,360 a week, which is ₩2,156,880 a month on 209 hours. Eight hours of overtime add ₩123,840 (8 × ₩10,320 × 1.5)." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the overtime premium in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Article 56(1) of the Labour Standards Act adds 50% or more to the ordinary wage for overtime — 1.5 times the hourly wage — in a workplace of five or more employees. Overtime is limited to 12 hours a week by agreement (article 53(1)), and an hour that is also night work or holiday work is paid 200%." }
+    },
+    {
+      "@type": "Question",
+      "name": "What are night work hours in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Night work is any hour actually worked between 10:00 pm and 6:00 am, and article 56(3) adds 50% for it. It stacks with the overtime premium: overtime at night pays 200%." }
+    },
+    {
+      "@type": "Question",
+      "name": "What does holiday work pay in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Working on the weekly holiday or a public holiday pays 150% for the first 8 hours and 200% beyond 8 hours (article 56(2)) in a workplace of five or more. A holiday you do not work is paid as the weekly holiday pay, 주휴수당." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do overtime and night premiums apply in a shop with fewer than five employees?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. Article 56 is one of the provisions that does not reach workplaces with four or fewer employees, so overtime, night and holiday hours are paid at the plain hourly rate. The weekly holiday pay of article 55(1) does apply, and so does the minimum wage." }
+    },
+    {
+      "@type": "Question",
+      "name": "When do the four insurances start for a part-timer in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "From 60 contracted hours a month: the National Pension and health insurance (with long-term care) exclude a part-timer contracted below 60 hours a month. Employment insurance is excluded below that line too, but applies from the first day once the worker has been there three months or more." }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is 3.3% withheld instead of the four insurances?",
+      "acceptedAnswer": { "@type": "Answer", "text": "3.3% (3% income tax plus 0.3% local income tax) is withheld on 사업소득 — business income paid for a service, such as tutoring, freelancing or insurance work. It is a prepayment settled on the May 종합소득세 return. Whether you are a worker or a business depends on how the work is actually done, not on the contract's label." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the 2027 minimum wage in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "₩10,700 an hour from 1 January 2027, or ₩2,236,300 a month on 209 hours — 3.7% above the 2026 minimum of ₩10,320. From the same date the National Pension rate rises to 10% (5% for an employee) and the long-term care premium to 13.90% of the health premium." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Part-time pay</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Korea part-time pay calculator</h1>
+      <p class="lead">A Korean part-time week is more than hours × wage. It adds the paid weekly holiday (<strong>주휴수당</strong>), a 50% premium on <strong>overtime</strong> and on <strong>night work</strong> (22:00–06:00), and 50–100% on <strong>holiday work</strong> in a workplace of five or more. At the 2026 minimum wage of ₩10,320 an hour, an 8-hour, 5-day week comes to <strong>₩495,360 a week</strong> — ₩412,800 for the hours plus ₩82,560 of holiday pay — and <strong>₩2,156,880 a month</strong> on 209 hours. Put your own wage and hours in below.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="pt-calc" class="tool" aria-label="Korea part-time pay calculator">
+      <div class="panel">
+        <div class="field">
+          <label for="pt-wage">Hourly wage <span class="hint" style="display:inline;font-weight:400">(₩ per hour)</span></label>
+          <div class="input-group">
+            <input type="number" id="pt-wage" value="10320" min="0" step="10" inputmode="numeric">
+            <span class="affix">₩</span>
+          </div>
+          <span class="hint">The 2026 minimum wage is ₩10,320 an hour — <button type="button" class="btn btn--ghost" id="pt-minwage" style="padding:0;font-size:inherit">use the 2026 minimum wage</button> · <button type="button" class="btn btn--ghost" id="pt-minwage27" style="padding:0;font-size:inherit">use the 2027 minimum, ₩10,700</button>. Enter the hourly rate your contract sets.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="pt-day-hours">Hours in a scheduled day <span class="hint" style="display:inline;font-weight:400">(contracted)</span></label>
+            <input type="number" id="pt-day-hours" value="8" min="0" max="24" step="0.5" inputmode="decimal">
+            <span class="hint">The hours you agreed to work, break excluded. A 9:00–18:00 shift with an hour for lunch is 8. Hours past 8 count as overtime.</span>
+          </div>
+          <div class="field">
+            <label for="pt-days">Scheduled days in a week <span class="hint" style="display:inline;font-weight:400">(contracted)</span></label>
+            <select id="pt-days">
+              <option value="1">1 day</option>
+              <option value="2">2 days</option>
+              <option value="3">3 days</option>
+              <option value="4">4 days</option>
+              <option value="5" selected>5 days</option>
+              <option value="6">6 days</option>
+              <option value="7">7 days</option>
+            </select>
+            <span class="hint">Days you agreed to work, even if a public holiday falls on one of them.</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="pt-overtime">Overtime this week <span class="hint" style="display:inline;font-weight:400">(연장, hours)</span></label>
+            <input type="number" id="pt-overtime" value="0" min="0" max="60" step="0.5" inputmode="decimal">
+            <span class="hint">Hours worked beyond the contracted week. Holiday hours go in the next box, not here.</span>
+          </div>
+          <div class="field">
+            <label for="pt-night">Night hours this week <span class="hint" style="display:inline;font-weight:400">(야간, 22:00–06:00)</span></label>
+            <input type="number" id="pt-night" value="0" min="0" max="60" step="0.5" inputmode="decimal">
+            <span class="hint">Hours actually worked between 10 pm and 6 am. They are already counted in the hours above — this box adds the 50% premium only.</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="pt-holiday">Holiday hours this week <span class="hint" style="display:inline;font-weight:400">(휴일근로)</span></label>
+            <input type="number" id="pt-holiday" value="0" min="0" max="24" step="0.5" inputmode="decimal">
+            <span class="hint">Hours worked on your paid weekly holiday or a public holiday. They are added to the hours worked: 150% for the first 8, 200% beyond.</span>
+          </div>
+          <div class="field">
+            <span class="label" id="pt-size-label">Where do you work?</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="pt-size-label">
+              <input type="radio" name="pt-size" id="pt-size-5" value="5" checked>
+              <label for="pt-size-5">5 or more employees</label>
+              <input type="radio" name="pt-size" id="pt-size-small" value="small">
+              <label for="pt-size-small">Fewer than 5</label>
+            </div>
+            <span class="hint">In a workplace with fewer than five employees the 50% and 100% premiums of article 56 do not apply.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" id="pt-attend-label">Did you work every scheduled day that week?</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="pt-attend-label">
+            <input type="radio" name="pt-attend" id="pt-attend-yes" value="yes" checked>
+            <label for="pt-attend-yes">Yes — no absence</label>
+            <input type="radio" name="pt-attend" id="pt-attend-no" value="no">
+            <label for="pt-attend-no">I missed a day</label>
+          </div>
+          <span class="hint">Arriving late or leaving early is not an absence. A scheduled day you did not work at all removes that week's holiday pay.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">This week, before deductions (세전)</span>
+          <div class="value" id="pt-total">₩495,360</div>
+          <span class="sub" id="pt-total-sub">40 h worked · ₩2,156,880 a month · ₩12,384 an hour effectively</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Contracted week</span><span class="v" id="pt-contract">40 h — 8 h × 5 days</span></li>
+          <li><span class="k">Hours worked (contract + overtime + holiday)</span><span class="v" id="pt-hours">40 h</span></li>
+          <li><span class="k">Base pay for the hours worked</span><span class="v" id="pt-base">₩412,800</span></li>
+          <li><span class="k">Overtime premium (연장 50%)</span><span class="v" id="pt-ot">₩0</span></li>
+          <li><span class="k">Night premium (야간 50%)</span><span class="v" id="pt-nightpay">₩0</span></li>
+          <li><span class="k">Holiday-work premium (휴일)</span><span class="v" id="pt-hwpay">₩0</span></li>
+          <li><span class="k">Weekly holiday pay (주휴수당)</span><span class="v" id="pt-holidaypay">₩82,560</span></li>
+          <li><span class="k">A month (4.345 weeks)</span><span class="v" id="pt-month">₩2,156,880</span></li>
+          <li><span class="k">Effective hourly rate</span><span class="v" id="pt-eff">₩12,384</span></li>
+          <li><span class="k">15-hour test for holiday pay</span><span class="v" id="pt-status">40 hours — met</span></li>
+        </ul>
+        <div class="note" id="pt-note">Weekly holiday pay is a fifth of the contracted week — 40 ÷ 5 — so 8 h × ₩10,320 = ₩82,560 a week. No overtime, night or holiday hours are entered. A month is 4.345 weeks (365 ÷ 7 ÷ 12) with hours rounded to the whole — the convention that puts a 40-hour week on 209 hours.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="Minimum wage check, 2026 and 2027">
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Minimum wage check · 최저임금</span>
+          <div class="value" id="pt-min-verdict" style="font-size:1.6rem">Exactly the 2026 minimum</div>
+          <span class="sub" id="pt-min-sub">₩10,320 an hour · ₩2,156,880 for a 209-hour month</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">2026 minimum (1 Jan – 31 Dec 2026)</span><span class="v">₩10,320 / h · ₩2,156,880 / month</span></li>
+          <li><span class="k">2027 minimum (from 1 Jan 2027)</span><span class="v">₩10,700 / h · ₩2,236,300 / month</span></li>
+          <li><span class="k">Your wage against the 2026 minimum</span><span class="v" id="pt-min-gap26">₩0 — at the minimum</span></li>
+          <li><span class="k">Your wage against the 2027 minimum</span><span class="v" id="pt-min-gap27">−₩380 / h</span></li>
+          <li><span class="k">Your wage at a full 209-hour month</span><span class="v" id="pt-min-monthly">₩2,156,880</span></li>
+          <li><span class="k">Shortfall at your contracted week</span><span class="v" id="pt-min-short">₩0</span></li>
+        </ul>
+        <div class="note" id="pt-min-note">Your ₩10,320 an hour is exactly the 2026 minimum wage (Ministry of Employment and Labour notice 2025-47: ₩10,320 an hour, ₩2,156,880 a month on 209 hours). From 1 January 2027 the minimum rises 3.7% to ₩10,700 an hour and ₩2,236,300 a month (notice 2026-60), so this rate would be ₩380 under it. The test is the hourly rate for the contracted hour: the weekly holiday pay sits on top for hourly workers, and a monthly salary's 209 hours already count 35 holiday hours at that rate.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section id="pt-net" class="tool" aria-label="Take-home after deductions">
+      <div class="panel">
+        <div class="field">
+          <span class="label" id="pt-ded-label">What comes off the monthly pay?</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="pt-ded-label">
+            <input type="radio" name="pt-ded" id="pt-ded-4" value="four" checked>
+            <label for="pt-ded-4">4대보험 (employee)</label>
+            <input type="radio" name="pt-ded" id="pt-ded-3" value="biz">
+            <label for="pt-ded-3">3.3% business withholding</label>
+            <input type="radio" name="pt-ded" id="pt-ded-0" value="none">
+            <label for="pt-ded-0">Nothing withheld</label>
+          </div>
+          <span class="hint">An employee's pay has the four insurances — 국민연금, 건강보험, 장기요양, 고용보험 — and income tax taken out. A freelancer paid as 사업소득 has 3.3% withheld instead (3% income tax + 0.3% local income tax). 산재보험 is paid by the employer alone. The numbers below are the month from the week above: a month is 4.345 weeks, hours rounded to the whole.</span>
+        </div>
+        <div class="field">
+          <span class="label">Who is this for?</span>
+          <div class="table-wrap" style="margin-bottom:0">
+            <table>
+              <thead><tr><th>You are…</th><th>What comes off</th></tr></thead>
+              <tbody>
+                <tr><td>An employee (근로자) — 알바, part-time staff, fixed-term</td><td>4대보험 (employee share) + 소득세 + 지방소득세</td></tr>
+                <tr><td>Paid as 사업소득 — tutor, freelancer, insurance or platform work</td><td>3.3% at source (3% + 0.3%)</td></tr>
+                <tr><td>Cash pay, one-day job, or no withholding</td><td>Nothing now — settled at 연말정산 or the May return</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Take-home a month</span>
+          <div class="value" id="pt-net-result">₩1,924,485</div>
+          <span class="sub" id="pt-net-sub">after ₩209,530 of insurances and ₩22,865 of income tax — 89.2% of ₩2,156,880</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Monthly pay before deductions</span><span class="v" id="pt-net-gross">₩2,156,880</span></li>
+          <li><span class="k">국민연금 (National Pension 4.75%)</span><span class="v" id="pt-net-nps">−₩102,410</span></li>
+          <li><span class="k">건강보험 (Health 3.595%)</span><span class="v" id="pt-net-health">−₩77,530</span></li>
+          <li><span class="k">장기요양 (Long-term care, 13.14% of health)</span><span class="v" id="pt-net-ltc">−₩10,180</span></li>
+          <li><span class="k">고용보험 (Employment 0.9%)</span><span class="v" id="pt-net-emp">−₩19,410</span></li>
+          <li><span class="k">소득세 (Income tax)</span><span class="v" id="pt-net-tax">−₩20,786</span></li>
+          <li><span class="k">지방소득세 (Local income tax)</span><span class="v" id="pt-net-local">−₩2,079</span></li>
+          <li><span class="k">Total deducted</span><span class="v" id="pt-net-deduct">−₩232,395</span></li>
+          <li><span class="k">A week after deductions</span><span class="v" id="pt-net-week">₩442,895</span></li>
+        </ul>
+        <div class="note" id="pt-net-note">The four insurances come off the monthly pay: national pension 4.75% (₩102,410), health 3.595% (₩77,530), long-term care 13.14% of the health premium (₩10,180) and employment insurance 0.9% (₩19,410). 산재보험 is paid by the employer alone. Income tax is the year-end settlement's tax on twelve months of this pay, after the pension, the basic deduction and the wage-earner credit, divided by twelve — ₩20,786 plus ₩2,079 local income tax. A payslip withholds the 간이세액표 amount instead, which can be a little higher or lower and is settled in February. No tax-free meal allowance is assumed.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="Monthly pay under each withholding method">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">The same month, under each way of being paid</span>
+          <div class="value" style="font-size:1.15rem">4대보험 vs 3.3% vs nothing withheld</div>
+          <span class="sub" id="pt-net-table-cap">Monthly pay ₩2,156,880 (174 contracted h + 35 holiday h = 209 h) · the same month under each way of being paid</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>How you are paid</th><th>Withheld a month</th><th>Take-home a month</th><th>Share of pay</th></tr>
+            </thead>
+            <tbody id="pt-net-table-body">
+              <tr><td>Employee — 4대보험 + income tax</td><td>−₩232,395</td><td><strong>₩1,924,485</strong></td><td>89.2%</td></tr>
+              <tr><td>Business income — 3.3% withheld</td><td>−₩71,177</td><td>₩2,085,703</td><td>96.7%</td></tr>
+              <tr><td>Nothing withheld</td><td>₩0</td><td>₩2,156,880</td><td>100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">The employee row is the four insurances (4.75% pension, 3.595% health, 13.14% of the health premium for care, 0.9% employment) plus income tax and the local income tax on the year's pay. The 3.3% row is 3% income tax and 0.3% local income tax withheld at source. The last row is the gross figure.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="tool" aria-label="What one hour of each kind pays">
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">What one hour of each kind pays</span>
+          <div class="value" id="pt-rate-title" style="font-size:1.15rem">At ₩10,320 an hour, 5 or more employees</div>
+          <span class="sub" id="pt-rate-cap">Your wage of ₩10,320 · each premium is added on top of the base hour, so overtime pays 1.5 × the wage</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Kind of hour</th><th>5+ employees</th><th>Fewer than 5</th><th>Premium</th></tr>
+            </thead>
+            <tbody id="pt-rate-body">
+              <tr><td>Contracted hour (소정근로)</td><td><strong>₩10,320</strong></td><td>₩10,320</td><td>100%</td></tr>
+              <tr><td>Overtime (연장)</td><td><strong>₩15,480</strong></td><td>₩10,320</td><td>wage + 50%</td></tr>
+              <tr><td>Night (야간, 22:00–06:00)</td><td><strong>₩15,480</strong></td><td>₩10,320</td><td>wage + 50%</td></tr>
+              <tr><td>Overtime at night (연장 + 야간)</td><td><strong>₩20,640</strong></td><td>₩10,320</td><td>wage + 50% + 50%</td></tr>
+              <tr><td>Holiday work, first 8 h (휴일)</td><td><strong>₩15,480</strong></td><td>₩10,320</td><td>wage + 50%</td></tr>
+              <tr><td>Holiday work, beyond 8 h</td><td><strong>₩20,640</strong></td><td>₩10,320</td><td>wage + 100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" id="pt-rate-note">Each row is one hour's pay. In a workplace with fewer than five employees the premiums of article 56 do not apply — every hour is paid the plain hourly rate — but the weekly holiday pay of article 55(1) and the minimum wage still do. Overtime is limited to 12 hours a week by agreement (article 53(1)). The holiday row assumes one holiday; over two holidays the first 8 hours of each are paid at 150%.</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>What a Korean part-time pay week is made of</h2>
+    <p>A part-time (알바) payslip in Korea has four possible lines: the hours you worked at your hourly wage, extra premiums for hours worked at awkward times, the weekly holiday pay, and the bonuses or allowances your own contract adds. Only the last of these is discretionary. The other three come from the Labour Standards Act (근로기준법) and from the Minimum Wage Act.</p>
+    <ul>
+      <li><strong>The contracted hour (소정근로).</strong> Your ordinary hourly wage — at least ₩10,320 in 2026 on any hour you agreed to work.</li>
+      <li><strong>Premiums on the hour (가산수당).</strong> In a workplace of five or more employees, article 56 adds 50% for overtime and for night work (22:00–06:00), 50% for the first 8 hours worked on a holiday and 100% beyond 8.</li>
+      <li><strong>Weekly holiday pay (주휴수당).</strong> Article 55(1): one paid day off a week for anyone whose contracted week reaches 15 hours and who worked every scheduled day — a fifth of the week's contracted hours, capped at 8 hours, at your hourly rate.</li>
+    </ul>
+
+    <h2>The three premiums: overtime, night and holiday</h2>
+    <p><strong>Overtime (연장근로)</strong> is work past the contracted day (8 hours) or the contracted week (40 hours). Article 56(1) says an employer must pay <em>통상임금의 100분의 50 이상을 가산</em> — the ordinary wage plus at least 50%, i.e. 1.5 times the hourly wage. Article 53(1) limits overtime to <strong>12 hours a week</strong> by agreement; more than that is a breach on the employer's part, even with a signed consent.</p>
+    <p><strong>Night work (야간근로)</strong> is any hour actually worked between 10:00 pm and 6:00 am — regardless of whether it was scheduled. Article 56(3) adds 50% for it. It stacks: an hour of overtime at night is 200% (100% + 50% overtime + 50% night), and night work on a holiday is 200% too.</p>
+    <p><strong>Holiday work (휴일근로)</strong> is work on your weekly paid holiday (주휴일), on a public holiday, or on 근로자의 날. Article 56(2) sets 150% for the first 8 hours of holiday work and 200% beyond 8 hours. In the calculator the holiday box assumes a single holiday day; with two holidays in the week, the first 8 hours of each are paid at 150%.</p>
+    <p>The premium is paid on top of the hour itself. An hour of overtime at ₩10,320 is not ₩15,480 in total added to nothing — it is ₩10,320 in base pay plus a ₩5,160 premium, which the calculator shows as a base line and an overtime-premium line separately.</p>
+
+    <h2>Worked example: the 2026 minimum wage, 40 hours</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Figure</th></tr></thead>
+        <tbody>
+          <tr><td>Hourly wage, 2026 minimum</td><td>₩10,320</td></tr>
+          <tr><td>Contracted week</td><td>8 hours × 5 days = 40 hours</td></tr>
+          <tr><td>Pay for the hours worked</td><td>40 × ₩10,320 = ₩412,800</td></tr>
+          <tr><td>Weekly holiday pay (40 ÷ 5 = 8 hours)</td><td>8 × ₩10,320 = ₩82,560</td></tr>
+          <tr><td><strong>A week in total</strong></td><td><strong>₩495,360</strong></td></tr>
+          <tr><td>Hours in a month at 4.345 weeks</td><td>174 worked + 35 holiday = 209</td></tr>
+          <tr><td><strong>A month in total</strong></td><td><strong>209 × ₩10,320 = ₩2,156,880</strong></td></tr>
+          <tr><td>Eight hours of overtime that week</td><td>8 × ₩10,320 × 1.5 = ₩123,840 → the week becomes ₩619,200</td></tr>
+          <tr><td>Eight hours worked on the weekly holiday</td><td>8 × ₩10,320 × 1.5 = ₩123,840 → the week becomes ₩619,200</td></tr>
+          <tr><td>Ten hours worked on the weekly holiday</td><td>8 h at 150% + 2 h at 200% = ₩165,120 → the week becomes ₩660,480</td></tr>
+          <tr><td>Five night hours (22:00–06:00) in a 40-hour week</td><td>premium 5 × ₩5,160 = ₩25,800 → the week becomes ₩521,160</td></tr>
+          <tr><td>Five overtime hours, three of them at night</td><td>base ₩464,400 + overtime premium ₩25,800 + night ₩15,480 + holiday ₩82,560 = ₩588,240</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The month is not 4 weeks: 365 days ÷ 7 ÷ 12 = 4.345 weeks, and Korean payroll rounds the hours to the whole — which is exactly how a 40-hour week becomes the 209 hours behind the published monthly minimum of ₩2,156,880.</p>
+    <p>The same week at the <strong>2027 minimum of ₩10,700</strong> is ₩428,000 of hours plus ₩85,600 of holiday pay — ₩513,600 a week and ₩2,236,300 a month.</p>
+
+    <h2>A shop with fewer than five employees</h2>
+    <p>This is the single most common misunderstanding about 알바 pay. In a workplace with four or fewer employees, the Labour Standards Act applies only through the list in the enforcement decree's schedule (시행령 제7조 별표 1). Article 56 — the 50% overtime and night premium and the 50–100% holiday premium — is <strong>not</strong> on that list. So a café with three staff pays ₩10,320 for an hour of overtime or night work, not ₩15,480.</p>
+    <p>What <em>is</em> on the list, and so applies to every workplace whatever its size: article 55(1) — the weekly paid holiday and 주휴수당 — the minimum wage, the 12-hour rest between shifts, the written statement of working conditions (article 17), and the 14-day final settlement on leaving (article 36). What small workplaces are excluded from, apart from article 56, is paid annual leave (article 60) and the 40-hour week itself (article 50). Many small employers still pay the premiums by contract; the calculator's "fewer than 5" switch shows the legal floor, not your contract.</p>
+
+    <h2>Weekly holiday pay (주휴수당) in one line</h2>
+    <p>If your contracted week averages 15 hours or more over four weeks and you missed no scheduled day, the week owes you one paid day off: <strong>paid hours = contracted weekly hours ÷ 5, at most 8</strong>, at your hourly rate. A 20-hour week earns 4 paid hours; a 40-hour week earns 8. Under 15 hours, article 18(3) removes it. It is paid in every workplace, including those with fewer than five employees. <a href="../korea-weekly-holiday-pay-calculator/">The weekly holiday pay calculator</a> works it out on its own, with the Supreme Court's 2025 ruling on six-day contracts.</p>
+
+    <h2>What comes off: the four insurances, or 3.3%</h2>
+    <p>The weekly figure the first calculator shows is <strong>before deductions</strong>. What actually reaches the bank account depends on how you are paid.</p>
+    <ol>
+      <li><strong>As an employee (근로자).</strong> Your share of the four insurances: national pension 4.75%, health insurance 3.595%, long-term care 13.14% of the health premium, and employment insurance 0.9% — then 소득세 and the local income tax of 10% of it. 산재보험 is the employer's alone.</li>
+      <li><strong>As business income (사업소득).</strong> 3.3% withheld at source — 3% income tax and 0.3% local income tax — for tutors, freelancers, insurance agents and other 인적용역 work. It is a prepayment: the final tax is settled on the May 종합소득세 return.</li>
+      <li><strong>Nothing withheld.</strong> Cash pay, a one-day job, or an informal arrangement. The tax and the insurances can still be owed later at 연말정산 or on the May return.</li>
+    </ol>
+    <p>Whether you are a worker or a business is decided by how the work is done — who sets the hours, who directs the work, who provides the tools — and not by the label on the contract. A part-timer on a rota with fixed shifts is an employee even if the contract calls the pay 사업소득.</p>
+
+    <h2>The 60-hour line for part-timers</h2>
+    <p>Part-timers have their own line for the insurances. A worker contracted for <strong>less than 60 hours a month</strong> — roughly under 14 hours a week — is excluded from the National Pension (국민연금법 시행령 제2조 제4호) and from workplace health insurance and long-term care (국민건강보험법 시행령 제9조 제1호). Employment insurance is excluded under the same 60 hours a month, but it applies from the first day of work once you have been there <strong>three months or more</strong> (고용보험법 시행령 제3조). At 15 hours a week or more — the point where 주휴수당 starts anyway — the month is about 65 hours and the insurances apply.</p>
+    <p>Two exceptions let a sub-60-hour worker into the pension: working at two workplaces whose hours add to 60 or more, or agreeing with the employer to join. The calculator keeps to the basic rule and tells you in the note which side of the line your contract is on.</p>
+
+    <h2>If the pay is below the minimum</h2>
+    <p>The 2026 minimum wage is <strong>₩10,320 an hour</strong> and <strong>₩2,156,880 a month</strong> on 209 hours (Ministry of Employment and Labour notice 2025-47). It is a floor: an agreement to work for less is void, and the employer owes the difference. The comparison is on the hourly rate for the contracted hour — the weekly holiday pay sits on top for hourly workers, while a monthly salary's 209 hours already count 35 holiday hours at that rate.</p>
+    <p>Unpaid wages can be reported to the local labour office (1350) or a labour attorney. The claim runs for three years, and the records that decide it are the contract, the rota and the bank transfers — article 17 requires a written statement of wages and hours at the start.</p>
+
+    <h2>What changes on 1 January 2027</h2>
+    <ul>
+      <li><strong>Minimum wage:</strong> ₩10,700 an hour, ₩2,236,300 a month on 209 hours — up 3.7% (notice 2026-60). A 40-hour week becomes ₩513,600 with the holiday pay.</li>
+      <li><strong>National Pension:</strong> the rate goes from 9.5% to 10% of income, split 5% each between employee and employer — the first double-digit rate since the scheme began.</li>
+      <li><strong>Health insurance:</strong> the 7.19% rate is frozen, so the employee's 3.595% stays.</li>
+      <li><strong>Long-term care:</strong> the premium rises to 0.9994% of income, or 13.90% of the health premium.</li>
+    </ul>
+    <p>This calculator uses the 2026 rates: the four insurances in the take-home panel are the 2026 figures. The minimum-wage check already shows the 2027 rate.</p>
+
+    <div class="callout">
+      <p><strong>What this calculator leaves out.</strong> It takes your hourly wage, the contracted hours and the extra hours as you enter them, and assumes the ordinary case: one workplace, a contract whose hours hold from week to week, and no allowances or bonuses beyond the statutory premiums. It does not average an irregular rota over four weeks, does not apply a separate daily-holiday premium for two holidays in one week, treats holiday hours as a single holiday day, and takes no tax-free meal allowance into the income tax estimate. It is arithmetic for planning and for checking a payslip, not legal advice — for a real dispute the local labour office (1350) or a labour attorney decides.</p>
+    </div>
+
+    <h2>Sources</h2>
+    <p>Labour Standards Act (근로기준법) [시행 2026-12-10, 법률 제21784호]: article 56(1) overtime 50% or more, 56(2) holiday work 50% within 8 hours and 100% beyond, 56(3) night work 22:00–06:00 50% or more; article 53(1) the 12-hour weekly overtime limit; article 11(2) and the enforcement decree article 7, schedule 1 (별표 1), which leaves article 56 out of workplaces with four or fewer employees while applying article 55(1); article 55(1) and decree article 30(1) for the weekly paid holiday; article 18(3) for the 15-hour line; article 17 for the written statement of working conditions.</p>
+    <p>Minimum wage: Ministry of Employment and Labour notice 2025-47 of 5 August 2025 sets 2026 at ₩10,320 an hour and ₩2,156,880 a month on 209 hours; notice 2026-60 of 5 August 2026 sets 2027 at ₩10,700 and ₩2,236,300. Contributions: National Pension Service and the 2026 four-insurance joint guidance (pension 9.5% split, base ₩410,000–₩6,590,000 from 1 July 2026); National Health Insurance Service 2026 rate notice (7.19% health, long-term care 0.9448% of income); Employment Insurance Act 1.8% split. 2027 changes follow the Health Insurance Policy Committee decision of 8 September 2026 and the National Pension rate schedule.</p>
+    <p>Part-timer exclusions: National Pension Act enforcement decree article 2(4); National Health Insurance Act enforcement decree article 9(1); Employment Insurance Act enforcement decree article 3(1) with 3(2)(1). Business income withholding: Income Tax Act article 127(1)3 and the National Tax Service guidance — 3% income tax plus 0.3% local income tax on 인적용역 business income.</p>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>How much is part-time pay at the 2026 minimum wage?</summary>
+        <p>An 8-hour day, 5 days a week at ₩10,320 an hour: ₩412,800 for the hours plus ₩82,560 of 주휴수당, so ₩495,360 a week — ₩2,156,880 a month on 209 hours. Eight hours of overtime add ₩123,840 (8 × ₩10,320 × 1.5).</p>
+      </details>
+      <details>
+        <summary>What is the overtime premium?</summary>
+        <p>50% or more on top of the ordinary wage — 1.5 times the hourly wage — in a workplace of five or more employees (article 56(1)). Overtime is limited to 12 hours a week by agreement (article 53(1)).</p>
+      </details>
+      <details>
+        <summary>What counts as night work?</summary>
+        <p>Any hour actually worked between 10:00 pm and 6:00 am: +50% (article 56(3)). It stacks with overtime — overtime at night pays 200% — and with holiday work.</p>
+      </details>
+      <details>
+        <summary>What does working on a holiday pay?</summary>
+        <p>150% for the first 8 hours and 200% beyond 8 hours (article 56(2)), in a workplace of five or more. A holiday you do not work is paid as 주휴수당 instead.</p>
+      </details>
+      <details>
+        <summary>Do these premiums apply in a shop with fewer than five employees?</summary>
+        <p>No. Article 56 is not applied to workplaces with four or fewer employees, so overtime, night and holiday hours are paid at the plain hourly rate. The weekly holiday pay of article 55(1) and the minimum wage still apply.</p>
+      </details>
+      <details>
+        <summary>When do the four insurances start for a part-timer?</summary>
+        <p>From 60 contracted hours a month: below that, the National Pension and health insurance (with long-term care) do not apply. Employment insurance is excluded below 60 hours too, but applies from the first day once you have been there three months or more.</p>
+      </details>
+      <details>
+        <summary>Why is 3.3% withheld instead of the four insurances?</summary>
+        <p>3.3% is withheld on 사업소득 — business income for a service, such as tutoring or freelancing — as a prepayment settled on the May return. Whether you are a worker or a business depends on how the work is done, not on the contract's label.</p>
+      </details>
+      <details>
+        <summary>What is the 2027 minimum wage?</summary>
+        <p>₩10,700 an hour from 1 January 2027, ₩2,236,300 a month on 209 hours — 3.7% above 2026. The pension rate rises to 10% (5% for an employee) and long-term care to 13.90% of the health premium from the same date.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../korea-weekly-holiday-pay-calculator/">
+        <h3>Korea weekly holiday pay (주휴수당)</h3>
+        <p>The paid day off on its own: the paid hours, the 15-hour line, the no-absence rule, and what the week, month and year come to.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-net-salary-calculator/">
+        <h3>Korea salary after tax (실수령액)</h3>
+        <p>A monthly or annual salary after the four insurances, income tax and the local tax — with the tax base and the comparison table.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-annual-leave-calculator/">
+        <h3>Korea annual leave (연차 · 연차수당)</h3>
+        <p>How many paid leave days a job has earned — 15 a year, 11 in the first year — and what the unused ones are worth.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-severance-calculator/">
+        <h3>Korea severance pay (퇴직금)</h3>
+        <p>What an employer owes when you leave: 30 days of average pay per year of service, with the one-year rule worked out.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>Korea Expat Starter Handbook 2027</h3>
+        <p>Working part-time in Korea on a D-2, D-4 or H-1 visa has its own hour limits and its own paperwork, and the first three months decide how the rest of the year goes. This 16-page handbook covers the visa rules, the ARC and bank account, health insurance and the tax settlement, with official links — A4 PDF, 16 pages.</p>
+        <p class="promo__price">$9 · PDF, 16 pages</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/korea-expat-handbook-2027" rel="sponsored noopener" target="_blank">Get the handbook →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 24 December 2026 · 2026 and 2027 minimum wages checked against Ministry of Employment and Labour notices 2025-47 and 2026-60; premiums and the 12-hour limit from the Labour Standards Act (법률 제21784호); part-timer insurance rules from the National Pension, National Health Insurance and Employment Insurance enforcement decrees.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../aspect-ratio-calculator/">Aspect ratio</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../korea-loan-calculator/">Loan repayment</a>
+        <a href="../dividend-yield-calculator/">Dividend yield</a>
+        <a href="../break-even-calculator/">Break-even</a>
+        <a href="../korea-electricity-bill-calculator/">Electricity bill</a>
+        <a href="../korea-acquisition-tax-calculator/">Acquisition tax</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261224a"></script>
+<script src="../assets/js/site.js?v=20261224a"></script>
+<script src="../assets/js/tools.js?v=20261224a"></script>
+</body>
+</html>

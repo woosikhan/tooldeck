@@ -3360,4 +3360,421 @@
       "at-area-le", "at-area-gt", "at-temp-no", "at-temp-yes",
       "at-first-200", "at-first-300"], atRefresh);
   }
+
+  /* ---------- 18. Korea part-time pay (알바 급여: 주휴 · 연장 · 야간 · 휴일 → 최저임금 → 실수령) ---------- */
+  var ptc = $("pt-calc");
+  if (ptc) {
+    /* Labour Standards Act [시행 2026-12-10, 법률 제21784호]:
+       제56조① 연장근로 50% 이상 가산 · ② 휴일근로 8시간 이내 50% / 8시간 초과 100% · ③ 야간(22:00~06:00) 50% 이상,
+       제53조① 연장근로 1주 12시간 한도, 제11조②·시행령 제7조 별표1(상시 4명 이하 사업장 제56조 미적용),
+       제55조①·시행령 제30조①(주휴: 1주 소정근로일 개근), 제18조③(4주 평균 15시간 미만 제외).
+       최저임금: 2026년 10,320원·월 2,156,880원(고용노동부 고시 제2025-47호), 2027년 10,700원·월 2,236,300원(제2026-60호).
+       60시간 미만 단시간근로자: 국민연금법 시행령 제2조4호, 국민건강보험법 시행령 제9조1호,
+       고용보험법 시행령 제3조①(②1호 3개월 이상 계속 근로는 적용).
+       사업소득 원천징수 3.3% = 소득세 3% + 지방소득세 0.3% (소득세법 제127조①3, 국세청 안내).
+       2026 요율: 국민연금 4.75%(기준소득월액 410,000~6,590,000), 건강보험 3.595%,
+       장기요양 = 건강보험료의 13.14%, 고용보험 0.9%. A month is 365/7/12 = 4.345 weeks, hours rounded to the whole
+       (the convention that puts a 40-hour week on 209 hours: 174 worked + 35 holiday). */
+    var PT_M = 365 / 7 / 12;
+    var PT_MIN26 = 10320, PT_MIN27 = 10700;
+    var PT_NPS = 0.0475, PT_NPS_HI = 6590000, PT_NPS_LO = 410000,
+      PT_HEALTH = 0.03595, PT_LTC = 0.1314, PT_EMP = 0.009;
+    var PT_BRACKETS = [
+      [14000000, 0.06, 0],
+      [50000000, 0.15, 1260000],
+      [88000000, 0.24, 5760000],
+      [150000000, 0.35, 15440000],
+      [300000000, 0.38, 19940000],
+      [500000000, 0.40, 25940000],
+      [1000000000, 0.42, 35940000],
+      [Infinity, 0.45, 65940000]
+    ];
+
+    var ptWon = function (v) {
+      if (!isFinite(v)) return "–";
+      return (v < 0 ? "−₩" : "₩") + Math.round(Math.abs(v)).toLocaleString("en-US");
+    };
+    var ptNum = function (v) {
+      if (!isFinite(v)) return "–";
+      var s = (Math.round(v * 10) / 10).toFixed(1);
+      return s.slice(-2) === ".0" ? s.slice(0, -2) : s;
+    };
+    var ptHours = function (v) { return ptNum(v) + " h"; };
+    var ptFloor10 = function (v) { return Math.floor(v / 10) * 10; };
+    var ptShare = function (v) { return Math.round(v * 1000) / 10; };
+    var ptNeg = function (v) { return v > 0.5 ? "−" + ptWon(v) : "₩0"; };
+    var ptRadio = function (name, dflt) {
+      var r = document.querySelector('input[name="' + name + '"]:checked');
+      return r ? r.value : dflt;
+    };
+
+    var ptState = function () {
+      return {
+        wage: Math.max(0, num($("pt-wage"), 0)),
+        dayHours: Math.max(0, Math.min(24, num($("pt-day-hours"), 0))),
+        days: Math.max(1, Math.min(7, Math.round(num($("pt-days"), 5)))),
+        ot: Math.max(0, Math.min(60, num($("pt-overtime"), 0))),
+        night: Math.max(0, Math.min(60, num($("pt-night"), 0))),
+        hw: Math.max(0, Math.min(24, num($("pt-holiday"), 0))),
+        five: ptRadio("pt-size", "5") !== "small",
+        attended: ptRadio("pt-attend", "yes") !== "no"
+      };
+    };
+
+    /* One week plus its month. Premiums (article 56) apply in a workplace of five or more;
+       the weekly holiday pay (article 55(1)) applies in every workplace. */
+    var ptModel = function (st) {
+      var wage = st.wage;
+      var contract = st.dayHours * st.days;
+      /* Hours already past the 8-hour day or the 40-hour week count as overtime. */
+      var contractOT = Math.max(Math.max(0, st.dayHours - 8) * st.days, Math.max(0, contract - 40));
+      var otTotal = contractOT + st.ot;
+      var hh = (st.attended && contract >= 15) ? Math.min(8, contract / 5) : 0;
+      var prem = st.five ? 1 : 0;
+      var hwLo = Math.min(st.hw, 8), hwHi = Math.max(0, st.hw - 8);
+
+      var base = (contract + st.ot + st.hw) * wage;
+      var otPay = otTotal * 0.5 * wage * prem;
+      var nightPay = st.night * 0.5 * wage * prem;
+      var hwPay = (hwLo * 0.5 + hwHi * 1.0) * wage * prem;
+      var holidayPay = hh * wage;
+      var weekTotal = base + otPay + nightPay + hwPay + holidayPay;
+      var hours = contract + st.ot + st.hw;
+      var eff = hours > 0 ? weekTotal / hours : 0;
+
+      var mContract = Math.round(contract * PT_M);
+      var mOT = Math.round(otTotal * PT_M);
+      var mNight = Math.round(st.night * PT_M);
+      var mHWlo = Math.round(hwLo * PT_M);
+      var mHWhi = Math.round(hwHi * PT_M);
+      var mHoliday = Math.round(hh * PT_M);
+      var monthBase = (mContract + mOT + mHWlo + mHWhi) * wage;
+      var monthOT = mOT * 0.5 * wage * prem;
+      var monthNight = mNight * 0.5 * wage * prem;
+      var monthHW = (mHWlo * 0.5 + mHWhi * 1.0) * wage * prem;
+      var monthHolidayPay = mHoliday * wage;
+      var monthTotal = monthBase + monthOT + monthNight + monthHW + monthHolidayPay;
+
+      return {
+        contract: contract, contractOT: contractOT, otTotal: otTotal, holidayHours: hh,
+        hwLo: hwLo, hwHi: hwHi, base: base, otPay: otPay, nightPay: nightPay, hwPay: hwPay,
+        holidayPay: holidayPay, weekTotal: weekTotal, hours: hours, eff: eff,
+        mContract: mContract, mOT: mOT, mNight: mNight, mHWlo: mHWlo, mHWhi: mHWhi, mHoliday: mHoliday,
+        monthOT: monthOT, monthNight: monthNight, monthHW: monthHW, monthHolidayPay: monthHolidayPay,
+        monthTotal: monthTotal, monthHours: mContract + mOT + mHWlo + mHWhi + mHoliday
+      };
+    };
+
+    /* --- 18a. This week's pay --- */
+    var ptUpdate = function (st) {
+      var resultEl = $("pt-total"), subEl = $("pt-total-sub"), note = $("pt-note");
+      var blank = ["pt-contract", "pt-hours", "pt-base", "pt-ot", "pt-nightpay", "pt-hwpay",
+        "pt-holidaypay", "pt-month", "pt-eff", "pt-status"];
+      if (!(st.wage > 0) || !(st.dayHours > 0)) {
+        if (resultEl) resultEl.textContent = "–";
+        if (subEl) subEl.textContent = "Enter an hourly wage and your contracted hours";
+        for (var z = 0; z < blank.length; z++) setText(blank[z], "–");
+        if (note) note.textContent = "Enter an hourly wage and the hours your contract sets; overtime, night and holiday hours are added on top of it.";
+        return;
+      }
+      var r = ptModel(st);
+
+      if (resultEl) resultEl.textContent = ptWon(r.weekTotal);
+      if (subEl) {
+        subEl.textContent = ptHours(r.hours) + " worked · " + ptWon(r.monthTotal) +
+          " a month · " + ptWon(r.eff) + " an hour effectively";
+      }
+      setText("pt-contract", ptHours(r.contract) + " — " + ptNum(st.dayHours) + " h × " + st.days +
+        (st.days === 1 ? " day" : " days"));
+      setText("pt-hours", ptHours(r.hours));
+      setText("pt-base", ptWon(r.base));
+      setText("pt-ot", ptWon(r.otPay));
+      setText("pt-nightpay", ptWon(r.nightPay));
+      setText("pt-hwpay", ptWon(r.hwPay));
+      setText("pt-holidaypay", ptWon(r.holidayPay));
+      setText("pt-month", ptWon(r.monthTotal));
+      setText("pt-eff", ptWon(r.eff));
+
+      if (!st.attended) setText("pt-status", ptNum(r.contract) + " hours — a day missed");
+      else if (r.contract < 15) setText("pt-status", ptNum(r.contract) + " hours — under the 15-hour line");
+      else if (r.contract > 40) setText("pt-status", ptNum(r.contract) + " hours — met, first 40 count");
+      else setText("pt-status", ptNum(r.contract) + " hours — met");
+
+      if (note) {
+        var parts = [];
+        if (!st.attended) {
+          parts.push("You marked a scheduled day you did not work, so this week earns no weekly holiday pay (주휴수당) — the paid day off needs every scheduled day worked.");
+        } else if (r.contract < 15) {
+          parts.push("A contracted week under 15 hours is outside the paid weekly holiday (article 18(3)), so no 주휴수당 is added for this week.");
+        } else {
+          parts.push("Weekly holiday pay is a fifth of the contracted week — " + ptNum(r.contract) + " ÷ 5" +
+            (r.contract / 5 > 8 ? ", capped at 8 hours" : "") + " — so " + ptHours(r.holidayHours) + " × " + ptWon(st.wage) +
+            " = " + ptWon(r.holidayPay) + " a week.");
+        }
+        if (r.contractOT > 0) {
+          parts.push("Your contract already runs past the 8-hour day or the 40-hour week: " + ptHours(r.contractOT) +
+            " of the contracted hours count as overtime and carry the premium.");
+        }
+        if (st.five) {
+          if (r.otTotal > 0) parts.push("Overtime: " + ptHours(r.otTotal) + " at wage × 1.5 — the 50% premium is " + ptWon(r.otPay) + " on top of the base pay.");
+          if (st.night > 0) parts.push("Night work (22:00–06:00) adds 50% to every hour actually worked then: " + ptWon(r.nightPay) + ". An hour that is both overtime and night pays 200%.");
+          if (st.hw > 0) parts.push("Holiday work pays 150% for the first 8 hours and 200% beyond 8 hours: " + ptWon(r.hwPay) + " on top of the base hour.");
+          if (r.otTotal > 12) parts.push("More than 12 hours of overtime in a week is past the limit of article 53(1): even by agreement the week can go to 12 hours of overtime only.");
+        } else {
+          parts.push("With fewer than five employees the 50% and 100% premiums of article 56 do not apply — overtime, night and holiday hours are paid at the plain hourly rate — but the weekly holiday pay of article 55(1) and the minimum wage still are. A contract can be more generous than the law.");
+        }
+        parts.push("A month is 4.345 weeks (365 ÷ 7 ÷ 12) with hours rounded to the whole — the convention that puts a 40-hour week on 209 hours.");
+        note.textContent = parts.join(" ");
+      }
+    };
+
+    /* --- 18b. The minimum wage check --- */
+    var ptMin = function (st) {
+      var ids = ["pt-min-verdict", "pt-min-sub", "pt-min-gap26", "pt-min-gap27", "pt-min-monthly", "pt-min-short"];
+      if (!(st.wage > 0)) {
+        for (var z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("pt-min-note", "Enter your hourly wage above, and the calculator sets it against the 2026 minimum of ₩10,320 an hour (₩2,156,880 a month on 209 hours) and the 2027 minimum of ₩10,700 (₩2,236,300).");
+        return;
+      }
+      var w = st.wage;
+      var g26 = Math.round(w - PT_MIN26), g27 = Math.round(w - PT_MIN27);
+      var verdict;
+      if (g26 > 0) verdict = ptWon(g26) + " above the 2026 minimum";
+      else if (g26 < 0) verdict = ptWon(-g26) + " below the 2026 minimum";
+      else verdict = "Exactly the 2026 minimum";
+      setText("pt-min-verdict", verdict);
+      setText("pt-min-sub", ptWon(w) + " an hour · " + ptWon(w * 209) + " for a 209-hour month");
+      setText("pt-min-gap26", g26 === 0 ? "₩0 — at the minimum" : (g26 > 0 ? "+" + ptWon(g26) + " / h" : "−" + ptWon(-g26) + " / h"));
+      setText("pt-min-gap27", g27 === 0 ? "₩0 — at the minimum" : (g27 > 0 ? "+" + ptWon(g27) + " / h" : "−" + ptWon(-g27) + " / h"));
+      setText("pt-min-monthly", ptWon(w * 209));
+      var shortWeek = g26 < 0 ? (-g26) * st.dayHours * st.days : 0;
+      setText("pt-min-short", shortWeek > 0 ? ptWon(shortWeek) + " a week" : "₩0");
+
+      var note;
+      if (g26 > 0) {
+        note = "Your " + ptWon(w) + " an hour is " + ptWon(g26) + " above the 2026 minimum wage (Ministry of Employment and Labour notice 2025-47: ₩10,320 an hour, ₩2,156,880 a month on 209 hours)";
+        note += g27 > 0 ? ", and " + ptWon(g27) + " above the 2027 minimum of ₩10,700 (notice 2026-60: ₩2,236,300 a month)."
+          : (g27 < 0 ? ", though from 1 January 2027 the minimum rises 3.7% to ₩10,700 and your rate would be " + ptWon(-g27) + " under it." : ", and exactly the 2027 minimum of ₩10,700 from 1 January 2027.");
+      } else if (g26 < 0) {
+        note = "Your " + ptWon(w) + " an hour is " + ptWon(-g26) + " below the 2026 minimum wage of ₩10,320 (notice 2025-47) — a shortfall of " +
+          ptWon(-g26 * st.dayHours * st.days) + " a week at " + ptHours(st.dayHours * st.days) + " and " + ptWon(-g26 * 209) +
+          " a month at 209 hours. The minimum is a floor that no agreement can go under; unpaid wages can be claimed at the labour office (1350) with three years of back pay.";
+      } else {
+        note = "Your " + ptWon(w) + " an hour is exactly the 2026 minimum wage (Ministry of Employment and Labour notice 2025-47: ₩10,320 an hour, ₩2,156,880 a month on 209 hours). From 1 January 2027 the minimum rises 3.7% to ₩10,700 an hour and ₩2,236,300 a month (notice 2026-60), so this rate would be " + ptWon(-g27) + " under it.";
+      }
+      note += " The test is the hourly rate for the contracted hour: the weekly holiday pay sits on top for hourly workers, and a monthly salary's 209 hours already count 35 holiday hours at that rate.";
+      setText("pt-min-note", note);
+    };
+
+    /* --- 18c. Net pay: the same wage-earner tax model as the salary calculator --- */
+    var ptWork = function (g) {
+      var d;
+      if (g <= 5000000) d = g * 0.7;
+      else if (g <= 15000000) d = 3500000 + (g - 5000000) * 0.4;
+      else if (g <= 45000000) d = 7500000 + (g - 15000000) * 0.15;
+      else if (g <= 100000000) d = 12000000 + (g - 45000000) * 0.05;
+      else d = 14750000 + (g - 100000000) * 0.02;
+      return Math.min(d, 20000000);
+    };
+    var ptBracket = function (base) {
+      for (var i = 0; i < PT_BRACKETS.length; i++) if (base <= PT_BRACKETS[i][0]) return PT_BRACKETS[i];
+      return PT_BRACKETS[PT_BRACKETS.length - 1];
+    };
+    var ptCreditLimit = function (g) {
+      if (g <= 33000000) return 740000;
+      if (g <= 70000000) return Math.max(740000 - (g - 33000000) * 0.008, 660000);
+      if (g <= 120000000) return Math.max(660000 - (g - 70000000) * 0.5, 500000);
+      return Math.max(500000 - (g - 120000000) * 0.5, 200000);
+    };
+    var ptCreditOf = function (calc) {
+      return calc <= 1300000 ? calc * 0.55 : 715000 + (calc - 1300000) * 0.3;
+    };
+    var ptAnnualTax = function (g, pension, premiums) {
+      var income = Math.max(0, g - ptWork(g));
+      var route = function (usePremiums, useStandard) {
+        var base = Math.max(0, income - 1500000 - pension - (usePremiums ? premiums : 0));
+        var br = ptBracket(base);
+        var calc = Math.max(0, base * br[1] - br[2]);
+        var credit = Math.min(ptCreditOf(calc), ptCreditLimit(g));
+        return Math.max(0, calc - credit - (useStandard ? 130000 : 0));
+      };
+      var a = route(true, false), b = route(false, true);
+      return Math.min(a, b);
+    };
+
+    var ptNet = function (st) {
+      var mode = ptRadio("pt-ded", "four");
+      var ids = ["pt-net-result", "pt-net-sub", "pt-net-gross", "pt-net-nps", "pt-net-health",
+        "pt-net-ltc", "pt-net-emp", "pt-net-tax", "pt-net-local", "pt-net-deduct", "pt-net-week"];
+      var body = $("pt-net-table-body");
+      if (!(st.wage > 0) || !(st.dayHours > 0)) {
+        for (var z = 0; z < ids.length; z++) setText(ids[z], "–");
+        if (body) body.innerHTML = "";
+        setText("pt-net-table-cap", "Enter an hourly wage above");
+        setText("pt-net-note", "Enter your hourly wage and hours above, and the take-home appears here — the four insurances for an employee, 3.3% for business income, or nothing withheld.");
+        return;
+      }
+      var r = ptModel(st);
+      var gross = r.monthTotal;
+
+      /* employee: four insurances, only once the contracted month reaches 60 hours */
+      var eligible = r.mContract >= 60;
+      var nps = 0, health = 0, ltc = 0, emp = 0, floored = false, capped = false;
+      if (eligible) {
+        var npsBase = Math.floor(gross / 1000) * 1000;
+        floored = npsBase < PT_NPS_LO;
+        capped = npsBase > PT_NPS_HI;
+        npsBase = Math.min(Math.max(npsBase, PT_NPS_LO), PT_NPS_HI);
+        nps = ptFloor10(npsBase * PT_NPS);
+        health = ptFloor10(gross * PT_HEALTH);
+        ltc = ptFloor10(health * PT_LTC);
+        emp = ptFloor10(gross * PT_EMP);
+      }
+      var ins = nps + health + ltc + emp;
+      var owed = ptAnnualTax(gross * 12, nps * 12, (health + ltc + emp) * 12);
+      var incomeTax = Math.round(owed);
+      var local = Math.round(owed * 0.1);
+      var taxMonth = (incomeTax + local) / 12;
+      var fourDeduct = ins + taxMonth;
+      var fourNet = gross - fourDeduct;
+
+      var bizIncome = Math.round(gross * 0.03), bizLocal = Math.round(gross * 0.003);
+      var bizDeduct = bizIncome + bizLocal;
+      var bizNet = gross - bizDeduct;
+
+      setText("pt-net-gross", ptWon(gross));
+
+      if (mode === "four") {
+        setText("pt-net-result", ptWon(fourNet));
+        setText("pt-net-sub", "after " + ptWon(ins) + " of insurances and " + ptWon(taxMonth) +
+          " of income tax — " + ptShare(fourNet / gross) + "% of " + ptWon(gross));
+        setText("pt-net-nps", eligible ? ptNeg(nps) : "₩0 (under 60 h)");
+        setText("pt-net-health", eligible ? ptNeg(health) : "₩0 (under 60 h)");
+        setText("pt-net-ltc", eligible ? ptNeg(ltc) : "₩0 (under 60 h)");
+        setText("pt-net-emp", eligible ? ptNeg(emp) : "₩0 (under 60 h)");
+        setText("pt-net-tax", ptNeg(incomeTax / 12));
+        setText("pt-net-local", ptNeg(local / 12));
+        setText("pt-net-deduct", ptNeg(fourDeduct));
+        setText("pt-net-week", ptWon(fourNet / PT_M));
+      } else if (mode === "biz") {
+        setText("pt-net-result", ptWon(bizNet));
+        setText("pt-net-sub", "after 3.3% withholding of " + ptWon(bizDeduct) + " — " + ptShare(bizNet / gross) + "% of " + ptWon(gross));
+        setText("pt-net-nps", "—");
+        setText("pt-net-health", "—");
+        setText("pt-net-ltc", "—");
+        setText("pt-net-emp", "—");
+        setText("pt-net-tax", "−" + ptWon(bizIncome) + " (3%)");
+        setText("pt-net-local", "−" + ptWon(bizLocal) + " (0.3%)");
+        setText("pt-net-deduct", "−" + ptWon(bizDeduct));
+        setText("pt-net-week", ptWon(bizNet / PT_M));
+      } else {
+        setText("pt-net-result", ptWon(gross));
+        setText("pt-net-sub", "nothing withheld — the whole " + ptWon(gross) + " a month");
+        setText("pt-net-nps", "—");
+        setText("pt-net-health", "—");
+        setText("pt-net-ltc", "—");
+        setText("pt-net-emp", "—");
+        setText("pt-net-tax", "₩0");
+        setText("pt-net-local", "₩0");
+        setText("pt-net-deduct", "₩0");
+        setText("pt-net-week", ptWon(gross / PT_M));
+      }
+
+      if (body) {
+        body.innerHTML =
+          "<tr><td>Employee — 4대보험 + income tax</td><td>−" + ptWon(fourDeduct) + "</td><td><strong>" + ptWon(fourNet) + "</strong></td><td>" + ptShare(fourNet / gross) + "%</td></tr>" +
+          "<tr><td>Business income — 3.3% withheld</td><td>−" + ptWon(bizDeduct) + "</td><td>" + ptWon(bizNet) + "</td><td>" + ptShare(bizNet / gross) + "%</td></tr>" +
+          "<tr><td>Nothing withheld</td><td>₩0</td><td>" + ptWon(gross) + "</td><td>100%</td></tr>";
+      }
+      setText("pt-net-table-cap", "Monthly pay " + ptWon(gross) + " (" + ptTimeMonth(r) + ") · the same month under each way of being paid");
+
+      var note;
+      if (mode === "four") {
+        if (!eligible) {
+          note = "Your contracted month is " + ptNum(r.mContract) + " h — under 60 hours a month. A part-timer contracted below 60 hours a month is outside the National Pension (국민연금법 시행령 제2조4호) and outside health insurance and long-term care (국민건강보험법 시행령 제9조1호), so only income tax is shown. Employment insurance is excluded under 60 hours a month too, but from the first day once you have worked there three months or more it applies (고용보험법 시행령 제3조). 산재보험 is paid by the employer alone.";
+        } else {
+          note = "The four insurances come off the monthly pay: national pension 4.75% (" + ptWon(nps) + "), health 3.595% (" + ptWon(health) +
+            "), long-term care 13.14% of the health premium (" + ptWon(ltc) + ") and employment insurance 0.9% (" + ptWon(emp) +
+            "). 산재보험 is paid by the employer alone. Income tax is the year-end settlement's tax on twelve months of this pay, after the pension, the basic deduction and the wage-earner credit, divided by twelve — " +
+            ptWon(incomeTax / 12) + " plus " + ptWon(local / 12) + " local income tax. A payslip withholds the 간이세액표 amount instead, which can be a little higher or lower and is settled in February.";
+          if (floored) note += " The pension base is below the ₩410,000 floor, so it is charged on ₩410,000.";
+          if (capped) note += " The pension base stops at the ₩6,590,000 cap.";
+          note += " No tax-free meal allowance is assumed.";
+        }
+      } else if (mode === "biz") {
+        note = "3.3% is withheld on 사업소득 (business income) — 3% income tax (" + ptWon(bizIncome) + ") plus 0.3% local income tax (" + ptWon(bizLocal) +
+          ") — for freelancers, tutors, insurance agents and other 인적용역 work contracted as a service rather than a wage. It is a prepayment: the income goes on the May 종합소득세 return and the final tax depends on expenses and other income. Whether you are a worker or a business is decided by how the work is actually done, not by the label on the contract.";
+      } else {
+        note = "Nothing is withheld — cash pay, a one-day job, or an employer who takes nothing out. Income tax and the insurances can still be owed later: the year-end settlement (연말정산) or the May return works them out, and employee contributions can be collected afterwards.";
+      }
+      setText("pt-net-note", note);
+    };
+
+    var ptTimeMonth = function (r) {
+      var bits = [];
+      if (r.mContract > 0) bits.push(r.mContract + " contracted h");
+      if (r.mOT > 0) bits.push(r.mOT + " overtime h");
+      if (r.mHoliday > 0) bits.push(r.mHoliday + " holiday h");
+      if (r.mHWlo + r.mHWhi > 0) bits.push((r.mHWlo + r.mHWhi) + " holiday-work h");
+      return bits.length ? bits.join(" + ") + " = " + r.monthHours + " h" : r.monthHours + " h";
+    };
+
+    /* --- 18d. What one hour of each kind pays, at your wage --- */
+    var ptRate = function (st) {
+      var body = $("pt-rate-body");
+      var w = st.wage;
+      if (!(w > 0)) {
+        if (body) body.innerHTML = "";
+        setText("pt-rate-title", "Enter an hourly wage above");
+        setText("pt-rate-cap", "The table follows the hourly wage you enter.");
+        setText("pt-rate-note", "Each row is one hour's pay at your wage. In a workplace with fewer than five employees the premiums of article 56 do not apply; the weekly holiday pay of article 55(1) still does.");
+        return;
+      }
+      var rows = [
+        ["Contracted hour (소정근로)", w, w, "100%"],
+        ["Overtime (연장)", w * 1.5, w, "wage + 50%"],
+        ["Night (야간, 22:00–06:00)", w * 1.5, w, "wage + 50%"],
+        ["Overtime at night (연장 + 야간)", w * 2, w, "wage + 50% + 50%"],
+        ["Holiday work, first 8 h (휴일)", w * 1.5, w, "wage + 50%"],
+        ["Holiday work, beyond 8 h", w * 2, w, "wage + 100%"]
+      ];
+      var html = "";
+      for (var i = 0; i < rows.length; i++) {
+        html += "<tr><td>" + rows[i][0] + "</td><td><strong>" + ptWon(rows[i][1]) + "</strong></td><td>" + ptWon(rows[i][2]) + "</td><td>" + rows[i][3] + "</td></tr>";
+      }
+      if (body) body.innerHTML = html;
+      setText("pt-rate-title", "At " + ptWon(w) + " an hour, 5 or more employees");
+      setText("pt-rate-cap", "Your wage of " + ptWon(w) + " · each premium is added on top of the base hour, so overtime pays 1.5 × the wage");
+      setText("pt-rate-note", "Each row is one hour's pay. In a workplace with fewer than five employees the premiums of article 56 do not apply — every hour is paid the plain hourly rate — but the weekly holiday pay of article 55(1) and the minimum wage still do. Overtime is limited to 12 hours a week by agreement (article 53(1)). The holiday row assumes one holiday; over two holidays the first 8 hours of each are paid at 150%.");
+    };
+
+    var ptRefresh = function () {
+      var st = ptState();
+      ptUpdate(st);
+      ptMin(st);
+      ptNet(st);
+      ptRate(st);
+    };
+
+    var ptMinBtn = $("pt-minwage");
+    if (ptMinBtn) {
+      ptMinBtn.addEventListener("click", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if ($("pt-wage")) $("pt-wage").value = "10320";
+        ptRefresh();
+      });
+    }
+    var ptMin27Btn = $("pt-minwage27");
+    if (ptMin27Btn) {
+      ptMin27Btn.addEventListener("click", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if ($("pt-wage")) $("pt-wage").value = "10700";
+        ptRefresh();
+      });
+    }
+
+    onInput(["pt-wage", "pt-day-hours", "pt-days", "pt-overtime", "pt-night", "pt-holiday",
+      "pt-size-5", "pt-size-small", "pt-attend-yes", "pt-attend-no",
+      "pt-ded-4", "pt-ded-3", "pt-ded-0"], ptRefresh);
+  }
 })();
