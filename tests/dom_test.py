@@ -10,6 +10,7 @@ Run: python3 tests/dom_test.py
 """
 import json
 import os
+import re
 import sys
 from html.parser import HTMLParser
 
@@ -2402,6 +2403,342 @@ def main():
     check("part-time 2027 button sets the wage", r["btn27"], "10700")
     check("part-time 2026 button sets the wage", r["btn26"], "10320")
     check("part-time back at the 2026 minimum total", r["afterBtn"]["total"], "₩495,360")
+
+    # ---- Korea property tax (재산세) and comprehensive real estate tax (종합부동산세) ----
+    pr_page = os.path.join(ROOT, "korea-property-tax-calculator", "index.html")
+    pr_script = """
+    (function () {
+      var out = {};
+      function snap() {
+        return { total: __get('pr-total'), sub: __get('pr-total-sub'), base: __get('pr-base'),
+          ratio: __get('pr-ratio-used'), rate: __get('pr-rate'), tax: __get('pr-tax'), urban: __get('pr-urban'),
+          edu: __get('pr-edu'), july: __get('pr-july'), sep: __get('pr-sep'), eff: __get('pr-eff'), note: __get('pr-note') };
+      }
+      function jbsnap() {
+        return { total: __get('pr-jb-total'), sub: __get('pr-jb-total-sub'), ded: __get('pr-jb-deduct'),
+          exc: __get('pr-jb-excess'), base: __get('pr-jb-base'), rate: __get('pr-jb-rate'), gross: __get('pr-jb-gross'),
+          ptd: __get('pr-jb-ptded'), credit: __get('pr-jb-credit'), tax: __get('pr-jb-tax'), rural: __get('pr-jb-rural'),
+          split: __get('pr-jb-split'), note: __get('pr-jb-note') };
+      }
+      out.base = snap();
+      out.baseJb = jbsnap();
+      out.baseTable = document.getElementById('pr-compare-body').innerHTML;
+      out.baseCnote = __get('pr-compare-note');
+
+      __set('pr-price', '60000'); out.p600 = snap();
+      __set('pr-price', '90000'); out.p900 = snap();
+      __set('pr-price', '100000'); out.p1000 = snap();
+      __set('pr-price', '30000'); out.p300 = snap();
+      __set('pr-price', '50000'); __checkRadio('pr-one-no'); out.p500notOne = snap();
+      __checkRadio('pr-one-yes'); out.backOne = snap();
+      __set('pr-ratio', '60'); out.ratio60 = snap();
+      __set('pr-ratio', '45'); __set('pr-price', '30000'); out.ratio45 = snap();
+      __set('pr-ratio', 'auto'); __set('pr-price', '10000'); out.p100 = snap();
+      __set('pr-price', '20000'); out.p200 = snap();
+      __set('pr-price', '25000'); out.p250 = snap();
+      __set('pr-price', '0'); out.zero = snap();
+      __set('pr-price', '50000'); out.restored = snap();
+
+      __set('pr-jb-price', '130000'); out.jb13 = jbsnap();
+      __set('pr-jb-price', '120000'); out.jb12 = jbsnap();
+      __set('pr-jb-price', '200000'); out.jb20 = jbsnap();
+      __set('pr-jb-age', '30'); __set('pr-jb-hold', '40'); out.jb20credit = jbsnap();
+      __set('pr-jb-age', '40'); __set('pr-jb-hold', '50'); out.jb20cap = jbsnap();
+      __set('pr-jb-age', '0'); __set('pr-jb-hold', '0');
+      __set('pr-jb-price', '250000'); out.jb25 = jbsnap();
+      __set('pr-jb-price', '300000'); out.jb30 = jbsnap();
+      __set('pr-jb-price', '500000'); out.jb50 = jbsnap();
+      __checkRadio('pr-jb-type-two'); __set('pr-jb-price', '150000'); out.jb15two = jbsnap();
+      __set('pr-jb-price', '300000'); out.jb30two = jbsnap();
+      __checkRadio('pr-jb-type-three'); out.jb30three = jbsnap();
+      __set('pr-jb-price', '200000'); out.jb20three = jbsnap();
+      __checkRadio('pr-jb-type-one');
+      __checkRadio('pr-jb-own-joint'); __set('pr-jb-price', '200000'); out.jb20joint = jbsnap();
+      __set('pr-jb-price', '150000'); out.jb15joint = jbsnap();
+      __checkRadio('pr-jb-type-two'); out.jb15jointTwo = jbsnap();
+      __checkRadio('pr-jb-type-one'); __checkRadio('pr-jb-own-sole');
+      __set('pr-jb-price', '0'); out.jbZero = jbsnap();
+      __set('pr-jb-price', '150000'); out.jbRestored = jbsnap();
+
+      __set('pr-price', '80000'); out.cnote800 = __get('pr-compare-note');
+      __set('pr-price', '65000'); out.cnote650 = __get('pr-compare-note');
+      __set('pr-price', '50000');
+      out.tableAfter = document.getElementById('pr-compare-body').innerHTML;
+      return out;
+    })()
+    """
+    r = run(pr_page, pr_script)
+
+    check("property tax base total", r["base"]["total"], "₩620,000")
+    check("property tax base sub", r["base"]["sub"], "₩500,000,000 published value · 1세대 1주택 · 44% ratio · special rate")
+    check("property tax base tax base", r["base"]["base"], "₩220,000,000")
+    check("property tax base ratio label", r["base"]["ratio"], "44% — 1세대 1주택, ₩300m–₩600m")
+    check("property tax base rate", r["base"]["rate"], "0.2% — special bracket ₩150m–₩300m (₩120,000 + 0.2% of the excess)")
+    check("property tax base 본세", r["base"]["tax"], "₩260,000")
+    check("property tax base urban", r["base"]["urban"], "₩308,000")
+    check("property tax base edu", r["base"]["edu"], "₩52,000")
+    check("property tax base july", r["base"]["july"], "₩310,000")
+    check("property tax base sep", r["base"]["sep"], "₩310,000")
+    check("property tax base eff", r["base"]["eff"], "0.12%")
+    check("property tax base note", r["base"]["note"], "Tax base ₩220,000,000 = ₩500,000,000 × 44%. At or under ₩900,000,000 a 1세대 1주택 home uses the special rate of 지방세법 제111조의2: ₩120,000 + 0.2% of ₩70,000,000 = ₩260,000. Add 도시지역분 0.14% (₩308,000) and 지방교육세 20% of the property tax (₩52,000) for ₩620,000. It is billed in two halves: ₩310,000 in July (16–31 July) and ₩310,000 in September (16–30 September). The year-on-year 세부담상한, the 5% 과세표준상한 and any council rate adjustment are not applied here.")
+
+    check("property tax 6억 total", r["p600"]["total"], "₩787,200")
+    check("property tax 6억 base", r["p600"]["base"], "₩264,000,000")
+    check("property tax 6억 본세", r["p600"]["tax"], "₩348,000")
+    check("property tax 6억 urban", r["p600"]["urban"], "₩369,600")
+    check("property tax 6억 edu", r["p600"]["edu"], "₩69,600")
+    check("property tax 6억 july", r["p600"]["july"], "₩393,600")
+    check("property tax 6억 sep", r["p600"]["sep"], "₩393,600")
+    check("property tax 6억 eff", r["p600"]["eff"], "0.13%")
+    check("property tax 6억 note", "₩120,000 + 0.2% of ₩114,000,000 = ₩348,000." in r["p600"]["note"], True)
+
+    check("property tax 9억 total", r["p900"]["total"], "₩1,512,000")
+    check("property tax 9억 base", r["p900"]["base"], "₩405,000,000")
+    check("property tax 9억 ratio", r["p900"]["ratio"], "45% — 1세대 1주택, over ₩600m")
+    check("property tax 9억 rate", r["p900"]["rate"], "0.35% — special top bracket, over ₩300m (₩420,000 + 0.35% of the excess)")
+    check("property tax 9억 본세", r["p900"]["tax"], "₩787,500")
+    check("property tax 9억 urban", r["p900"]["urban"], "₩567,000")
+    check("property tax 9억 edu", r["p900"]["edu"], "₩157,500")
+    check("property tax 9억 july", r["p900"]["july"], "₩756,000")
+    check("property tax 9억 eff", r["p900"]["eff"], "0.17%")
+    check("property tax 9억 still special", "₩420,000 + 0.35% of ₩105,000,000 = ₩787,500." in r["p900"]["note"], True)
+
+    check("property tax 10억 total", r["p1000"]["total"], "₩2,034,000")
+    check("property tax 10억 base", r["p1000"]["base"], "₩450,000,000")
+    check("property tax 10억 sub", r["p1000"]["sub"], "₩1,000,000,000 published value · 1세대 1주택 · 45% ratio · standard rate")
+    check("property tax 10억 rate", r["p1000"]["rate"], "0.4% — standard top bracket, over ₩300m (₩570,000 + 0.4% of the excess)")
+    check("property tax 10억 본세", r["p1000"]["tax"], "₩1,170,000")
+    check("property tax 10억 urban", r["p1000"]["urban"], "₩630,000")
+    check("property tax 10억 edu", r["p1000"]["edu"], "₩234,000")
+    check("property tax 10억 july", r["p1000"]["july"], "₩1,017,000")
+    check("property tax 10억 eff", r["p1000"]["eff"], "0.20%")
+    check("property tax 10억 note special stops", "The 공시가격 is over ₩900,000,000, so the 1세대 1주택 special rate stops and the standard rate applies: ₩570,000 + 0.4% of ₩150,000,000 = ₩1,170,000." in r["p1000"]["note"], True)
+
+    check("property tax 3억 total", r["p300"]["total"], "₩299,400")
+    check("property tax 3억 base", r["p300"]["base"], "₩129,000,000")
+    check("property tax 3억 ratio", r["p300"]["ratio"], "43% — 1세대 1주택, up to ₩300m")
+    check("property tax 3억 rate", r["p300"]["rate"], "0.1% — special bracket ₩60m–₩150m (₩30,000 + 0.1% of the excess)")
+    check("property tax 3억 본세", r["p300"]["tax"], "₩99,000")
+    check("property tax 3억 july", r["p300"]["july"], "₩149,700")
+
+    check("property tax 5억 second home total", r["p500notOne"]["total"], "₩1,104,000")
+    check("property tax 5억 second home sub", r["p500notOne"]["sub"], "₩500,000,000 published value · not 1세대 1주택 · 60% ratio · standard rate")
+    check("property tax 5억 second home base", r["p500notOne"]["base"], "₩300,000,000")
+    check("property tax 5억 second home ratio", r["p500notOne"]["ratio"], "60% — not a 1세대 1주택 home")
+    check("property tax 5억 second home rate", r["p500notOne"]["rate"], "0.25% — standard bracket ₩150m–₩300m (₩195,000 + 0.25% of the excess)")
+    check("property tax 5억 second home 본세", r["p500notOne"]["tax"], "₩570,000")
+    check("property tax 5억 second home urban", r["p500notOne"]["urban"], "₩420,000")
+    check("property tax 5억 second home edu", r["p500notOne"]["edu"], "₩114,000")
+    check("property tax 5억 second home july", r["p500notOne"]["july"], "₩552,000")
+    check("property tax 5억 second home eff", r["p500notOne"]["eff"], "0.22%")
+    check("property tax 5억 second home note", "Not a 1세대 1주택 home, so the standard rate applies: ₩195,000 + 0.25% of ₩150,000,000 = ₩570,000." in r["p500notOne"]["note"], True)
+
+    check("property tax back to one home total", r["backOne"]["total"], "₩620,000")
+
+    check("property tax manual 60% total", r["ratio60"]["total"], "₩924,000")
+    check("property tax manual 60% ratio label", r["ratio60"]["ratio"], "60% — manual (automatic 2026: 44%)")
+    check("property tax manual 60% base", r["ratio60"]["base"], "₩300,000,000")
+    check("property tax manual 60% 본세", r["ratio60"]["tax"], "₩420,000")
+    check("property tax manual 60% urban", r["ratio60"]["urban"], "₩420,000")
+    check("property tax manual 60% edu", r["ratio60"]["edu"], "₩84,000")
+    check("property tax manual 60% july", r["ratio60"]["july"], "₩462,000")
+    check("property tax manual 60% note", "The ratio is set by hand at 60% (the automatic 2026 rule would give 44%)." in r["ratio60"]["note"], True)
+    check("property tax manual 60% still special rate", "₩120,000 + 0.2% of ₩150,000,000 = ₩420,000." in r["ratio60"]["note"], True)
+
+    check("property tax manual 45% total", r["ratio45"]["total"], "₩315,000")
+    check("property tax manual 45% ratio label", r["ratio45"]["ratio"], "45% — manual (automatic 2026: 43%)")
+    check("property tax manual 45% base", r["ratio45"]["base"], "₩135,000,000")
+    check("property tax manual 45% 본세", r["ratio45"]["tax"], "₩105,000")
+    check("property tax manual 45% urban", r["ratio45"]["urban"], "₩189,000")
+    check("property tax manual 45% edu", r["ratio45"]["edu"], "₩21,000")
+    check("property tax manual 45% july", r["ratio45"]["july"], "₩157,500")
+
+    check("property tax 1억 small bill total", r["p100"]["total"], "₩86,000")
+    check("property tax 1억 base", r["p100"]["base"], "₩43,000,000")
+    check("property tax 1억 rate", r["p100"]["rate"], "0.05% — special bracket up to ₩60m")
+    check("property tax 1억 본세", r["p100"]["tax"], "₩21,500")
+    check("property tax 1억 urban", r["p100"]["urban"], "₩60,200")
+    check("property tax 1억 edu", r["p100"]["edu"], "₩4,300")
+    check("property tax 1억 july is the whole bill", r["p100"]["july"], "₩86,000")
+    check("property tax 1억 sep zero", r["p100"]["sep"], "₩0")
+    check("property tax 1억 single-bill note", "The bill is ₩200,000 or less, so it is charged in a single July bill (16–31 July)." in r["p100"]["note"], True)
+    check("property tax 2억 total", r["p200"]["total"], "₩187,600")
+    check("property tax 2억 july", r["p200"]["july"], "₩187,600")
+    check("property tax 2억 sep zero", r["p200"]["sep"], "₩0")
+    check("property tax 2.5억 total", r["p250"]["total"], "₩243,500")
+    check("property tax 2.5억 july", r["p250"]["july"], "₩121,750")
+    check("property tax 2.5억 sep", r["p250"]["sep"], "₩121,750")
+    check("property tax 2.5억 eff", r["p250"]["eff"], "0.10%")
+
+    check("property tax zero total", r["zero"]["total"], "–")
+    check("property tax zero sub", r["zero"]["sub"], "Enter the 공시가격 above")
+    check("property tax zero base", r["zero"]["base"], "–")
+    check("property tax zero rate", r["zero"]["rate"], "–")
+    check("property tax zero july", r["zero"]["july"], "–")
+    check("property tax zero note", r["zero"]["note"].startswith("Enter the 공시가격 — the published value of the home, in 만원"), True)
+    check("property tax restored total", r["restored"]["total"], "₩620,000")
+
+    check("종부세 base total", r["baseJb"]["total"], "₩691,200")
+    check("종부세 base sub", r["baseJb"]["sub"], "종합부동산세 ₩576,000 + 농어촌특별세 ₩115,200 · ₩1,500,000,000 published value · 1세대 1주택")
+    check("종부세 base deduction", r["baseJb"]["ded"], "₩1,200,000,000 (1세대 1주택)")
+    check("종부세 base excess", r["baseJb"]["exc"], "₩300,000,000")
+    check("종부세 base tax base", r["baseJb"]["base"], "₩180,000,000")
+    check("종부세 base rate", r["baseJb"]["rate"], "0.5% — up to ₩300,000,000")
+    check("종부세 base gross", r["baseJb"]["gross"], "₩900,000")
+    check("종부세 base property tax credit", r["baseJb"]["ptd"], "−₩324,000")
+    check("종부세 base age credit", r["baseJb"]["credit"], "₩0 — no credit at this age or holding period")
+    check("종부세 base tax", r["baseJb"]["tax"], "₩576,000")
+    check("종부세 base rural", r["baseJb"]["rural"], "₩115,200")
+    check("종부세 base installment", r["baseJb"]["split"], "Not available — 종부세 is ₩2,500,000 or less")
+    check("종부세 base note", r["baseJb"]["note"], "₩1,500,000,000 − ₩1,200,000,000 (1세대 1주택 deduction) = ₩300,000,000; × 60% = ₩180,000,000 tax base. 2 homes or fewer schedule (1세대 1주택): 0.5% — up to ₩300,000,000 → ₩900,000. The property tax already charged on that part — ₩180,000,000 × 45% × 0.4% = ₩324,000 — comes off (재산세 공제). No age or holding credit at this age and holding period. 종부세 ₩576,000 + 농어촌특별세 20% (₩115,200) = ₩691,200, due 1–15 December.")
+
+    check("종부세 13억 total", r["jb13"]["total"], "₩230,400")
+    check("종부세 13억 base", r["jb13"]["base"], "₩60,000,000")
+    check("종부세 13억 gross", r["jb13"]["gross"], "₩300,000")
+    check("종부세 13억 property tax credit", r["jb13"]["ptd"], "−₩108,000")
+    check("종부세 13억 tax", r["jb13"]["tax"], "₩192,000")
+    check("종부세 13억 rural", r["jb13"]["rural"], "₩38,400")
+    check("종부세 13억 sub", r["jb13"]["sub"], "종합부동산세 ₩192,000 + 농어촌특별세 ₩38,400 · ₩1,300,000,000 published value · 1세대 1주택")
+
+    check("종부세 12억 total", r["jb12"]["total"], "₩0")
+    check("종부세 12억 sub", r["jb12"]["sub"], "종합부동산세 ₩0 + 농어촌특별세 ₩0 · ₩1,200,000,000 published value · 1세대 1주택")
+    check("종부세 12억 excess", r["jb12"]["exc"], "₩0")
+    check("종부세 12억 base", r["jb12"]["base"], "₩0")
+    check("종부세 12억 rate", r["jb12"]["rate"], "—")
+    check("종부세 12억 gross", r["jb12"]["gross"], "₩0")
+    check("종부세 12억 property tax credit", r["jb12"]["ptd"], "₩0")
+    check("종부세 12억 note", r["jb12"]["note"], "At ₩1,200,000,000 the deduction of ₩1,200,000,000 (1세대 1주택) leaves nothing over — no 종부세. A 1세대 1주택 household pays 종부세 only above ₩1,200,000,000 of combined 공시가격. The 재산세 above still applies.")
+
+    check("종부세 20억 total", r["jb20"]["total"], "₩2,275,200")
+    check("종부세 20억 base", r["jb20"]["base"], "₩480,000,000")
+    check("종부세 20억 rate", r["jb20"]["rate"], "0.7% — over ₩300,000,000 up to ₩600,000,000 (₩1,500,000 + 0.7% of the excess)")
+    check("종부세 20억 gross", r["jb20"]["gross"], "₩2,760,000")
+    check("종부세 20억 property tax credit", r["jb20"]["ptd"], "−₩864,000")
+    check("종부세 20억 tax", r["jb20"]["tax"], "₩1,896,000")
+    check("종부세 20억 rural", r["jb20"]["rural"], "₩379,200")
+    check("종부세 20억 installment", r["jb20"]["split"], "Not available — 종부세 is ₩2,500,000 or less")
+
+    check("종부세 20억 65세 10년 credit line", r["jb20credit"]["credit"], "−₩1,327,200 (70% = 30% age + 40% holding)")
+    check("종부세 20억 65세 10년 tax", r["jb20credit"]["tax"], "₩568,800")
+    check("종부세 20억 65세 10년 rural", r["jb20credit"]["rural"], "₩113,760")
+    check("종부세 20억 65세 10년 total", r["jb20credit"]["total"], "₩682,560")
+    check("종부세 20억 65세 10년 sub", r["jb20credit"]["sub"], "종합부동산세 ₩568,800 + 농어촌특별세 ₩113,760 · ₩2,000,000,000 published value · 1세대 1주택")
+    check("종부세 20억 65세 10년 note", "The age + holding credit is 70% (30% age + 40% holding): −₩1,327,200." in r["jb20credit"]["note"], True)
+    check("종부세 20억 70세 15년 credit capped 80%", r["jb20cap"]["credit"], "−₩1,516,800 (80% = 40% age + 50% holding)")
+    check("종부세 20억 70세 15년 tax", r["jb20cap"]["tax"], "₩379,200")
+    check("종부세 20억 70세 15년 rural", r["jb20cap"]["rural"], "₩75,840")
+    check("종부세 20억 70세 15년 total", r["jb20cap"]["total"], "₩455,040")
+
+    check("종부세 25억 total", r["jb25"]["total"], "₩4,795,200")
+    check("종부세 25억 base", r["jb25"]["base"], "₩780,000,000")
+    check("종부세 25억 gross", r["jb25"]["gross"], "₩5,400,000")
+    check("종부세 25억 property tax credit", r["jb25"]["ptd"], "−₩1,404,000")
+    check("종부세 25억 tax", r["jb25"]["tax"], "₩3,996,000")
+    check("종부세 25억 installment", r["jb25"]["split"], "Up to ₩1,496,000 by 15 June 2027")
+    check("종부세 25억 installment note", "₩780,000,000 × 45% × 0.4% = ₩1,404,000" in r["jb25"]["note"], True)
+
+    check("종부세 30억 total", r["jb30"]["total"], "₩7,747,200")
+    check("종부세 30억 base", r["jb30"]["base"], "₩1,080,000,000")
+    check("종부세 30억 gross", r["jb30"]["gross"], "₩8,400,000")
+    check("종부세 30억 property tax credit", r["jb30"]["ptd"], "−₩1,944,000")
+    check("종부세 30억 tax", r["jb30"]["tax"], "₩6,456,000")
+    check("종부세 30억 rural", r["jb30"]["rural"], "₩1,291,200")
+    check("종부세 30억 installment half", r["jb30"]["split"], "Up to ₩3,228,000 (half) by 15 June 2027")
+
+    check("종부세 50억 total", r["jb50"]["total"], "₩23,443,200")
+    check("종부세 50억 base", r["jb50"]["base"], "₩2,280,000,000")
+    check("종부세 50억 rate", r["jb50"]["rate"], "1.3% — over ₩1,200,000,000 up to ₩2,500,000,000 (₩9,600,000 + 1.3% of the excess)")
+    check("종부세 50억 gross", r["jb50"]["gross"], "₩23,640,000")
+    check("종부세 50억 property tax credit", r["jb50"]["ptd"], "−₩4,104,000")
+    check("종부세 50억 tax", r["jb50"]["tax"], "₩19,536,000")
+    check("종부세 50억 rural", r["jb50"]["rural"], "₩3,907,200")
+    check("종부세 50억 installment half", r["jb50"]["split"], "Up to ₩9,768,000 (half) by 15 June 2027")
+
+    check("종부세 15억 2주택 이하 deduction", r["jb15two"]["ded"], "₩900,000,000")
+    check("종부세 15억 2주택 이하 total", r["jb15two"]["total"], "₩1,267,200")
+    check("종부세 15억 2주택 이하 sub", r["jb15two"]["sub"], "종합부동산세 ₩1,056,000 + 농어촌특별세 ₩211,200 · ₩1,500,000,000 published value · 2 homes or fewer")
+    check("종부세 15억 2주택 이하 base", r["jb15two"]["base"], "₩360,000,000")
+    check("종부세 15억 2주택 이하 rate", r["jb15two"]["rate"], "0.7% — over ₩300,000,000 up to ₩600,000,000 (₩1,500,000 + 0.7% of the excess)")
+    check("종부세 15억 2주택 이하 gross", r["jb15two"]["gross"], "₩1,920,000")
+    check("종부세 15억 2주택 이하 property tax credit uses 60%", r["jb15two"]["ptd"], "−₩864,000")
+    check("종부세 15억 2주택 이하 no age credit", r["jb15two"]["credit"], "₩0 — only a 1세대 1주택 owner gets it")
+    check("종부세 15억 2주택 이하 tax", r["jb15two"]["tax"], "₩1,056,000")
+    check("종부세 15억 2주택 이하 note credit line", "The age and long-holding credits apply only to a 1세대 1주택 owner." in r["jb15two"]["note"], True)
+    check("종부세 15억 2주택 이하 note credit basis", "₩360,000,000 × 60% × 0.4% = ₩864,000" in r["jb15two"]["note"], True)
+
+    check("종부세 30억 2주택 이하 total", r["jb30two"]["total"], "₩8,827,200")
+    check("종부세 30억 2주택 이하 tax", r["jb30two"]["tax"], "₩7,356,000")
+    check("종부세 30억 3주택 이상 total", r["jb30three"]["total"], "₩9,331,200")
+    check("종부세 30억 3주택 이상 sub", r["jb30three"]["sub"], "종합부동산세 ₩7,776,000 + 농어촌특별세 ₩1,555,200 · ₩3,000,000,000 published value · 3 homes or more")
+    check("종부세 30억 3주택 이상 rate", r["jb30three"]["rate"], "2.0% — over ₩1,200,000,000 up to ₩2,500,000,000 (₩9,600,000 + 2.0% of the excess)")
+    check("종부세 30억 3주택 이상 gross", r["jb30three"]["gross"], "₩10,800,000")
+    check("종부세 30억 3주택 이상 tax", r["jb30three"]["tax"], "₩7,776,000")
+    check("종부세 30억 3주택 이상 rural", r["jb30three"]["rural"], "₩1,555,200")
+    check("종부세 20억 3주택 이상 total", r["jb20three"]["total"], "₩3,139,200")
+    check("종부세 20억 3주택 이상 rate", r["jb20three"]["rate"], "1.0% — over ₩600,000,000 up to ₩1,200,000,000 (₩3,600,000 + 1.0% of the excess)")
+    check("종부세 20억 3주택 이상 property tax credit", r["jb20three"]["ptd"], "−₩1,584,000")
+
+    check("종부세 공동명의 20억 total", r["jb20joint"]["total"], "₩460,800")
+    check("종부세 공동명의 20억 sub", r["jb20joint"]["sub"], "종합부동산세 ₩384,000 + 농어촌특별세 ₩76,800 · ₩2,000,000,000 published value · 1세대 1주택 · 공동명의 50:50")
+    check("종부세 공동명의 20억 deduction", r["jb20joint"]["ded"], "₩900,000,000 each (공동명의)")
+    check("종부세 공동명의 20억 excess", r["jb20joint"]["exc"], "₩100,000,000 each")
+    check("종부세 공동명의 20억 base", r["jb20joint"]["base"], "₩120,000,000 (₩60,000,000 each)")
+    check("종부세 공동명의 20억 rate", r["jb20joint"]["rate"], "0.5% — up to ₩300,000,000")
+    check("종부세 공동명의 20억 gross", r["jb20joint"]["gross"], "₩600,000 (₩300,000 each)")
+    check("종부세 공동명의 20억 property tax credit", r["jb20joint"]["ptd"], "−₩216,000 (₩108,000 each)")
+    check("종부세 공동명의 20억 tax", r["jb20joint"]["tax"], "₩384,000")
+    check("종부세 공동명의 20억 rural", r["jb20joint"]["rural"], "₩76,800")
+    check("종부세 공동명의 20억 note", r["jb20joint"]["note"], "공동명의 50:50: each spouse's share is ₩1,000,000,000 − ₩900,000,000 = ₩100,000,000; × 60% = ₩60,000,000 tax base; 0.5% — up to ₩300,000,000 → ₩300,000 each. The property-tax credit is ₩108,000 each (₩60,000,000 × 45% × 0.4%), leaving ₩192,000 each. One spouse may claim the age and long-holding credit under the 공동명의 1주택자 특례; at this age and holding period it is 0%. 종부세 ₩384,000 + 농어촌특별세 20% (₩76,800) = ₩460,800, due 1–15 December. The 공동명의 1주택자 특례 (종합부동산세법 제10조의2) is claimed by application to the district tax office.")
+    check("종부세 공동명의 15억 total", r["jb15joint"]["total"], "₩0")
+    check("종부세 공동명의 15억 excess", r["jb15joint"]["exc"], "₩0 each")
+    check("종부세 공동명의 15억 base", r["jb15joint"]["base"], "₩0 (₩0 each)")
+    check("종부세 공동명의 15억 rate", r["jb15joint"]["rate"], "—")
+    check("종부세 공동명의 15억 property tax credit", r["jb15joint"]["ptd"], "₩0")
+    check("종부세 공동명의 15억 note", r["jb15joint"]["note"].startswith("공동명의 50:50: each spouse's share is ₩750,000,000 — at or below the ₩900,000,000 deduction, so there is no 종부세."), True)
+    check("종부세 공동명의 with 2주택 type falls back to sole", r["jb15jointTwo"]["total"], "₩1,267,200")
+    check("종부세 공동명의 with 2주택 note", r["jb15jointTwo"]["note"].endswith(" The 공동명의 special applies only to a 1세대 1주택 household, so this is the sole-owner result."), True)
+
+    check("종부세 zero total", r["jbZero"]["total"], "–")
+    check("종부세 zero sub", r["jbZero"]["sub"], "Enter the total 공시가격 above")
+    check("종부세 zero base", r["jbZero"]["base"], "–")
+    check("종부세 zero note", r["jbZero"]["note"], "Enter the combined 공시가격 of the homes you owned on 1 June, in 만원 (₩1,500,000,000 is 150000).")
+    check("종부세 restored total", r["jbRestored"]["total"], "₩691,200")
+    check("종부세 restored tax", r["jbRestored"]["tax"], "₩576,000")
+    check("종부세 restored credit line", r["jbRestored"]["credit"], "₩0 — no credit at this age or holding period")
+
+    check("property tax comparison table has twelve rows", r["baseTable"].count("<tr>"), 12)
+    check("property tax comparison row 3억", "<tr><td>3억</td><td>₩299,400</td><td>₩0</td><td><strong>₩299,400</strong></td><td>₩576,000</td><td>₩0</td><td>₩576,000</td></tr>" in r["baseTable"], True)
+    check("property tax comparison row 9억", "<tr><td>9억</td><td>₩1,512,000</td><td>₩0</td><td><strong>₩1,512,000</strong></td><td>₩2,592,000</td><td>₩0</td><td>₩2,592,000</td></tr>" in r["baseTable"], True)
+    check("property tax comparison row 10억", "<tr><td>10억</td><td>₩2,034,000</td><td>₩0</td><td><strong>₩2,034,000</strong></td><td>₩2,964,000</td><td>₩187,200</td><td>₩3,151,200</td></tr>" in r["baseTable"], True)
+    check("property tax comparison row 12억", "<tr><td>12억</td><td>₩2,592,000</td><td>₩0</td><td><strong>₩2,592,000</strong></td><td>₩3,708,000</td><td>₩561,600</td><td>₩4,269,600</td></tr>" in r["baseTable"], True)
+    check("property tax comparison row 15억", "<tr><td>15억</td><td>₩3,429,000</td><td>₩691,200</td><td><strong>₩4,120,200</strong></td><td>₩4,824,000</td><td>₩1,267,200</td><td>₩6,091,200</td></tr>" in r["baseTable"], True)
+    check("property tax comparison row 20억", "<tr><td>20억</td><td>₩4,824,000</td><td>₩2,275,200</td><td><strong>₩7,099,200</strong></td><td>₩6,684,000</td><td>₩3,139,200</td><td>₩9,823,200</td></tr>" in r["baseTable"], True)
+    check("property tax comparison row 25억", "<tr><td>25억</td><td>₩6,219,000</td><td>₩4,795,200</td><td><strong>₩11,014,200</strong></td><td>₩8,544,000</td><td>₩5,875,200</td><td>₩14,419,200</td></tr>" in r["baseTable"], True)
+    check("property tax comparison note names the 5억 row", r["baseCnote"].endswith(" Your ₩500,000,000 is the 5억 row."), True)
+    check("property tax comparison note 8억 row", r["cnote800"].endswith(" Your ₩800,000,000 is the 8억 row."), True)
+    check("property tax comparison note between rows", r["cnote650"].endswith("while the ratio stays at 45%."), True)
+    check("property tax comparison table unchanged after edits", r["tableAfter"], r["baseTable"])
+
+    with open(pr_page, encoding="utf-8") as _fh:
+        _raw = _fh.read()
+    _m = re.search(r'<tbody id="pr-compare-body">(.*?)</tbody>', _raw, re.S)
+    _static_rows = re.findall(r'<tr>.*?</tr>', _m.group(1)) if _m else []
+    check("property tax static fallback matches the JS table", _static_rows, re.findall(r'<tr>.*?</tr>', r["baseTable"]))
+    for _id, _key in (("pr-total", "total"), ("pr-total-sub", "sub"), ("pr-base", "base"), ("pr-ratio-used", "ratio"),
+                      ("pr-rate", "rate"), ("pr-tax", "tax"), ("pr-urban", "urban"), ("pr-edu", "edu"),
+                      ("pr-july", "july"), ("pr-sep", "sep"), ("pr-eff", "eff"), ("pr-note", "note")):
+        _sm = re.search(r'id="' + _id + r'"[^>]*>(.*?)</', _raw, re.S)
+        check("property tax static " + _id + " matches the JS default", _sm.group(1) if _sm else None, r["base"][_key])
+    for _id, _key in (("pr-jb-total", "total"), ("pr-jb-total-sub", "sub"), ("pr-jb-deduct", "ded"), ("pr-jb-excess", "exc"),
+                      ("pr-jb-base", "base"), ("pr-jb-rate", "rate"), ("pr-jb-gross", "gross"), ("pr-jb-ptded", "ptd"),
+                      ("pr-jb-credit", "credit"), ("pr-jb-tax", "tax"), ("pr-jb-rural", "rural"),
+                      ("pr-jb-split", "split"), ("pr-jb-note", "note")):
+        _sm = re.search(r'id="' + _id + r'"[^>]*>(.*?)</', _raw, re.S)
+        check("property tax static " + _id + " matches the JS default", _sm.group(1) if _sm else None, r["baseJb"][_key])
+    _cm = re.search(r'id="pr-compare-note"[^>]*>(.*?)</', _raw, re.S)
+    check("property tax static pr-compare-note matches the JS default", _cm.group(1) if _cm else None, r["baseCnote"])
+    _sub = re.search(r'id="pr-compare-sub"[^>]*>(.*?)</', _raw, re.S)
+    check("property tax comparison caption present", "1세대 1주택 column" in (_sub.group(1) if _sub else ""), True)
 
     print()
     if failures:

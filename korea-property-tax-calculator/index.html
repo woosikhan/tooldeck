@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Property Tax Calculator 2026 — 재산세 · 종합부동산세 (공시가격 · 공정시장가액비율 · 1세대 1주택 특례)</title>
+<meta name="description" content="Korean property tax (재산세) and comprehensive real estate tax (종합부동산세) from the 공시가격: the 2026 공정시장가액비율 (43–45% for a 1세대 1주택 home, 60% otherwise), the 1세대 1주택 특례세율, 도시지역분 and 지방교육세, the ₩1.2bn / ₩900m deduction, the property-tax credit, the senior and long-holding credits and 농어촌특별세 20%.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/korea-property-tax-calculator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="Korea property tax calculator — 재산세 and 종합부동산세 from the 공시가격">
+<meta property="og:description" content="재산세 from the 2026 공정시장가액비율 and the 1세대 1주택 특례세율, with 도시지역분 and 지방교육세 and the July / September split — and 종합부동산세 above ₩1.2bn (₩900m) with the 재산세 credit, 고령자·장기보유 공제 and 농어촌특별세 20%.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/korea-property-tax-calculator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea property tax calculator 2026 (재산세 · 종합부동산세 · 공시가격)">
+<meta name="twitter:description" content="A ₩500,000,000 home in a 1세대 1주택 household: 44% ratio → ₩220,000,000 tax base → special rate → ₩260,000 + 도시지역분 ₩308,000 + 지방교육세 ₩52,000 = ₩620,000, ₩310,000 in July and ₩310,000 in September. At ₩1.5bn, 종부세 + 농특세 ₩691,200.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261225a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Korea Property Tax Calculator (재산세 · 종합부동산세)",
+  "url": "https://woosikhan.github.io/tooldeck/korea-property-tax-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Work out Korean property tax (재산세) from the 공시가격: the 2026 공정시장가액비율, the standard and 1세대 1주택 special rate schedules, 도시지역분 0.14%, 지방교육세 20% and the July / September split — and the comprehensive real estate tax (종합부동산세) above ₩1.2 billion (₩900 million), with the property-tax credit, the senior and long-holding credits, 농어촌특별세 20% and a co-ownership comparison.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much is property tax on a ₩500 million home in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "For a 1세대 1주택 home published at ₩500,000,000 the 2026 공정시장가액비율 is 44%, so the tax base is ₩220,000,000. The 1세대 1주택 special rate is ₩120,000 + 0.2% of the ₩70,000,000 excess over ₩150,000,000 = ₩260,000. Add 도시지역분 0.14% (₩308,000) and 지방교육세 20% of the property tax (₩52,000): ₩620,000 a year, billed as ₩310,000 in July and ₩310,000 in September. The same home owned as a second home (60% ratio, standard rate) pays ₩1,104,000." }
+    },
+    {
+      "@type": "Question",
+      "name": "When are property tax (재산세) and 종합부동산세 due in Korea?",
+      "acceptedAnswer": { "@type": "Answer", "text": "재산세 on a home is billed in two halves: the 1기분 from 16 to 31 July and the 2기분 from 16 to 30 September. If the whole bill is ₩200,000 or less it is charged in one go in July. 종합부동산세 and its 농어촌특별세 are due from 1 to 15 December; when the 종부세 is over ₩2,500,000 part of it may be paid by 15 June of the next year." }
+    },
+    {
+      "@type": "Question",
+      "name": "Who pays 종합부동산세 (comprehensive real estate tax)?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Whoever owns homes on the 1 June 과세기준일 whose combined 공시가격 exceeds ₩900,000,000 — ₩1,200,000,000 for a 1세대 1주택 household. The excess is multiplied by 60% for the tax base and taxed at 0.5–2.7% (2 homes or fewer) or up to 5.0% (3 homes or more), less the property tax already charged on that slice, the senior and long-holding credits of a 1세대 1주택 owner (up to 80%), and then 20% 농어촌특별세 on top." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the 1세대 1주택 special rate for property tax?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A home owned by a one-home household with a 공시가격 of ₩900,000,000 or less pays the special schedule of 지방세법 제111조의2 — 0.05% up to ₩60,000,000 of tax base, 0.1% to ₩150,000,000, 0.2% to ₩300,000,000 and 0.35% above — roughly half the standard 0.1–0.4%. In 2026 the same home also gets the lower 공정시장가액비율: 43% up to ₩300,000,000, 44% to ₩600,000,000 and 45% above, against 60% for every other home." }
+    },
+    {
+      "@type": "Question",
+      "name": "How is the property tax credit inside 종합부동산세 calculated?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The property tax already charged on the 종부세 tax base is credited: 재산세액 (without 도시지역분 and 지방교육세) × (종부세 과세표준 × 재산세 공정시장가액비율 × 0.4%) ÷ the 재산세 the standard schedule gives on the whole home. For one home taxed at standard rates the fraction cancels, so the credit is 과세표준 × 재산세 공정시장가액비율 × 0.4%: on a ₩2,000,000,000 home with a ₩480,000,000 tax base it is ₩480,000,000 × 45% × 0.4% = ₩864,000." }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the senior and long-holding credits for 종합부동산세?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A 1세대 1주택 owner aged 60–64 gets 20%, 65–69 30% and 70 or older 40%; holding the home 5–9 years gives 20%, 10–14 years 40% and 15 years or more 50%. The two add up to a maximum of 80% and are applied to the tax left after the property-tax credit. A 67-year-old who has held the home 12 years gets 30% + 40% = 70%." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is a home owned jointly by spouses taxed differently (공동명의)?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Each co-owner is taxed on their share: a 50:50 home of ₩2,000,000,000 gives each spouse ₩1,000,000,000, less the ₩900,000,000 deduction, × 60% = ₩60,000,000 tax base, 0.5% = ₩300,000 each before the ₩108,000 property-tax credit — ₩384,000 of 종부세 together plus ₩76,800 농어촌특별세 = ₩460,800. Under the 공동명의 1주택자 특례 (종합부동산세법 제10조의2) one designated spouse can also claim the age and long-holding credit." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is 농어촌특별세 on 종합부동산세?",
+      "acceptedAnswer": { "@type": "Answer", "text": "농어촌특별세 is 20% of the 종합부동산세 payable (농어촌특별세법 제5조) and is billed with it from 1 to 15 December. A ₩576,000 종부세 carries ₩115,200. The special tax can be paid in installments on the same terms as the 종부세." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">Property tax</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>Korea property tax calculator — 재산세 &amp; 종합부동산세</h1>
+      <p class="lead">Two taxes fall on a Korean home each year, both built on the same <strong>공시가격</strong> (the government's published value). <strong>재산세</strong> is the local tax, billed in July and September: published value × the <strong>공정시장가액비율</strong> (43–45% for a 1세대 1주택 home in 2026, 60% otherwise), then 0.1–0.4% — or the half-rate <strong>1세대 1주택 특례세율</strong> up to ₩900 million — plus 도시지역분 0.14% and 지방교육세 20%. <strong>종합부동산세</strong> is the national tax in December on the published value above ₩1.2 billion (₩900 million for everyone else): × 60%, 0.5–2.7%, less the property tax already charged on that slice and the senior and long-holding credits, plus 농어촌특별세 20%. A ₩500 million home in a one-home household pays <strong>₩620,000</strong> of 재산세 — ₩310,000 in July, ₩310,000 in September; at ₩1.5 billion, 종부세 and 농어촌특별세 add <strong>₩691,200</strong>.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="pr-calc" class="tool" aria-label="Korea property tax calculator (재산세)">
+      <div class="panel">
+        <div class="field">
+          <label for="pr-price">Published value (공시가격, in 만원)</label>
+          <input type="number" id="pr-price" value="50000" min="0" step="100" inputmode="numeric">
+          <span class="hint">The 공시가격 the government publishes for the home (개별주택가격 or 공동주택가격), found on the 6월 1일 notice, ETAX, 정부24 or the NTS. ₩500,000,000 is 50,000. This is not the market price or the 실거래가.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="pr-one-label">Is this the household's only home? (1세대 1주택)</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="pr-one-label">
+            <input type="radio" name="pr-one" id="pr-one-yes" value="yes" checked>
+            <label for="pr-one-yes">Yes — 1세대 1주택</label>
+            <input type="radio" name="pr-one" id="pr-one-no" value="no">
+            <label for="pr-one-no">No — second home or corporation</label>
+          </div>
+          <span class="hint">One home owned by one household (one person on the 주민등록표, living there). It gets the 43/44/45% ratio and, up to a 공시가격 of ₩900 million, the special rate of 지방세법 제111조의2. Every other home uses 60% and the standard rate.</span>
+        </div>
+
+        <div class="field">
+          <label for="pr-ratio">Fair market value ratio (공정시장가액비율)</label>
+          <select id="pr-ratio">
+            <option value="auto" selected>Automatic — the 2026 rule</option>
+            <option value="60">60% — the ratio for other homes</option>
+            <option value="45">45% — 1세대 1주택 over ₩600m</option>
+            <option value="44">44% — 1세대 1주택 ₩300m–₩600m</option>
+            <option value="43">43% — 1세대 1주택 up to ₩300m</option>
+          </select>
+          <span class="hint">The ratio multiplied by the published value to give the tax base (과세표준). Automatic follows 지방세법 시행령 제109조 for 2026: 43% up to ₩300 million, 44% to ₩600 million and 45% above for a 1세대 1주택 home (even over ₩900 million), 60% for every other home. Pick another ratio to test a different year or council.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">재산세 for the year — 본세 + 도시지역분 + 지방교육세</span>
+          <div class="value" id="pr-total">₩620,000</div>
+          <span class="sub" id="pr-total-sub">₩500,000,000 published value · 1세대 1주택 · 44% ratio · special rate</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Tax base (과세표준)</span><span class="v" id="pr-base">₩220,000,000</span></li>
+          <li><span class="k">공정시장가액비율</span><span class="v" id="pr-ratio-used">44% — 1세대 1주택, ₩300m–₩600m</span></li>
+          <li><span class="k">Rate (세율)</span><span class="v" id="pr-rate">0.2% — special bracket ₩150m–₩300m (₩120,000 + 0.2% of the excess)</span></li>
+          <li><span class="k">재산세 (property tax, 본세)</span><span class="v" id="pr-tax">₩260,000</span></li>
+          <li><span class="k">도시지역분 (0.14% of the tax base)</span><span class="v" id="pr-urban">₩308,000</span></li>
+          <li><span class="k">지방교육세 (20% of the property tax)</span><span class="v" id="pr-edu">₩52,000</span></li>
+          <li><span class="k">July bill (1기분, 16–31 July)</span><span class="v" id="pr-july">₩310,000</span></li>
+          <li><span class="k">September bill (2기분, 16–30 September)</span><span class="v" id="pr-sep">₩310,000</span></li>
+          <li><span class="k">Effective rate on the published value</span><span class="v" id="pr-eff">0.12%</span></li>
+        </ul>
+        <div class="note" id="pr-note">Tax base ₩220,000,000 = ₩500,000,000 × 44%. At or under ₩900,000,000 a 1세대 1주택 home uses the special rate of 지방세법 제111조의2: ₩120,000 + 0.2% of ₩70,000,000 = ₩260,000. Add 도시지역분 0.14% (₩308,000) and 지방교육세 20% of the property tax (₩52,000) for ₩620,000. It is billed in two halves: ₩310,000 in July (16–31 July) and ₩310,000 in September (16–30 September). The year-on-year 세부담상한, the 5% 과세표준상한 and any council rate adjustment are not applied here.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="pr-jb" class="tool" aria-label="Comprehensive real estate tax calculator (종합부동산세)">
+      <div class="panel">
+        <div class="field">
+          <label for="pr-jb-price">Total published value of your homes (공시가격 합계, in 만원)</label>
+          <input type="number" id="pr-jb-price" value="150000" min="0" step="100" inputmode="numeric">
+          <span class="hint">Add up the 공시가격 of every home you owned on 1 June (과세기준일). One home at ₩1,500,000,000 is 150000. 종부세 is worked out per owner, not per household.</span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="pr-jb-type-label">Who is the owner?</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="pr-jb-type-label">
+            <input type="radio" name="pr-jb-type" id="pr-jb-type-one" value="one" checked>
+            <label for="pr-jb-type-one">1세대 1주택</label>
+            <input type="radio" name="pr-jb-type" id="pr-jb-type-two" value="two">
+            <label for="pr-jb-type-two">Other — 2 homes or fewer</label>
+            <input type="radio" name="pr-jb-type" id="pr-jb-type-three" value="three">
+            <label for="pr-jb-type-three">3 homes or more</label>
+          </div>
+          <span class="hint">1세대 1주택: a resident whose household owns one home, in that person's name alone — a ₩1.2 billion deduction and the age / long-holding credits. Other individuals deduct ₩900 million and pay the higher rates above a ₩1.2 billion tax base if they hold 3 homes or more.</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="pr-jb-age">Age on 1 June <span class="hint" style="display:inline;font-weight:400">(고령자)</span></label>
+            <select id="pr-jb-age">
+              <option value="0" selected>Under 60 — no credit</option>
+              <option value="20">60–64 — 20%</option>
+              <option value="30">65–69 — 30%</option>
+              <option value="40">70 or older — 40%</option>
+            </select>
+            <span class="hint">Only a 1세대 1주택 owner gets the senior credit.</span>
+          </div>
+          <div class="field">
+            <label for="pr-jb-hold">Holding period on 1 June <span class="hint" style="display:inline;font-weight:400">(장기보유)</span></label>
+            <select id="pr-jb-hold">
+              <option value="0" selected>Under 5 years — no credit</option>
+              <option value="20">5–9 years — 20%</option>
+              <option value="40">10–14 years — 40%</option>
+              <option value="50">15 years or more — 50%</option>
+            </select>
+            <span class="hint">Age and holding credits add up, capped at 80%.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" id="pr-jb-own-label">Ownership</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="pr-jb-own-label">
+            <input type="radio" name="pr-jb-own" id="pr-jb-own-sole" value="sole" checked>
+            <label for="pr-jb-own-sole">Sole owner (단독명의)</label>
+            <input type="radio" name="pr-jb-own" id="pr-jb-own-joint" value="joint">
+            <label for="pr-jb-own-joint">Spouses co-own 50:50 (공동명의)</label>
+          </div>
+          <span class="hint">A home owned 50:50 by two people is taxed owner by owner: each takes ₩900 million off their own share of the 공시가격. If the co-owners are a married couple and this is their only home, the 공동명의 1주택자 특례 (종합부동산세법 제10조의2) also lets one designated spouse claim the age and long-holding credit — by application to the tax office.</span>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Due in December — 종부세 + 농어촌특별세</span>
+          <div class="value" id="pr-jb-total">₩691,200</div>
+          <span class="sub" id="pr-jb-total-sub">종합부동산세 ₩576,000 + 농어촌특별세 ₩115,200 · ₩1,500,000,000 published value · 1세대 1주택</span>
+        </div>
+        <ul class="stat-list">
+          <li><span class="k">Deduction (공제금액)</span><span class="v" id="pr-jb-deduct">₩1,200,000,000 (1세대 1주택)</span></li>
+          <li><span class="k">Published value over the deduction</span><span class="v" id="pr-jb-excess">₩300,000,000</span></li>
+          <li><span class="k">Tax base (과세표준) — × 60%</span><span class="v" id="pr-jb-base">₩180,000,000</span></li>
+          <li><span class="k">Rate (세율)</span><span class="v" id="pr-jb-rate">0.5% — up to ₩300,000,000</span></li>
+          <li><span class="k">Tax before credits (산출세액)</span><span class="v" id="pr-jb-gross">₩900,000</span></li>
+          <li><span class="k">Less: property tax already charged on this part (재산세 공제)</span><span class="v" id="pr-jb-ptded">−₩324,000</span></li>
+          <li><span class="k">Less: 1세대 1주택 credit — age + holding (세액공제)</span><span class="v" id="pr-jb-credit">₩0 — no credit at this age or holding period</span></li>
+          <li><span class="k">종합부동산세</span><span class="v" id="pr-jb-tax">₩576,000</span></li>
+          <li><span class="k">농어촌특별세 (20% of the 종부세)</span><span class="v" id="pr-jb-rural">₩115,200</span></li>
+          <li><span class="k">Installment (분납) available</span><span class="v" id="pr-jb-split">Not available — 종부세 is ₩2,500,000 or less</span></li>
+        </ul>
+        <div class="note" id="pr-jb-note">₩1,500,000,000 − ₩1,200,000,000 (1세대 1주택 deduction) = ₩300,000,000; × 60% = ₩180,000,000 tax base. 2 homes or fewer schedule (1세대 1주택): 0.5% — up to ₩300,000,000 → ₩900,000. The property tax already charged on that part — ₩180,000,000 × 45% × 0.4% = ₩324,000 — comes off (재산세 공제). No age or holding credit at this age and holding period. 종부세 ₩576,000 + 농어촌특별세 20% (₩115,200) = ₩691,200, due 1–15 December.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section id="pr-table" class="tool" aria-label="Property tax and comprehensive real estate tax by published value, 3억 to 25억">
+      <div class="panel panel--result">
+        <div class="result-main">
+          <span class="label">The same year at twelve published values — 3억 to 25억</span>
+          <div class="value" style="font-size:1.15rem">재산세 and 종부세 + 농어촌특별세 by 공시가격</div>
+          <span class="sub" id="pr-compare-sub">Sole owner · 1세대 1주택 column: 43/44/45% ratio, special rate up to ₩900m, ₩1.2bn deduction · other column: 60% ratio, ₩900m deduction (2 homes or fewer) · no age or holding credit</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>공시가격</th><th>재산세 — 1세대 1주택</th><th>종부세 + 농특세 — 1세대 1주택</th><th>합계 — 1세대 1주택</th><th>재산세 — other home</th><th>종부세 + 농특세 — ≤2 homes</th><th>합계 — other home</th></tr>
+            </thead>
+            <tbody id="pr-compare-body">
+              <tr><td>3억</td><td>₩299,400</td><td>₩0</td><td><strong>₩299,400</strong></td><td>₩576,000</td><td>₩0</td><td>₩576,000</td></tr>
+              <tr><td>4억</td><td>₩452,800</td><td>₩0</td><td><strong>₩452,800</strong></td><td>₩840,000</td><td>₩0</td><td>₩840,000</td></tr>
+              <tr><td>5억</td><td>₩620,000</td><td>₩0</td><td><strong>₩620,000</strong></td><td>₩1,104,000</td><td>₩0</td><td>₩1,104,000</td></tr>
+              <tr><td>6억</td><td>₩787,200</td><td>₩0</td><td><strong>₩787,200</strong></td><td>₩1,476,000</td><td>₩0</td><td>₩1,476,000</td></tr>
+              <tr><td>7억</td><td>₩1,008,000</td><td>₩0</td><td><strong>₩1,008,000</strong></td><td>₩1,848,000</td><td>₩0</td><td>₩1,848,000</td></tr>
+              <tr><td>8억</td><td>₩1,260,000</td><td>₩0</td><td><strong>₩1,260,000</strong></td><td>₩2,220,000</td><td>₩0</td><td>₩2,220,000</td></tr>
+              <tr><td>9억</td><td>₩1,512,000</td><td>₩0</td><td><strong>₩1,512,000</strong></td><td>₩2,592,000</td><td>₩0</td><td>₩2,592,000</td></tr>
+              <tr><td>10억</td><td>₩2,034,000</td><td>₩0</td><td><strong>₩2,034,000</strong></td><td>₩2,964,000</td><td>₩187,200</td><td>₩3,151,200</td></tr>
+              <tr><td>12억</td><td>₩2,592,000</td><td>₩0</td><td><strong>₩2,592,000</strong></td><td>₩3,708,000</td><td>₩561,600</td><td>₩4,269,600</td></tr>
+              <tr><td>15억</td><td>₩3,429,000</td><td>₩691,200</td><td><strong>₩4,120,200</strong></td><td>₩4,824,000</td><td>₩1,267,200</td><td>₩6,091,200</td></tr>
+              <tr><td>20억</td><td>₩4,824,000</td><td>₩2,275,200</td><td><strong>₩7,099,200</strong></td><td>₩6,684,000</td><td>₩3,139,200</td><td>₩9,823,200</td></tr>
+              <tr><td>25억</td><td>₩6,219,000</td><td>₩4,795,200</td><td><strong>₩11,014,200</strong></td><td>₩8,544,000</td><td>₩5,875,200</td><td>₩14,419,200</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" id="pr-compare-note">Below ₩900,000,000 a 1세대 1주택 home pays the special rate on the 43–45% ratio: ₩500,000,000 costs ₩620,000 against ₩1,104,000 for a second home. 종부세 starts above ₩1,200,000,000 for a 1세대 1주택 home and above ₩900,000,000 for anyone else — ₩691,200 at ₩1.5 billion and ₩2,275,200 at ₩2 billion with no age or holding credit. Above ₩900,000,000 the 1세대 1주택 special rate stops, so its 재산세 steps up to the standard schedule while the ratio stays at 45%. Your ₩500,000,000 is the 5억 row.</div>
+      </div>
+    </section>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>How the two taxes fit together</h2>
+    <p>Korean property holding taxes come in two layers on the same <strong>공시가격</strong> — the value the government publishes for each home every spring (개별주택가격 for a house, 공동주택가격 for an apartment). <strong>재산세</strong> is the local tax: the city or district bills the owner of record on 1 June (과세기준일) in two halves, in July and September. <strong>종합부동산세</strong> is the national tax on high-value holdings: the combined published value above a threshold — ₩1.2 billion for a one-home household, ₩900 million for everyone else — taxed at 0.5–2.7%, less the property tax already charged on that slice, with the senior and long-holding credits for a 1세대 1주택 owner, plus 농어촌특별세, and paid in December.</p>
+    <p>The same 공시가격 feeds both. A home published at ₩1.5 billion, owned as a 1세대 1주택 home: 재산세 ₩3,429,000 and 종부세 + 농어촌특별세 ₩691,200 (before any age or holding credit) — ₩4,120,200 for the year.</p>
+
+    <h2>재산세: from the published value to a bill</h2>
+    <p>The calculation has four steps, and the first two are where most of the difference between homes comes from.</p>
+    <ol>
+      <li><strong>Tax base (과세표준) = 공시가격 × 공정시장가액비율.</strong> The ratio is set each year by the enforcement decree of the Local Tax Act (지방세법 시행령 제109조). For 2026: a 1세대 1주택 home uses <strong>43%</strong> up to ₩300 million, <strong>44%</strong> from ₩300 million to ₩600 million and <strong>45%</strong> above ₩600 million (including homes over ₩900 million); every other home uses <strong>60%</strong>.</li>
+      <li><strong>Rate (세율) on the tax base.</strong> Two schedules of the Local Tax Act (지방세법 제111조①3나목 and 제111조의2①):</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tax base (과세표준)</th><th>Standard rate — any other home</th><th>1세대 1주택 special — 공시가격 ₩900m or less</th></tr></thead>
+        <tbody>
+          <tr><td>Up to ₩60,000,000</td><td>0.1%</td><td>0.05%</td></tr>
+          <tr><td>₩60,000,000 – ₩150,000,000</td><td>₩60,000 + 0.15% of the excess</td><td>₩30,000 + 0.1% of the excess</td></tr>
+          <tr><td>₩150,000,000 – ₩300,000,000</td><td>₩195,000 + 0.25% of the excess</td><td>₩120,000 + 0.2% of the excess</td></tr>
+          <tr><td>Over ₩300,000,000</td><td>₩570,000 + 0.4% of the excess</td><td>₩420,000 + 0.35% of the excess</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Note which value each test looks at: the special schedule is allowed when the <em>공시가격</em> is ₩900 million or less, but its brackets are read on the tax base. A home published at ₩900 million has a ₩405 million tax base at 45% — inside the top bracket — and still gets the special rate (₩420,000 + 0.35% of ₩105,000,000 = ₩787,500). One published at ₩1 billion is over the line and falls to the standard schedule: ₩570,000 + 0.4% of ₩150,000,000 = ₩1,170,000.</p>
+    <ol start="3">
+      <li><strong>Two add-ons.</strong> 도시지역분 is 0.14% of the same tax base (지방세법 제112조①1) — charged on urban land, which is almost every home in a city. 지방교육세 is 20% of the property tax itself (지방세법 제151조①1).</li>
+      <li><strong>Two bills.</strong> Half is due 16–31 July (1기분) and half 16–30 September (2기분). If the whole bill is ₩200,000 or less it is charged in one go in July (지방세법 제115조).</li>
+    </ol>
+
+    <h2>Worked example: ₩500 million, 1세대 1주택</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Figure</th></tr></thead>
+        <tbody>
+          <tr><td>공시가격</td><td>₩500,000,000</td></tr>
+          <tr><td>× 공정시장가액비율 (1세대 1주택, ₩300m–₩600m)</td><td>× 44% = <strong>₩220,000,000</strong> tax base</td></tr>
+          <tr><td>1세대 1주택 special rate (₩150m–₩300m bracket)</td><td>₩120,000 + 0.2% × ₩70,000,000 = <strong>₩260,000</strong></td></tr>
+          <tr><td>도시지역분 0.14% of the tax base</td><td>₩308,000</td></tr>
+          <tr><td>지방교육세 20% of the property tax</td><td>₩52,000</td></tr>
+          <tr><td><strong>재산세 for the year</strong></td><td><strong>₩620,000</strong> — effective 0.12% of the published value</td></tr>
+          <tr><td>July (1기분) / September (2기분)</td><td>₩310,000 / ₩310,000</td></tr>
+          <tr><td>The same home, second home (60%, standard rate)</td><td>₩300,000,000 base → ₩570,000 + ₩420,000 + ₩114,000 = <strong>₩1,104,000</strong></td></tr>
+          <tr><td>₩900,000,000, 1세대 1주택 (45%, special)</td><td>₩405,000,000 base → ₩787,500 + ₩567,000 + ₩157,500 = <strong>₩1,512,000</strong></td></tr>
+          <tr><td>₩1,000,000,000, 1세대 1주택 (45%, standard — over the ₩900m line)</td><td>₩450,000,000 base → ₩1,170,000 + ₩630,000 + ₩234,000 = <strong>₩2,034,000</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The ratio is set each year by the enforcement decree: for 2026, 제109조①2 gives the 43/44/45% bands to a 1세대 1주택 home (whatever its price) and 60% to every other home. The special-rate article (제111조의2) carries a sunset note in its promulgation clause — it applies to tax obligations arising up to 28 December 2026 — so 2026 is covered; whether it is extended is up to the legislature.</p>
+
+    <h2>종합부동산세: the part above the line</h2>
+    <p>종부세 is assessed on 1 June on whoever owns the homes that day, worked out <strong>per owner</strong> (납세의무자별 합산) — a married couple who each own a home are two taxpayers, not one household. The steps (종합부동산세법 제8조, 제9조):</p>
+    <ol>
+      <li><strong>Add up the 공시가격</strong> of every home owned on 1 June.</li>
+      <li><strong>Deduct ₩1.2 billion</strong> for a 1세대 1주택 owner (one home in the household's name, a resident) or <strong>₩900 million</strong> for any other individual.</li>
+      <li><strong>× 60%</strong> (공정시장가액비율, 종합부동산세법 시행령 제2조의4) = 과세표준.</li>
+      <li><strong>Apply the rate schedule</strong> (제9조①, in force for 2026):</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>과세표준</th><th>2 homes or fewer (and 1세대 1주택)</th><th>3 homes or more</th></tr></thead>
+        <tbody>
+          <tr><td>Up to ₩300,000,000</td><td>0.5%</td><td>0.5%</td></tr>
+          <tr><td>₩300,000,000 – ₩600,000,000</td><td>₩1,500,000 + 0.7% of the excess</td><td>₩1,500,000 + 0.7% of the excess</td></tr>
+          <tr><td>₩600,000,000 – ₩1,200,000,000</td><td>₩3,600,000 + 1.0% of the excess</td><td>₩3,600,000 + 1.0% of the excess</td></tr>
+          <tr><td>₩1,200,000,000 – ₩2,500,000,000</td><td>₩9,600,000 + 1.3% of the excess</td><td>₩9,600,000 + 2.0% of the excess</td></tr>
+          <tr><td>₩2,500,000,000 – ₩5,000,000,000</td><td>₩26,500,000 + 1.5% of the excess</td><td>₩35,600,000 + 3.0% of the excess</td></tr>
+          <tr><td>₩5,000,000,000 – ₩9,400,000,000</td><td>₩64,000,000 + 2.0% of the excess</td><td>₩110,600,000 + 4.0% of the excess</td></tr>
+          <tr><td>Over ₩9,400,000,000</td><td>₩152,000,000 + 2.7% of the excess</td><td>₩286,600,000 + 5.0% of the excess</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol start="5">
+      <li><strong>Less the property tax already charged on that slice (재산세 공제).</strong> The decree's formula (종합부동산세법 시행령 제4조의3) is 재산세액 (도시지역분·지방교육세 제외) × (과세표준 × 재산세 공정시장가액비율 × 0.4%) ÷ the 재산세 the standard schedule would give on the whole home. For one home taxed at standard rates the fraction cancels, which is how the tax authority applies it: <strong>과세표준 × 재산세 공정시장가액비율 × 0.4%</strong>. On a ₩2 billion home (tax base ₩480 million) that is ₩480,000,000 × 45% × 0.4% = ₩864,000.</li>
+      <li><strong>Less the 1세대 1주택 credit</strong> — age and holding period, added together up to 80% (제9조⑤~⑨), applied to the tax left after the property-tax credit.</li>
+      <li><strong>농어촌특별세 is 20% of the 종부세</strong> (농어촌특별세법 제5조①8호), billed together, 1–15 December. If the 종부세 is over ₩2.5 million, part can be paid by 15 June of the next year — the excess over ₩2.5 million where the tax is up to ₩5 million, or up to half above that (농어촌특별세법 제9조①).</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Age on 1 June</th><th>Credit</th><th>Holding period on 1 June</th><th>Credit</th></tr></thead>
+        <tbody>
+          <tr><td>60–64</td><td>20%</td><td>5–9 years</td><td>20%</td></tr>
+          <tr><td>65–69</td><td>30%</td><td>10–14 years</td><td>40%</td></tr>
+          <tr><td>70 or older</td><td>40%</td><td>15 years or more</td><td>50%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Worked example: ₩2 billion, aged 67, held 12 years</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Figure</th></tr></thead>
+        <tbody>
+          <tr><td>공시가격</td><td>₩2,000,000,000</td></tr>
+          <tr><td>− 1세대 1주택 deduction</td><td>−₩1,200,000,000 → ₩800,000,000</td></tr>
+          <tr><td>× 60% = 과세표준</td><td>₩480,000,000</td></tr>
+          <tr><td>₩1,500,000 + 0.7% of the ₩180,000,000 excess over ₩300m (2 homes or fewer)</td><td>₩2,760,000</td></tr>
+          <tr><td>− 재산세 공제: ₩480,000,000 × 45% × 0.4%</td><td>−₩864,000 → ₩1,896,000</td></tr>
+          <tr><td>− 세액공제 70% (30% age + 40% holding)</td><td>−₩1,327,200 → ₩568,800</td></tr>
+          <tr><td>+ 농어촌특별세 20%</td><td>₩113,760</td></tr>
+          <tr><td><strong>종부세 + 농어촌특별세</strong></td><td><strong>₩682,560</strong></td></tr>
+          <tr><td>The same home with no age or holding credit</td><td>₩1,896,000 + ₩379,200 = <strong>₩2,275,200</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>공동명의: spouses who co-own the home</h2>
+    <p>A home in two names is taxed owner by owner: each co-owner takes the ₩900 million deduction from <em>their share</em> of the 공시가격, multiplies the rest by 60% and applies the 2-homes-or-fewer schedule. On a ₩2 billion home owned 50:50, each spouse has ₩1,000,000,000 − ₩900,000,000 = ₩100,000,000 → ₩60,000,000 tax base → ₩300,000 before the ₩108,000 property-tax credit → ₩192,000 each, or ₩384,000 of 종부세 together; 농어촌특별세 20% (₩76,800) brings it to <strong>₩460,800</strong> — against ₩2,275,200 for a sole owner with the same home and no credit.</p>
+    <p>If the co-owners are a married couple and the home is their only one, the <strong>공동명의 1주택자 특례</strong> (종합부동산세법 제10조의2) lets <em>one</em> designated co-owner claim the age and long-holding credit on their share — the one piece a co-owner cannot claim on their own, because a co-owned home is not a single owner's 1세대 1주택 home. It is claimed by an application to the district tax office (in September, ahead of the December bill). The calculator's "Spouses co-own 50:50" switch applies that calculation, with the credit on one spouse's share.</p>
+
+    <h2>What is not in the calculator</h2>
+    <div class="callout">
+      <p><strong>The caps and the exceptions.</strong> It does not apply the year-on-year cap on 재산세 (세부담상한: 105% up to a ₩300 million 공시가격, 110% up to ₩600 million, 130% above, 지방세법 제122조), the 5% cap on how fast a tax base can rise (과세표준상한, 제110조③ and 시행령 제109조의2), the 150% cap on the combined 재산세 and 종부세 (종합부동산세법 제10조), a council's own rate adjustment (제111조③), or any 감면 under a special statute. It takes a single owner and a single 공시가격 — no 합산배제 (rental or company housing), no 상속주택·일시적 2주택·지방 저가주택 exceptions to the 1세대 1주택 test, no corporate rate (27%/50% flat), and no 지분 other than 50:50. The 재산세 credit inside 종부세 assumes the 재산세 was charged at the standard schedule. It is arithmetic for planning and for checking a notice — not tax advice. For a real bill the district office, the NTS and a tax accountant decide.</p>
+    </div>
+
+    <h2>Sources</h2>
+    <p>Local Tax Act (지방세법) [시행 2026-07-01, 법률 제21308호]: article 110 (과세표준 and the 과세표준상한), 111(1)3나목 (주택 standard rate), 111-2(1) (1세대 1주택 special rate, 공시가격 ₩900 million or less; sunset note — tax obligations up to 28 December 2026), 112(1)1 (도시지역분 0.14%), 115 (two bills; a bill of ₩200,000 or less in July), 122 (세부담상한), 151(1)1 (지방교육세 20%). Enforcement Decree [시행 2026-12-03, 대통령령 제36878호]: article 109(1)2 (공정시장가액비율 — 60% for homes, 43% / 44% / 45% for a 1세대 1주택 home in 2026), 109-2 (과세표준상한), 110-2 (which homes count as 1세대 1주택).</p>
+    <p>Comprehensive Real Estate Tax Act (종합부동산세법) [시행 2026-01-01, 법률 제21224호]: article 8 (₩900 million / ₩1.2 billion deduction, 60% ratio), 9(1) (rate schedules), 9(3) (재산세 credit), 9(5)–(9) (age and holding credits, 80% cap), 10 (세부담상한 150%), 10-2 (공동명의 1주택자 특례). Enforcement Decree: article 2-3 (1세대 1주택자), 2-4 (공정시장가액비율 60%), 4-3 (재산세 credit formula). 농어촌특별세법 article 5(1)8 (20% of the 종부세) and 9(1) (installments). Rates and thresholds cross-checked against the National Tax Service's 2026 종합부동산세 summary (2026-08-20) and worked examples from Korean calculators published in November–December 2026.</p>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>How much is property tax on a ₩500 million home?</summary>
+        <p>1세대 1주택: 44% ratio → ₩220,000,000 tax base → ₩120,000 + 0.2% of ₩70,000,000 = ₩260,000; plus 도시지역분 ₩308,000 and 지방교육세 ₩52,000 = <strong>₩620,000</strong>, split ₩310,000 in July and ₩310,000 in September. A second home pays ₩1,104,000 (60% ratio, standard rate).</p>
+      </details>
+      <details>
+        <summary>When are 재산세 and 종부세 due?</summary>
+        <p>재산세: 16–31 July (1기분, half) and 16–30 September (2기분, half); a bill of ₩200,000 or less is charged in July alone. 종부세 and 농어촌특별세: 1–15 December. Above ₩2.5 million of 종부세, part may be paid by 15 June of the next year.</p>
+      </details>
+      <details>
+        <summary>Who pays 종합부동산세?</summary>
+        <p>Whoever owns homes on 1 June whose combined 공시가격 exceeds ₩900 million — ₩1.2 billion for a 1세대 1주택 household. The excess × 60% is taxed at 0.5–2.7% (up to 5.0% above a ₩1.2 billion tax base for 3 homes or more), less the 재산세 credit and the age / holding credits, plus 20% 농어촌특별세.</p>
+      </details>
+      <details>
+        <summary>What is the 1세대 1주택 special rate?</summary>
+        <p>For a home with a 공시가격 of ₩900 million or less: 0.05% up to ₩60,000,000 of tax base, 0.1% to ₩150,000,000, 0.2% to ₩300,000,000, 0.35% above (지방세법 제111조의2) — roughly half the standard 0.1–0.4%. In 2026 it comes with the 43/44/45% ratio instead of 60%.</p>
+      </details>
+      <details>
+        <summary>How is the property tax credit inside 종부세 calculated?</summary>
+        <p>과세표준 × 재산세 공정시장가액비율 × 0.4% (the tax authority's application of 시행령 제4조의3 when the home is taxed at standard rates): a ₩480,000,000 tax base gives ₩480,000,000 × 45% × 0.4% = ₩864,000.</p>
+      </details>
+      <details>
+        <summary>What are the senior and long-holding credits?</summary>
+        <p>Age 60–64: 20%, 65–69: 30%, 70+: 40%. Holding 5–9 years: 20%, 10–14: 40%, 15+: 50%. Together at most 80%, applied after the property-tax credit. A 67-year-old holding for 12 years gets 30% + 40% = 70%.</p>
+      </details>
+      <details>
+        <summary>Is a jointly owned home taxed differently?</summary>
+        <p>Yes — owner by owner. A ₩2 billion home owned 50:50: each spouse deducts ₩900 million from their ₩1 billion share → ₩60,000,000 tax base → ₩300,000 each before the ₩108,000 property-tax credit → ₩384,000 together plus ₩76,800 농어촌특별세 = ₩460,800. The 공동명의 1주택자 특례 also lets one spouse claim the age and holding credit.</p>
+      </details>
+      <details>
+        <summary>What is 농어촌특별세 on 종부세?</summary>
+        <p>20% of the 종합부동산세 payable (농어촌특별세법 제5조①8호), billed with it in December — ₩115,200 on a ₩576,000 종부세. It can be paid in installments on the same terms.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../korea-acquisition-tax-calculator/">
+        <h3>Korea acquisition tax (취득세)</h3>
+        <p>The one-off tax on buying a home: the 1–3% rate, the 8% and 12% heavy rates, 지방교육세 and 농어촌특별세.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-jeonse-calculator/">
+        <h3>Korea jeonse ↔ monthly rent converter</h3>
+        <p>What a deposit is worth as monthly rent, at a given conversion rate — with the statutory ceiling explained.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-loan-calculator/">
+        <h3>Korea loan repayment (대출 이자)</h3>
+        <p>The monthly payment under 원리금균등, 원금균등 and 만기일시, the balance by year, and the DSR test.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../korea-electricity-bill-calculator/">
+        <h3>Korea electricity bill (전기요금)</h3>
+        <p>The household progressive tariff from the month's kWh: base fee, stepped energy charge, climate and fuel fees, VAT and the fund.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The 2027 Money Reset Workbook</h3>
+        <p>A year of bills and taxes is easier to plan when the numbers sit in one place. This 83-page workbook covers a household cash-flow plan, a savings and debt-payoff plan (snowball or avalanche), a monthly budget and a year-end review — US Letter and A4 PDF.</p>
+        <p class="promo__price">$8.99 · PDF, 83 pages</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/2027-money-reset-workbook" rel="sponsored noopener" target="_blank">Get the workbook →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 25 December 2026 · 2026 rates from 지방세법 (법률 제21308호) and its enforcement decree (대통령령 제36878호), 종합부동산세법 (법률 제21224호) and 농어촌특별세법; cross-checked against the National Tax Service 2026 종합부동산세 summary.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../aspect-ratio-calculator/">Aspect ratio</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../korea-loan-calculator/">Loan repayment</a>
+        <a href="../dividend-yield-calculator/">Dividend yield</a>
+        <a href="../break-even-calculator/">Break-even</a>
+        <a href="../korea-electricity-bill-calculator/">Electricity bill</a>
+        <a href="../korea-acquisition-tax-calculator/">Acquisition tax</a>
+        <a href="../korea-part-time-pay-calculator/">Part-time pay</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261225a"></script>
+<script src="../assets/js/site.js?v=20261225a"></script>
+<script src="../assets/js/tools.js?v=20261225a"></script>
+</body>
+</html>

@@ -156,6 +156,7 @@ def main():
         "el": "korea-electricity-bill-calculator/index.html",
         "at": "korea-acquisition-tax-calculator/index.html",
         "pt": "korea-part-time-pay-calculator/index.html",
+        "pr": "korea-property-tax-calculator/index.html",
     }
     for prefix, rel_path in groups.items():
         page = pages.get(os.path.join(ROOT, rel_path))

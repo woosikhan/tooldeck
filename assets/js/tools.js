@@ -3777,4 +3777,337 @@
       "pt-size-5", "pt-size-small", "pt-attend-yes", "pt-attend-no",
       "pt-ded-4", "pt-ded-3", "pt-ded-0"], ptRefresh);
   }
+
+  /* ---------- 19. Korea property tax (재산세) and comprehensive real estate tax (종합부동산세) ---------- */
+  var prc = $("pr-calc");
+  if (prc) {
+    /* 지방세법 [시행 2026-07-01, 법률 제21308호]
+         제110조: 과세표준 = 시가표준액(공시가격) × 공정시장가액비율 (③ 과세표준상한 = 직전 과세표준 상당액 + 5%)
+         제111조①3나목 주택 표준세율: 6천만원 이하 0.1% / 6천만~1.5억 6만원 + 0.15% /
+           1.5억~3억 19만5천원 + 0.25% / 3억 초과 57만원 + 0.4%
+         제111조의2① 1세대 1주택 특례세율(공시가격 9억원 이하): 0.05% / 3만원 + 0.1% /
+           12만원 + 0.2% / 42만원 + 0.35%
+         제112조①1 도시지역분 0.14%, 제151조①1 지방교육세 = 재산세액의 20%
+         제115조 주택 재산세 7월·9월 각 1/2 (납부할 세액 20만원 이하 7월 일시납)
+       지방세법 시행령 [시행 2026-12-03, 대통령령 제36878호] 제109조①2:
+         주택 60%; 2026년 1세대 1주택(공시가격 9억 초과 포함) 3억 이하 43% · 3~6억 44% · 6억 초과 45%
+       종합부동산세법 [시행 2026-01-01, 법률 제21224호]
+         제8조: 공시가격 합산 − 9억원(1세대 1주택 12억원) → × 60%
+         제9조①: 2주택 이하 0.5~2.7%, 3주택 이상 12억 초과부터 2.0~5.0%
+         제9조③ 재산세 공제, 제9조⑤~⑨ 1세대 1주택 고령자(60/65/70세 20/30/40%)·장기보유(5/10/15년 20/40/50%) 합계 80% 한도
+         제10조의2 공동명의 1주택자 특례(각자 9억 공제, 지정 1명에게 세액공제)
+       시행령 제2조의4: 종부세 공정시장가액비율 60%; 제4조의3: 공제할 재산세액
+       농어촌특별세법 제5조①8호: 종부세액의 20%, 제9조①: 분납(250만원 초과)
+       세액은 10원 미만 절사. */
+    var PR_EOK = 100000000;
+    var PR_JB2 = [[300000000, 0.005, 0], [600000000, 0.007, 600000], [1200000000, 0.010, 2400000],
+      [2500000000, 0.013, 6000000], [5000000000, 0.015, 11000000], [9400000000, 0.020, 36000000],
+      [Infinity, 0.027, 101800000]];
+    var PR_JB3 = [[300000000, 0.005, 0], [600000000, 0.007, 600000], [1200000000, 0.010, 2400000],
+      [2500000000, 0.020, 14400000], [5000000000, 0.030, 39400000], [9400000000, 0.040, 89400000],
+      [Infinity, 0.050, 183400000]];
+
+    var prF10 = function (v) { return Math.floor(v / 10) * 10; };
+    var prComma = function (v, d) {
+      var dig = typeof d === "number" ? d : 0;
+      return v.toLocaleString("en-US", { minimumFractionDigits: dig, maximumFractionDigits: dig });
+    };
+    var prWon = function (v, d) {
+      if (!isFinite(v)) return "–";
+      return (v < 0 ? "−" : "") + "₩" + prComma(Math.abs(v), d);
+    };
+    var prRatePct = function (r) { return (Math.round(r * 1000) / 10).toFixed(1) + "%"; };
+    var prEok = function (v) { return String(v / PR_EOK) + "억"; };
+    var prRadio = function (name, dflt) {
+      var r = document.querySelector('input[name="' + name + '"]:checked');
+      return r ? r.value : dflt;
+    };
+    var prManwon = function (id, dflt) {
+      var v = num($(id), dflt);
+      if (!isFinite(v) || v < 0) v = 0;
+      if (v > 5000000) v = 5000000;
+      return Math.round(v) * 10000;
+    };
+
+    /* --- 19a. 재산세 (property tax) --- */
+    var prRatioAuto = function (price, one) {
+      if (one) return price <= 300000000 ? 0.43 : (price <= 600000000 ? 0.44 : 0.45);
+      return 0.60;
+    };
+    var prRatioBand = function (price, one) {
+      if (!one) return "not a 1세대 1주택 home";
+      if (price <= 300000000) return "1세대 1주택, up to ₩300m";
+      if (price <= 600000000) return "1세대 1주택, ₩300m–₩600m";
+      return "1세대 1주택, over ₩600m";
+    };
+    var prPropCalc = function (price, one, mode) {
+      var ratio = (mode && mode !== "auto") ? (parseFloat(mode) / 100) : prRatioAuto(price, one);
+      var base = Math.round(price * ratio);
+      var special = one && price <= 900000000;
+      var tax;
+      if (special) {
+        if (base <= 60000000) tax = base * 0.0005;
+        else if (base <= 150000000) tax = 30000 + (base - 60000000) * 0.001;
+        else if (base <= 300000000) tax = 120000 + (base - 150000000) * 0.002;
+        else tax = 420000 + (base - 300000000) * 0.0035;
+      } else {
+        if (base <= 60000000) tax = base * 0.001;
+        else if (base <= 150000000) tax = 60000 + (base - 60000000) * 0.0015;
+        else if (base <= 300000000) tax = 195000 + (base - 150000000) * 0.0025;
+        else tax = 570000 + (base - 300000000) * 0.004;
+      }
+      tax = prF10(tax);
+      var urban = prF10(base * 0.0014);
+      var edu = prF10(tax * 0.20);
+      var total = tax + urban + edu;
+      var july = total <= 200000 ? total : prF10(total / 2);
+      var sep = total - july;
+      return { ratio: ratio, base: base, special: special, tax: tax, urban: urban, edu: edu, total: total, july: july, sep: sep };
+    };
+    var prRateText = function (base, special) {
+      var tag = special ? "special" : "standard";
+      if (base <= 60000000) return (special ? "0.05%" : "0.1%") + " — " + tag + " bracket up to ₩60m";
+      if (base <= 150000000) return (special ? "0.1%" : "0.15%") + " — " + tag + " bracket ₩60m–₩150m (" + (special ? "₩30,000 + 0.1%" : "₩60,000 + 0.15%") + " of the excess)";
+      if (base <= 300000000) return (special ? "0.2%" : "0.25%") + " — " + tag + " bracket ₩150m–₩300m (" + (special ? "₩120,000 + 0.2%" : "₩195,000 + 0.25%") + " of the excess)";
+      return (special ? "0.35%" : "0.4%") + " — " + tag + " top bracket, over ₩300m (" + (special ? "₩420,000 + 0.35%" : "₩570,000 + 0.4%") + " of the excess)";
+    };
+    var prArith = function (base, special) {
+      if (special) {
+        if (base <= 60000000) return prWon(base) + " × 0.05%";
+        if (base <= 150000000) return "₩30,000 + 0.1% of " + prWon(base - 60000000);
+        if (base <= 300000000) return "₩120,000 + 0.2% of " + prWon(base - 150000000);
+        return "₩420,000 + 0.35% of " + prWon(base - 300000000);
+      }
+      if (base <= 60000000) return prWon(base) + " × 0.1%";
+      if (base <= 150000000) return "₩60,000 + 0.15% of " + prWon(base - 60000000);
+      if (base <= 300000000) return "₩195,000 + 0.25% of " + prWon(base - 150000000);
+      return "₩570,000 + 0.4% of " + prWon(base - 300000000);
+    };
+
+    var prUpdate = function () {
+      var price = prManwon("pr-price", 50000);
+      var one = prRadio("pr-one", "yes") === "yes";
+      var mode = $("pr-ratio") ? $("pr-ratio").value : "auto";
+      if (!mode) mode = "auto";
+      var ids = ["pr-total", "pr-total-sub", "pr-base", "pr-ratio-used", "pr-rate", "pr-tax", "pr-urban",
+        "pr-edu", "pr-july", "pr-sep", "pr-eff"];
+      if (!(price > 0)) {
+        for (var z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("pr-total-sub", "Enter the 공시가격 above");
+        setText("pr-note", "Enter the 공시가격 — the published value of the home, in 만원 (₩500,000,000 is 50000). The calculator then shows the tax base, the 재산세, 도시지역분 and 지방교육세, and the July and September bills.");
+        return;
+      }
+      var r = prPropCalc(price, one, mode);
+      setText("pr-total", prWon(r.total));
+      setText("pr-total-sub", prWon(price) + " published value · " + (one ? "1세대 1주택" : "not 1세대 1주택") + " · " + Math.round(r.ratio * 100) + "% ratio · " + (r.special ? "special rate" : "standard rate"));
+      setText("pr-base", prWon(r.base));
+      var ratioTxt;
+      if (mode === "auto") ratioTxt = Math.round(r.ratio * 100) + "% — " + prRatioBand(price, one);
+      else ratioTxt = Math.round(r.ratio * 100) + "% — manual (automatic 2026: " + Math.round(prRatioAuto(price, one) * 100) + "%)";
+      setText("pr-ratio-used", ratioTxt);
+      setText("pr-rate", prRateText(r.base, r.special));
+      setText("pr-tax", prWon(r.tax));
+      setText("pr-urban", prWon(r.urban));
+      setText("pr-edu", prWon(r.edu));
+      setText("pr-july", prWon(r.july));
+      setText("pr-sep", prWon(r.sep));
+      setText("pr-eff", prComma(r.total / price * 100, 2) + "%");
+
+      var note = "Tax base " + prWon(r.base) + " = " + prWon(price) + " × " + Math.round(r.ratio * 100) + "%. ";
+      if (mode !== "auto") note += "The ratio is set by hand at " + Math.round(r.ratio * 100) + "% (the automatic 2026 rule would give " + Math.round(prRatioAuto(price, one) * 100) + "%). ";
+      if (r.special) {
+        note += "At or under ₩900,000,000 a 1세대 1주택 home uses the special rate of 지방세법 제111조의2: " + prArith(r.base, true) + " = " + prWon(r.tax) + ". ";
+      } else if (one) {
+        note += "The 공시가격 is over ₩900,000,000, so the 1세대 1주택 special rate stops and the standard rate applies: " + prArith(r.base, false) + " = " + prWon(r.tax) + ". ";
+      } else {
+        note += "Not a 1세대 1주택 home, so the standard rate applies: " + prArith(r.base, false) + " = " + prWon(r.tax) + ". ";
+      }
+      note += "Add 도시지역분 0.14% (" + prWon(r.urban) + ") and 지방교육세 20% of the property tax (" + prWon(r.edu) + ") for " + prWon(r.total) + ". ";
+      if (r.sep === 0) note += "The bill is ₩200,000 or less, so it is charged in a single July bill (16–31 July).";
+      else note += "It is billed in two halves: " + prWon(r.july) + " in July (16–31 July) and " + prWon(r.sep) + " in September (16–30 September).";
+      note += " The year-on-year 세부담상한, the 5% 과세표준상한 and any council rate adjustment are not applied here.";
+      setText("pr-note", note);
+    };
+
+    /* --- 19b. 종합부동산세 (comprehensive real estate tax) --- */
+    var prJbTable = function (three) { return three ? PR_JB3 : PR_JB2; };
+    var prJbGrossOf = function (base, three) {
+      var t = prJbTable(three);
+      for (var i = 0; i < t.length; i++) {
+        if (base <= t[i][0]) return Math.round(base * t[i][1] - t[i][2]);
+      }
+      return 0;
+    };
+    var prJbRateText = function (base, three) {
+      var t = prJbTable(three);
+      var lower = 0;
+      for (var i = 0; i < t.length; i++) {
+        var cap = t[i][0], rate = t[i][1], cut = t[i][2];
+        if (base <= cap) {
+          var pct = prRatePct(rate);
+          if (lower === 0) return pct + " — up to " + prWon(cap);
+          var at = Math.round(lower * rate - cut);
+          return pct + " — over " + prWon(lower) + (isFinite(cap) ? " up to " + prWon(cap) : "") + " (" + prWon(at) + " + " + pct + " of the excess)";
+        }
+        lower = cap;
+      }
+      return "–";
+    };
+    var prJbCalc = function (price, kind, age, hold, joint) {
+      var three = kind === "three";
+      var useJoint = joint && kind === "one";
+      var qRatio = prRatioAuto(price, kind === "one");
+      var creditRate = kind === "one" ? Math.min(80, age + hold) : 0;
+      if (useJoint) {
+        var share = price / 2;
+        var exEach = Math.max(0, share - 900000000);
+        var baseEach = Math.round(exEach * 0.60);
+        var grossEach = baseEach > 0 ? prJbGrossOf(baseEach, false) : 0;
+        var dedEach = baseEach > 0 ? Math.round(baseEach * qRatio * 0.004) : 0;
+        if (dedEach > grossEach) dedEach = grossEach;
+        var netEach = Math.max(0, grossEach - dedEach);
+        var credit = Math.round(netEach * creditRate / 100);
+        var taxOne = Math.max(0, netEach - credit);
+        var taxJ = netEach > 0 ? (prF10(taxOne) + prF10(netEach)) : 0;
+        var ruralJ = prF10(taxJ * 0.20);
+        return {
+          joint: true, deduct: 900000000, excess: exEach, base: baseEach * 2, baseEach: baseEach,
+          rateText: baseEach > 0 ? prJbRateText(baseEach, false) : "—", gross: grossEach * 2, grossEach: grossEach,
+          ptDed: dedEach * 2, ptDedEach: dedEach, creditRate: creditRate, credit: credit,
+          tax: taxJ, rural: ruralJ, total: taxJ + ruralJ, share: share
+        };
+      }
+      var deduct = kind === "one" ? 1200000000 : 900000000;
+      var excess = Math.max(0, price - deduct);
+      var base = Math.round(excess * 0.60);
+      if (base <= 0) {
+        return { joint: false, deduct: deduct, excess: 0, base: 0, rateText: "—", gross: 0, ptDed: 0,
+          creditRate: 0, credit: 0, tax: 0, rural: 0, total: 0 };
+      }
+      var gross = prJbGrossOf(base, three);
+      /* 공제할 재산세액 = 과세표준 × 재산세 공정시장가액비율 × 0.4% (표준세율 고지 단일 주택 가정) */
+      var ptDed = Math.round(base * qRatio * 0.004);
+      if (ptDed > gross) ptDed = gross;
+      var creditN = Math.round((gross - ptDed) * creditRate / 100);
+      var tax = prF10(Math.max(0, gross - ptDed - creditN));
+      var rural = prF10(tax * 0.20);
+      return { joint: false, deduct: deduct, excess: excess, base: base, rateText: prJbRateText(base, three),
+        gross: gross, ptDed: ptDed, creditRate: creditRate, credit: creditN, tax: tax, rural: rural, total: tax + rural };
+    };
+
+    var prJbUpdate = function () {
+      var price = prManwon("pr-jb-price", 150000);
+      var kind = prRadio("pr-jb-type", "one");
+      var age = parseFloat($("pr-jb-age") ? $("pr-jb-age").value : "0") || 0;
+      var hold = parseFloat($("pr-jb-hold") ? $("pr-jb-hold").value : "0") || 0;
+      var joint = prRadio("pr-jb-own", "sole") === "joint";
+      var ids = ["pr-jb-total", "pr-jb-total-sub", "pr-jb-deduct", "pr-jb-excess", "pr-jb-base", "pr-jb-rate",
+        "pr-jb-gross", "pr-jb-ptded", "pr-jb-credit", "pr-jb-tax", "pr-jb-rural", "pr-jb-split"];
+      if (!(price > 0)) {
+        for (var z = 0; z < ids.length; z++) setText(ids[z], "–");
+        setText("pr-jb-total-sub", "Enter the total 공시가격 above");
+        setText("pr-jb-note", "Enter the combined 공시가격 of the homes you owned on 1 June, in 만원 (₩1,500,000,000 is 150000).");
+        return;
+      }
+      var r = prJbCalc(price, kind, age, hold, joint);
+      var qRatio = prRatioAuto(price, kind === "one");
+      var label = (joint && kind === "one") ? "1세대 1주택 · 공동명의 50:50" : (kind === "one" ? "1세대 1주택" : (kind === "three" ? "3 homes or more" : "2 homes or fewer"));
+
+      setText("pr-jb-total", prWon(r.total));
+      setText("pr-jb-total-sub", "종합부동산세 " + prWon(r.tax) + " + 농어촌특별세 " + prWon(r.rural) + " · " + prWon(price) + " published value · " + label);
+
+      if (r.joint) {
+        setText("pr-jb-deduct", prWon(r.deduct) + " each (공동명의)");
+        setText("pr-jb-excess", prWon(r.excess) + " each");
+        setText("pr-jb-base", prWon(r.base) + " (" + prWon(r.baseEach) + " each)");
+        setText("pr-jb-rate", r.rateText);
+        setText("pr-jb-gross", prWon(r.gross) + " (" + prWon(r.grossEach) + " each)");
+        setText("pr-jb-ptded", r.ptDed > 0 ? "−" + prWon(r.ptDed) + " (" + prWon(r.ptDedEach) + " each)" : "₩0");
+      } else {
+        setText("pr-jb-deduct", prWon(r.deduct) + (kind === "one" ? " (1세대 1주택)" : ""));
+        setText("pr-jb-excess", prWon(r.excess));
+        setText("pr-jb-base", prWon(r.base));
+        setText("pr-jb-rate", r.rateText);
+        setText("pr-jb-gross", prWon(r.gross));
+        setText("pr-jb-ptded", r.base > 0 ? "−" + prWon(r.ptDed) : "₩0");
+      }
+
+      if (kind !== "one") setText("pr-jb-credit", "₩0 — only a 1세대 1주택 owner gets it");
+      else if (r.creditRate > 0) setText("pr-jb-credit", "−" + prWon(r.credit) + " (" + r.creditRate + "% = " + age + "% age + " + hold + "% holding)");
+      else setText("pr-jb-credit", "₩0 — no credit at this age or holding period");
+      setText("pr-jb-tax", prWon(r.tax));
+      setText("pr-jb-rural", prWon(r.rural));
+
+      var splitTxt;
+      if (r.tax <= 2500000) splitTxt = "Not available — 종부세 is ₩2,500,000 or less";
+      else if (r.tax <= 5000000) splitTxt = "Up to " + prWon(r.tax - 2500000) + " by 15 June 2027";
+      else splitTxt = "Up to " + prWon(prF10(r.tax / 2)) + " (half) by 15 June 2027";
+      setText("pr-jb-split", splitTxt);
+
+      var note;
+      if (r.joint) {
+        if (r.baseEach <= 0) {
+          note = "공동명의 50:50: each spouse's share is " + prWon(r.share) + " — at or below the ₩900,000,000 deduction, so there is no 종부세. ";
+        } else {
+          note = "공동명의 50:50: each spouse's share is " + prWon(r.share) + " − ₩900,000,000 = " + prWon(r.excess) + "; × 60% = " + prWon(r.baseEach) + " tax base; " + r.rateText + " → " + prWon(r.grossEach) + " each. ";
+          note += "The property-tax credit is " + prWon(r.ptDedEach) + " each (" + prWon(r.baseEach) + " × " + Math.round(qRatio * 100) + "% × 0.4%), leaving " + prWon(r.grossEach - r.ptDedEach) + " each. ";
+          if (r.creditRate > 0) note += "The age + holding credit (" + age + "% + " + hold + "% = " + r.creditRate + "%) goes on one designated spouse: −" + prWon(r.credit) + ". ";
+          else note += "One spouse may claim the age and long-holding credit under the 공동명의 1주택자 특례; at this age and holding period it is 0%. ";
+          note += "종부세 " + prWon(r.tax) + " + 농어촌특별세 20% (" + prWon(r.rural) + ") = " + prWon(r.total) + ", due 1–15 December. ";
+        }
+        note += "The 공동명의 1주택자 특례 (종합부동산세법 제10조의2) is claimed by application to the district tax office.";
+      } else if (r.base <= 0) {
+        note = "At " + prWon(price) + " the deduction of " + prWon(r.deduct) + (kind === "one" ? " (1세대 1주택)" : "") + " leaves nothing over — no 종부세. ";
+        note += (kind === "one" ? "A 1세대 1주택 household pays 종부세 only above ₩1,200,000,000 of combined 공시가격." : "A taxpayer other than a 1세대 1주택 household pays 종부세 only above ₩900,000,000 of combined 공시가격.") + " ";
+        note += "The 재산세 above still applies.";
+        if (joint && kind !== "one") note += " The 공동명의 special applies only to a 1세대 1주택 household, so this is the sole-owner result.";
+      } else {
+        var sched = kind === "three" ? "3 homes or more schedule" : ("2 homes or fewer schedule" + (kind === "one" ? " (1세대 1주택)" : ""));
+        note = prWon(price) + " − " + prWon(r.deduct) + (kind === "one" ? " (1세대 1주택 deduction)" : "") + " = " + prWon(r.excess) + "; × 60% = " + prWon(r.base) + " tax base. " + sched + ": " + r.rateText + " → " + prWon(r.gross) + ". ";
+        note += "The property tax already charged on that part — " + prWon(r.base) + " × " + Math.round(qRatio * 100) + "% × 0.4% = " + prWon(r.ptDed) + " — comes off (재산세 공제). ";
+        if (kind !== "one") note += "The age and long-holding credits apply only to a 1세대 1주택 owner. ";
+        else if (r.creditRate > 0) note += "The age + holding credit is " + r.creditRate + "% (" + age + "% age + " + hold + "% holding): −" + prWon(r.credit) + ". ";
+        else note += "No age or holding credit at this age and holding period. ";
+        note += "종부세 " + prWon(r.tax) + " + 농어촌특별세 20% (" + prWon(r.rural) + ") = " + prWon(r.total) + ", due 1–15 December.";
+        if (joint && kind !== "one") note += " The 공동명의 special applies only to a 1세대 1주택 household, so this is the sole-owner result.";
+      }
+      setText("pr-jb-note", note);
+    };
+
+    /* --- 19c. One year at twelve published values (3억 to 25억) --- */
+    var prCompare = function () {
+      var body = $("pr-compare-body");
+      var rows = [300000000, 400000000, 500000000, 600000000, 700000000, 800000000, 900000000,
+        1000000000, 1200000000, 1500000000, 2000000000, 2500000000];
+      var html = "";
+      for (var i = 0; i < rows.length; i++) {
+        var p = rows[i];
+        var a = prPropCalc(p, true, "auto");
+        var b = prPropCalc(p, false, "auto");
+        var ja = prJbCalc(p, "one", 0, 0, false);
+        var jb = prJbCalc(p, "two", 0, 0, false);
+        html += "<tr><td>" + prEok(p) + "</td><td>" + prWon(a.total) + "</td><td>" + prWon(ja.total) + "</td><td><strong>" + prWon(a.total + ja.total) + "</strong></td><td>" + prWon(b.total) + "</td><td>" + prWon(jb.total) + "</td><td>" + prWon(b.total + jb.total) + "</td></tr>";
+      }
+      if (body) body.innerHTML = html;
+
+      var note = "Below ₩900,000,000 a 1세대 1주택 home pays the special rate on the 43–45% ratio: ₩500,000,000 costs ₩620,000 against ₩1,104,000 for a second home. 종부세 starts above ₩1,200,000,000 for a 1세대 1주택 home and above ₩900,000,000 for anyone else — ₩691,200 at ₩1.5 billion and ₩2,275,200 at ₩2 billion with no age or holding credit. Above ₩900,000,000 the 1세대 1주택 special rate stops, so its 재산세 steps up to the standard schedule while the ratio stays at 45%.";
+      var price = prManwon("pr-price", 50000);
+      if (price > 0) {
+        for (var j = 0; j < rows.length; j++) {
+          if (rows[j] === price) { note += " Your ₩" + prComma(price) + " is the " + prEok(price) + " row."; break; }
+        }
+      }
+      setText("pr-compare-note", note);
+    };
+
+    var prRefresh = function () {
+      prUpdate();
+      prJbUpdate();
+      prCompare();
+    };
+
+    onInput(["pr-price", "pr-one-yes", "pr-one-no", "pr-ratio",
+      "pr-jb-price", "pr-jb-type-one", "pr-jb-type-two", "pr-jb-type-three",
+      "pr-jb-age", "pr-jb-hold", "pr-jb-own-sole", "pr-jb-own-joint"], prRefresh);
+  }
 })();
