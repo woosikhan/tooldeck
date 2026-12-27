@@ -83,6 +83,7 @@ def serialize(root):
 
 
 SHIM = r"""
+var window = {};
 var __NODES__ = __DATA__;
 
 /* Duktape ignores toLocaleString(locale, options); emulate en-US for the tests. */
@@ -2739,6 +2740,110 @@ def main():
     check("property tax static pr-compare-note matches the JS default", _cm.group(1) if _cm else None, r["baseCnote"])
     _sub = re.search(r'id="pr-compare-sub"[^>]*>(.*?)</', _raw, re.S)
     check("property tax comparison caption present", "1세대 1주택 column" in (_sub.group(1) if _sub else ""), True)
+
+    # ---- 20. Image compressor & converter (pure helpers + page init) ----
+    ic_page = os.path.join(ROOT, "image-compressor-converter", "index.html")
+    ic_script = r"""
+    (function () {
+      var T = window.ToolDeckIC;
+      var out = {};
+      out.hasApi = !!T;
+      out.status = __get('ic-status');
+      out.qlabel = __get('ic-quality-val');
+      __set('ic-quality', '40'); out.qlabel2 = __get('ic-quality-val');
+      __set('ic-quality', '80');
+      out.mimeJpg = T.mimeFor('photo.JPG', 'image/jpeg');
+      out.mimeWebp = T.mimeFor('a.webp', '');
+      out.mimeTxt = T.mimeFor('notes.txt', 'text/plain');
+      out.mimeBmp = T.mimeFor('x.bmp', 'image/x-ms-bmp');
+      out.fb1 = T.formatBytes(512); out.fb2 = T.formatBytes(1536); out.fb3 = T.formatBytes(345000); out.fb4 = T.formatBytes(4404019);
+      out.n1 = T.outName('IMG_0001.JPG', 'webp'); out.n2 = T.outName('shot.png', 'jpeg'); out.n3 = T.outName('shot.png', 'original'); out.n4 = T.outName('noext', 'png');
+      var f1 = T.fit(4000, 3000, 1920, 0); out.fit1 = [f1.w, f1.h, f1.scaled];
+      var f2 = T.fit(4000, 3000, 1920, 1080); out.fit2 = [f2.w, f2.h, f2.scaled];
+      var f3 = T.fit(1000, 800, 0, 0); out.fit3 = [f3.w, f3.h, f3.scaled];
+      var f4 = T.fit(500, 500, 1920, 1080); out.fit4 = [f4.w, f4.h, f4.scaled];
+      var f5 = T.fit(3000, 1000, 0, 500); out.fit5 = [f5.w, f5.h, f5.scaled];
+      out.s1 = T.savings(4200000, 400000); out.s2 = T.savings(1000, 1500); out.s3 = T.savings(0, 10);
+      out.q1 = T.quality('webp', 80); out.q2 = String(T.quality('png', 80)); out.q3 = T.quality('jpeg', 5); out.q4 = T.quality('webp', 150);
+      var files = [
+        { name: 'a.jpg', type: 'image/jpeg', size: 1000 },
+        { name: 'b.txt', type: 'text/plain', size: 10 },
+        { name: 'c.png', type: '', size: 0 },
+        { name: 'd.webp', type: 'image/webp', size: 26 * 1024 * 1024 },
+        { name: 'e.gif', type: 'image/gif', size: 500 }
+      ];
+      var v = T.validate(files, 0);
+      out.vAcc = v.accepted.length; out.vRej = v.rejected.length;
+      out.vR0 = v.rejected[0].reason; out.vR1 = v.rejected[1].reason; out.vR2 = v.rejected[2].reason;
+      out.vLimit = T.validate(files, 19).accepted.length;
+      out.crc = T.crc32(T.utf8('123456789'));
+      out.helloCrc = T.crc32(T.utf8('hello'));
+      var u = T.utf8('한글');
+      out.uLen = u.length; out.u0 = u[0];
+      var z = T.zipStore([{ name: 'a.txt', data: T.utf8('hello') }, { name: 'b.txt', data: T.utf8('world!') }]);
+      out.zLen = z.length;
+      out.zSig = [z[0], z[1], z[2], z[3]];
+      out.zVer = z[4]; out.zFlag = z[6] + z[7] * 256;
+      out.zCrc = z[14] + z[15] * 256 + z[16] * 65536 + z[17] * 16777216;
+      out.zSize = z[18];
+      var nm = ''; for (var i = 0; i < 5; i++) nm += String.fromCharCode(z[30 + i]); out.zName = nm;
+      out.zCdSig = [z[81], z[82], z[83], z[84]];
+      var e = z.length - 22; out.zEocd = [z[e], z[e + 1], z[e + 2], z[e + 3]]; out.zCount = z[e + 10];
+      var z2 = T.zipStore([{ name: 'a.txt', data: T.utf8('x') }, { name: 'a.txt', data: T.utf8('y') }]);
+      var nm2 = ''; for (var j = 0; j < 7; j++) nm2 += String.fromCharCode(z2[66 + j]); out.zDup = nm2;
+      return out;
+    })()
+    """
+    r = run(ic_page, ic_script)
+
+    check("image compressor helpers exported", r["hasApi"], True)
+    check("image compressor initial status", r["status"], "No images yet. Choose or drop files above.")
+    check("image compressor quality label default", r["qlabel"], "80")
+    check("image compressor quality label follows the slider", r["qlabel2"], "40")
+    check("image compressor mime jpeg", r["mimeJpg"], "image/jpeg")
+    check("image compressor mime webp from extension", r["mimeWebp"], "image/webp")
+    check("image compressor mime rejects text", r["mimeTxt"], "")
+    check("image compressor mime bmp alias", r["mimeBmp"], "image/bmp")
+    check("image compressor bytes B", r["fb1"], "512 B")
+    check("image compressor bytes small KB", r["fb2"], "1.5 KB")
+    check("image compressor bytes KB", r["fb3"], "337 KB")
+    check("image compressor bytes MB", r["fb4"], "4.2 MB")
+    check("image compressor output name webp", r["n1"], "IMG_0001.webp")
+    check("image compressor output name jpg", r["n2"], "shot.jpg")
+    check("image compressor output name original", r["n3"], "shot.png")
+    check("image compressor output name no extension", r["n4"], "noext.png")
+    check("image compressor fit width only", r["fit1"], [1920, 1440, True])
+    check("image compressor fit inside both limits", r["fit2"], [1440, 1080, True])
+    check("image compressor fit no limits", r["fit3"], [1000, 800, False])
+    check("image compressor fit never enlarges", r["fit4"], [500, 500, False])
+    check("image compressor fit height only", r["fit5"], [1500, 500, True])
+    check("image compressor savings 4.2MB to 400KB", r["s1"], 90)
+    check("image compressor savings negative when bigger", r["s2"], -50)
+    check("image compressor savings zero source", r["s3"], 0)
+    check("image compressor quality webp 80", r["q1"], 0.8)
+    check("image compressor quality ignored for png", r["q2"], "undefined")
+    check("image compressor quality clamped low", r["q3"], 0.1)
+    check("image compressor quality clamped high", r["q4"], 1)
+    check("image compressor validate accepted", r["vAcc"], 2)
+    check("image compressor validate rejected", r["vRej"], 3)
+    check("image compressor reject unsupported text file", r["vR0"], "not a JPG, PNG, WEBP, GIF or BMP")
+    check("image compressor reject empty", r["vR1"], "empty file")
+    check("image compressor reject over 25 MB", r["vR2"], "larger than 25 MB")
+    check("image compressor validate respects the 20-file limit", r["vLimit"], 1)
+    check("image compressor crc32 check value", r["crc"], 0xCBF43926)
+    check("image compressor utf8 korean length", r["uLen"], 6)
+    check("image compressor utf8 korean first byte", r["u0"], 237)
+    check("image compressor zip total length", r["zLen"], 205)
+    check("image compressor zip local header signature", r["zSig"], [80, 75, 3, 4])
+    check("image compressor zip version needed", r["zVer"], 20)
+    check("image compressor zip utf-8 flag", r["zFlag"], 0x0800)
+    check("image compressor zip crc field", r["zCrc"], r["helloCrc"])
+    check("image compressor zip stored size", r["zSize"], 5)
+    check("image compressor zip first name", r["zName"], "a.txt")
+    check("image compressor zip central signature", r["zCdSig"], [80, 75, 1, 2])
+    check("image compressor zip eocd signature", r["zEocd"], [80, 75, 5, 6])
+    check("image compressor zip entry count", r["zCount"], 2)
+    check("image compressor zip duplicate name renamed", r["zDup"], "a-2.txt")
 
     print()
     if failures:

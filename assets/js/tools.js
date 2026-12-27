@@ -4110,4 +4110,474 @@
       "pr-jb-price", "pr-jb-type-one", "pr-jb-type-two", "pr-jb-type-three",
       "pr-jb-age", "pr-jb-hold", "pr-jb-own-sole", "pr-jb-own-joint"], prRefresh);
   }
+  /* ---------- 20. Image compressor & converter (WEBP · JPG · PNG, browser-only) ---------- */
+  var ic = $("ic-app");
+  if (ic) {
+    var IC_MAX_FILES = 20;
+    var IC_MAX_BYTES = 25 * 1024 * 1024;
+    var IC_TYPES = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", bmp: "image/bmp" };
+    var IC_DOS_TIME = 0x6000; /* 12:00:00 — fixed so the ZIP is byte-for-byte reproducible */
+    var IC_DOS_DATE = 0x5D9C; /* 2026-12-28: ((2026-1980)<<9) | (12<<5) | 28 */
+
+    var icExtOf = function (name) {
+      var s = String(name || "");
+      var dot = s.lastIndexOf(".");
+      if (dot < 0 || dot === s.length - 1) return "";
+      return s.slice(dot + 1).toLowerCase();
+    };
+
+    var icAllowedMime = function (m) {
+      return m === "image/jpeg" || m === "image/png" || m === "image/webp" || m === "image/gif" || m === "image/bmp" || m === "image/x-ms-bmp";
+    };
+
+    var icMimeFor = function (name, type) {
+      var t = String(type || "").toLowerCase();
+      if (t && icAllowedMime(t)) return t === "image/x-ms-bmp" ? "image/bmp" : t;
+      return IC_TYPES[icExtOf(name)] || "";
+    };
+
+    var icFormatBytes = function (n) {
+      if (!isFinite(n) || n < 0) return "–";
+      if (n < 1024) return Math.round(n) + " B";
+      if (n < 1024 * 1024) return n < 10240 ? (n / 1024).toFixed(1) + " KB" : Math.round(n / 1024) + " KB";
+      return (n / 1024 / 1024).toFixed(1) + " MB";
+    };
+
+    var icOutExt = function (choice, srcExt) {
+      if (choice === "original") return srcExt || "png";
+      return choice === "jpeg" ? "jpg" : choice;
+    };
+
+    var icOutName = function (name, choice) {
+      var s = String(name || "image");
+      if (choice === "original") return s;
+      var dot = s.lastIndexOf(".");
+      var base = dot > 0 ? s.slice(0, dot) : s;
+      return base + "." + icOutExt(choice, icExtOf(s));
+    };
+
+    var icFit = function (w, h, maxW, maxH) {
+      var nw = w, nh = h;
+      if (maxW > 0 && nw > maxW) { nh = Math.max(1, Math.round(nh * maxW / nw)); nw = maxW; }
+      if (maxH > 0 && nh > maxH) { nw = Math.max(1, Math.round(nw * maxH / nh)); nh = maxH; }
+      nw = Math.max(1, Math.round(nw));
+      nh = Math.max(1, Math.round(nh));
+      return { w: nw, h: nh, scaled: nw !== w || nh !== h };
+    };
+
+    var icSavings = function (orig, out) {
+      if (!orig || orig <= 0) return 0;
+      return Math.round((1 - out / orig) * 100);
+    };
+
+    var icQuality = function (choice, q) {
+      if (choice !== "webp" && choice !== "jpeg") return undefined;
+      var v = parseInt(q, 10);
+      if (isNaN(v)) v = 80;
+      v = Math.max(10, Math.min(100, v));
+      return v / 100;
+    };
+
+    var icValidate = function (files, existing) {
+      var accepted = [], rejected = [], count = existing || 0;
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        if (!f) continue;
+        if (count >= IC_MAX_FILES) { rejected.push({ name: f.name, reason: "more than 20 files" }); continue; }
+        if (!icMimeFor(f.name, f.type)) { rejected.push({ name: f.name, reason: "not a JPG, PNG, WEBP, GIF or BMP" }); continue; }
+        if (!(f.size > 0)) { rejected.push({ name: f.name, reason: "empty file" }); continue; }
+        if (f.size > IC_MAX_BYTES) { rejected.push({ name: f.name, reason: "larger than 25 MB" }); continue; }
+        accepted.push(f);
+        count += 1;
+      }
+      return { accepted: accepted, rejected: rejected };
+    };
+
+    var icUtf8 = function (str) {
+      var s = String(str);
+      var out = [];
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charCodeAt(i);
+        if (c < 0x80) { out.push(c); }
+        else if (c < 0x800) { out.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F)); }
+        else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) {
+          var c2 = s.charCodeAt(i + 1);
+          if (c2 >= 0xDC00 && c2 <= 0xDFFF) {
+            i += 1;
+            var cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+            out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+          } else { out.push(0xEF, 0xBF, 0xBD); }
+        } else if (c >= 0xD800 && c <= 0xDFFF) { out.push(0xEF, 0xBF, 0xBD); }
+        else { out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F)); }
+      }
+      return new Uint8Array(out);
+    };
+
+    /* CRC-32 (IEEE 802.3 / ZIP), little-endian bytes in, unsigned int out. */
+    var icCrc32 = function (bytes) {
+      var crc = 0xFFFFFFFF;
+      for (var i = 0; i < bytes.length; i++) {
+        var c = (crc ^ bytes[i]) & 0xFF;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crc = (crc >>> 8) ^ c;
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    };
+
+    var icUniqueName = function (name, used) {
+      var candidate = name, dot, base, ext, n = 2;
+      while (used[candidate]) {
+        dot = name.lastIndexOf(".");
+        base = dot > 0 ? name.slice(0, dot) : name;
+        ext = dot > 0 ? name.slice(dot) : "";
+        candidate = base + "-" + n + ext;
+        n += 1;
+      }
+      used[candidate] = true;
+      return candidate;
+    };
+
+    /* Builds an uncompressed ZIP ("stored" entries, always valid) with UTF-8 names. */
+    var icZipStore = function (entries) {
+      var w16 = function (arr, off, v) { arr[off] = v & 255; arr[off + 1] = (v >>> 8) & 255; };
+      var w32 = function (arr, off, v) {
+        arr[off] = v & 255; arr[off + 1] = (v >>> 8) & 255;
+        arr[off + 2] = (v >>> 16) & 255; arr[off + 3] = (v >>> 24) & 255;
+      };
+      var put = function (arr, off, src) { for (var j = 0; j < src.length; j++) arr[off + j] = src[j]; };
+
+      var used = {};
+      var parts = [];
+      var central = [];
+      var offset = 0, cdSize = 0, i, j;
+      for (i = 0; i < entries.length; i++) {
+        var name = icUniqueName(String(entries[i].name || ("file-" + (i + 1))), used);
+        var nb = icUtf8(name);
+        var data = entries[i].data;
+        var crc = icCrc32(data);
+
+        var lh = new Uint8Array(30 + nb.length);
+        w32(lh, 0, 0x04034b50);            /* local file header signature */
+        w16(lh, 4, 20);                    /* version needed */
+        w16(lh, 6, 0x0800);                /* general purpose flag: UTF-8 name */
+        w16(lh, 8, 0);                     /* method: 0 = stored */
+        w16(lh, 10, IC_DOS_TIME);
+        w16(lh, 12, IC_DOS_DATE);
+        w32(lh, 14, crc);
+        w32(lh, 18, data.length);          /* compressed size */
+        w32(lh, 22, data.length);          /* uncompressed size */
+        w16(lh, 26, nb.length);
+        w16(lh, 28, 0);                    /* extra length */
+        put(lh, 30, nb);
+
+        var cen = new Uint8Array(46 + nb.length);
+        w32(cen, 0, 0x02014b50);           /* central directory signature */
+        w16(cen, 4, 20);                   /* version made by */
+        w16(cen, 6, 20);                   /* version needed */
+        w16(cen, 8, 0x0800);
+        w16(cen, 10, 0);
+        w16(cen, 12, IC_DOS_TIME);
+        w16(cen, 14, IC_DOS_DATE);
+        w32(cen, 16, crc);
+        w32(cen, 20, data.length);
+        w32(cen, 24, data.length);
+        w16(cen, 28, nb.length);
+        w16(cen, 30, 0);                   /* extra */
+        w16(cen, 32, 0);                   /* comment */
+        w16(cen, 34, 0);                   /* disk number */
+        w16(cen, 36, 0);                   /* internal attributes */
+        w32(cen, 38, 0);                   /* external attributes */
+        w32(cen, 42, offset);              /* offset of local header */
+        put(cen, 46, nb);
+
+        parts.push(lh);
+        parts.push(data);
+        central.push(cen);
+        offset += lh.length + data.length;
+        cdSize += cen.length;
+      }
+
+      var eocd = new Uint8Array(22);
+      w32(eocd, 0, 0x06054b50);            /* end of central directory */
+      w16(eocd, 4, 0);
+      w16(eocd, 6, 0);
+      w16(eocd, 8, entries.length);
+      w16(eocd, 10, entries.length);
+      w32(eocd, 12, cdSize);
+      w32(eocd, 16, offset);
+      w16(eocd, 20, 0);
+
+      var out = new Uint8Array(offset + cdSize + 22);
+      var p = 0;
+      for (j = 0; j < parts.length; j++) { out.set(parts[j], p); p += parts[j].length; }
+      for (j = 0; j < central.length; j++) { out.set(central[j], p); p += central[j].length; }
+      out.set(eocd, p);
+      return out;
+    };
+
+    /* Exported pure helpers (tests in tests/dom_test.py use window.ToolDeckIC). */
+    if (typeof window !== "undefined") {
+      window.ToolDeckIC = {
+        maxFiles: IC_MAX_FILES, maxBytes: IC_MAX_BYTES,
+        extOf: icExtOf, mimeFor: icMimeFor, formatBytes: icFormatBytes,
+        outExt: icOutExt, outName: icOutName, fit: icFit, savings: icSavings,
+        quality: icQuality, validate: icValidate, utf8: icUtf8, crc32: icCrc32, zipStore: icZipStore
+      };
+    }
+
+    /* ---- page wiring ---- */
+    var icFormatSel = $("ic-format");
+    var icQualityEl = $("ic-quality");
+    var icMaxWEl = $("ic-maxw");
+    var icMaxHEl = $("ic-maxh");
+    var icFilesEl = $("ic-files");
+    var icDropEl = $("ic-drop");
+    var icResultsEl = $("ic-results");
+    var icZipEl = $("ic-zip");
+    var icClearEl = $("ic-clear");
+    var icStore = [];
+    var icQueue = [];
+    var icBusy = false;
+    var icCount = 0;
+
+    var icOptions = function () {
+      return {
+        format: icFormatSel ? icFormatSel.value : "webp",
+        quality: icQualityEl ? parseInt(icQualityEl.value, 10) : 80,
+        maxW: icMaxWEl ? Math.max(0, parseInt(icMaxWEl.value, 10) || 0) : 0,
+        maxH: icMaxHEl ? Math.max(0, parseInt(icMaxHEl.value, 10) || 0) : 0
+      };
+    };
+
+    var icEsc = function (s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    };
+
+    var icUpdateSummary = function () {
+      var src = 0, out = 0;
+      for (var i = 0; i < icStore.length; i++) { src += icStore[i].srcSize; out += icStore[i].size; }
+      if (icStore.length) {
+        var pct = icSavings(src, out);
+        setText("ic-summary", icStore.length + " file" + (icStore.length === 1 ? "" : "s") + ": " +
+          icFormatBytes(src) + " → " + icFormatBytes(out) + " (" +
+          (pct >= 0 ? pct + "% smaller" : Math.abs(pct) + "% larger") + ")");
+      } else {
+        setText("ic-summary", "");
+      }
+      if (icZipEl) icZipEl.hidden = icStore.length === 0;
+    };
+
+    var icAddCard = function (item) {
+      if (!icResultsEl) return;
+      var url = URL.createObjectURL(item.blob);
+      var pct = icSavings(item.srcSize, item.size);
+      var diff = pct >= 0 ? "−" + pct + "%" : "+" + Math.abs(pct) + "%";
+      var card = document.createElement("article");
+      card.className = "ic-card";
+      card.innerHTML = '<img class="ic-thumb" alt="" src="' + url + '">' +
+        '<div class="ic-meta"><strong class="ic-name">' + icEsc(item.name) + "</strong>" +
+        '<span class="ic-sizes">' + icFormatBytes(item.srcSize) + " → " + icFormatBytes(item.size) + " (" + diff + ") · " + item.w + "×" + item.h + "</span>" +
+        (item.note ? '<span class="ic-note">' + icEsc(item.note) + "</span>" : "") + "</div>" +
+        '<a class="btn btn--ghost ic-dl" href="' + url + '" download="' + icEsc(item.name) + '">Download</a>';
+      icResultsEl.appendChild(card);
+      icStore.push(item);
+      icUpdateSummary();
+    };
+
+    var icAddErrorCard = function (file, message) {
+      if (!icResultsEl) return;
+      var card = document.createElement("article");
+      card.className = "ic-card";
+      card.innerHTML = '<div class="ic-meta"><strong class="ic-name">' + icEsc(file.name) + "</strong>" +
+        '<span class="ic-note">Skipped: ' + icEsc(message) + "</span></div>";
+      icResultsEl.appendChild(card);
+    };
+
+    var icLoadImg = function (file) {
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () { resolve({ src: img, w: img.naturalWidth, h: img.naturalHeight, revoke: url }); };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("could not be read as an image")); };
+        img.src = url;
+      });
+    };
+
+    var icLoad = function (file) {
+      if (typeof createImageBitmap === "function") {
+        var p;
+        try {
+          p = createImageBitmap(file, { imageOrientation: "from-image" });
+        } catch (e) {
+          return icLoadImg(file);
+        }
+        if (p && typeof p.then === "function") {
+          return p.then(function (bmp) {
+            return { src: bmp, w: bmp.width, h: bmp.height, revoke: null, close: function () { if (bmp.close) bmp.close(); } };
+          }, function () { return icLoadImg(file); });
+        }
+      }
+      return icLoadImg(file);
+    };
+
+    var icEncode = function (canvas, mime, q) {
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) {
+          if (!blob) { reject(new Error("the browser could not encode this image")); return; }
+          resolve(blob);
+        }, mime, q);
+      });
+    };
+
+    var icProcessOne = function (file) {
+      var o = icOptions();
+      var srcMime = icMimeFor(file.name, file.type) || "image/png";
+      var srcExt = icExtOf(file.name) || "png";
+      var copyOriginal = o.format === "original" && o.maxW === 0 && o.maxH === 0;
+      return icLoad(file).then(function (img) {
+        var fit = icFit(img.w, img.h, o.maxW, o.maxH);
+        var name = icOutName(file.name, o.format);
+        if (copyOriginal) {
+          var iw = img.w, ih = img.h;
+          if (img.close) img.close();
+          if (img.revoke) URL.revokeObjectURL(img.revoke);
+          return { name: name, blob: file, srcSize: file.size, size: file.size, w: iw, h: ih, note: "kept as is — no re-encode" };
+        }
+        var outMime = o.format === "original" ? srcMime : IC_TYPES[o.format];
+        if (o.format === "original" && (srcExt === "gif" || srcExt === "bmp")) outMime = "image/png";
+        var canvas = document.createElement("canvas");
+        canvas.width = fit.w;
+        canvas.height = fit.h;
+        var ctx = canvas.getContext("2d");
+        if (outMime === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, fit.w, fit.h); }
+        ctx.drawImage(img.src, 0, 0, fit.w, fit.h);
+        if (img.close) img.close();
+        if (img.revoke) URL.revokeObjectURL(img.revoke);
+        var qChoice = o.format === "original" ? (outMime === "image/png" ? "png" : "jpeg") : o.format;
+        var q = icQuality(qChoice, o.quality);
+        return icEncode(canvas, outMime, q).then(function (blob) {
+          return {
+            name: name, blob: blob, srcSize: file.size, size: blob.size, w: fit.w, h: fit.h,
+            note: fit.scaled ? "resized to " + fit.w + "×" + fit.h : ""
+          };
+        });
+      });
+    };
+
+    var icPump = function () {
+      if (icBusy || !icQueue.length) return;
+      icBusy = true;
+      var file = icQueue.shift();
+      icProcessOne(file).then(function (item) {
+        icAddCard(item);
+        icBusy = false;
+        icPump();
+      }, function (err) {
+        icAddErrorCard(file, err && err.message ? err.message : "processing failed");
+        icBusy = false;
+        icPump();
+      });
+    };
+
+    var icHandleFiles = function (list) {
+      if (!list || !list.length) return;
+      var incoming = [];
+      for (var i = 0; i < list.length; i++) incoming.push(list[i]);
+      var res = icValidate(incoming, icCount);
+      icCount += res.accepted.length;
+      for (var j = 0; j < res.accepted.length; j++) icQueue.push(res.accepted[j]);
+      var msg = "";
+      if (res.accepted.length) msg += res.accepted.length + " image" + (res.accepted.length === 1 ? "" : "s") + " queued.";
+      if (res.rejected.length) {
+        var names = [];
+        for (var k = 0; k < res.rejected.length; k++) names.push(res.rejected[k].name + " — " + res.rejected[k].reason);
+        msg += (msg ? " " : "") + "Skipped: " + names.join("; ");
+      }
+      setText("ic-status", msg || "Nothing to add.");
+      icPump();
+    };
+
+    if (icQualityEl) {
+      var icQualityLabel = function () { setText("ic-quality-val", String(icQualityEl.value)); };
+      icQualityEl.addEventListener("input", icQualityLabel);
+      icQualityEl.addEventListener("change", icQualityLabel);
+      icQualityLabel();
+    }
+
+    if (icFilesEl) {
+      icFilesEl.addEventListener("change", function () {
+        icHandleFiles(icFilesEl.files);
+        icFilesEl.value = "";
+      });
+    }
+
+    if (icDropEl) {
+      icDropEl.addEventListener("dragover", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        icDropEl.className = "ic-drop is-over";
+      });
+      icDropEl.addEventListener("dragleave", function () { icDropEl.className = "ic-drop"; });
+      icDropEl.addEventListener("drop", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        icDropEl.className = "ic-drop";
+        if (e && e.dataTransfer && e.dataTransfer.files) icHandleFiles(e.dataTransfer.files);
+      });
+    }
+
+    if (document.addEventListener) {
+      document.addEventListener("paste", function (e) {
+        if (!e || !e.clipboardData || !e.clipboardData.files || !e.clipboardData.files.length) return;
+        icHandleFiles(e.clipboardData.files);
+      });
+    }
+
+    if (icClearEl) {
+      icClearEl.addEventListener("click", function () {
+        icQueue.length = 0;
+        icStore.length = 0;
+        icCount = 0;
+        if (icResultsEl) icResultsEl.innerHTML = "";
+        setText("ic-status", "No images yet. Choose or drop files above.");
+        setText("ic-summary", "");
+        if (icZipEl) icZipEl.hidden = true;
+      });
+    }
+
+    if (icZipEl) {
+      icZipEl.addEventListener("click", function () {
+        if (!icStore.length) return;
+        var entries = [];
+        for (var i = 0; i < icStore.length; i++) entries.push({ name: icStore[i].name, data: null });
+        var fail = function () { setText("ic-status", "Could not read a file for the ZIP. Try downloading it on its own."); };
+        var finish = function () {
+          var bytes = icZipStore(entries);
+          var blob = new Blob([bytes], { type: "application/zip" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "tooldeck-images.zip";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        };
+        var readNext = function (idx) {
+          if (idx >= icStore.length) { finish(); return; }
+          var blob = icStore[idx].blob;
+          if (blob.arrayBuffer) {
+            blob.arrayBuffer().then(function (ab) {
+              entries[idx].data = new Uint8Array(ab);
+              readNext(idx + 1);
+            }, fail);
+          } else {
+            var fr = new FileReader();
+            fr.onload = function () { entries[idx].data = new Uint8Array(fr.result); readNext(idx + 1); };
+            fr.onerror = fail;
+            fr.readAsArrayBuffer(blob);
+          }
+        };
+        readNext(0);
+      });
+    }
+  }
 })();
