@@ -4379,6 +4379,12 @@
         '<span class="ic-sizes">' + icFormatBytes(item.srcSize) + " → " + icFormatBytes(item.size) + " (" + diff + ") · " + item.w + "×" + item.h + "</span>" +
         (item.note ? '<span class="ic-note">' + icEsc(item.note) + "</span>" : "") + "</div>" +
         '<a class="btn btn--ghost ic-dl" href="' + url + '" download="' + icEsc(item.name) + '">Download</a>';
+      if (pct < 0) {
+        var warn = document.createElement("span");
+        warn.className = "ic-note";
+        warn.textContent = "larger than the original — choose Keep the original format, or lower the quality";
+        card.querySelector(".ic-meta").appendChild(warn);
+      }
       icResultsEl.appendChild(card);
       icStore.push(item);
       icUpdateSummary();
@@ -4464,18 +4470,23 @@
       });
     };
 
+    var icRejectedNote = "";
     var icPump = function () {
       if (icBusy || !icQueue.length) return;
       icBusy = true;
       var file = icQueue.shift();
+      var next = function () {
+        icBusy = false;
+        if (icQueue.length) { icPump(); return; }
+        var done = icStore.length ? icStore.length + " image" + (icStore.length === 1 ? "" : "s") + " ready to download." : "";
+        setText("ic-status", (done + (done && icRejectedNote ? " " : "") + icRejectedNote).replace(/^$/, "Nothing to add."));
+      };
       icProcessOne(file).then(function (item) {
         icAddCard(item);
-        icBusy = false;
-        icPump();
+        next();
       }, function (err) {
         icAddErrorCard(file, err && err.message ? err.message : "processing failed");
-        icBusy = false;
-        icPump();
+        next();
       });
     };
 
@@ -4487,11 +4498,13 @@
       icCount += res.accepted.length;
       for (var j = 0; j < res.accepted.length; j++) icQueue.push(res.accepted[j]);
       var msg = "";
-      if (res.accepted.length) msg += res.accepted.length + " image" + (res.accepted.length === 1 ? "" : "s") + " queued.";
+      icRejectedNote = "";
+      if (res.accepted.length) msg += res.accepted.length + " image" + (res.accepted.length === 1 ? "" : "s") + " queued…";
       if (res.rejected.length) {
         var names = [];
         for (var k = 0; k < res.rejected.length; k++) names.push(res.rejected[k].name + " — " + res.rejected[k].reason);
-        msg += (msg ? " " : "") + "Skipped: " + names.join("; ");
+        icRejectedNote = "Skipped: " + names.join("; ");
+        msg += (msg ? " " : "") + icRejectedNote;
       }
       setText("ic-status", msg || "Nothing to add.");
       icPump();
@@ -4535,6 +4548,7 @@
       icClearEl.addEventListener("click", function () {
         icQueue.length = 0;
         icStore.length = 0;
+        icRejectedNote = "";
         icCount = 0;
         if (icResultsEl) icResultsEl.innerHTML = "";
         setText("ic-status", "No images yet. Choose or drop files above.");
