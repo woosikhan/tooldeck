@@ -2845,6 +2845,135 @@ def main():
     check("image compressor zip entry count", r["zCount"], 2)
     check("image compressor zip duplicate name renamed", r["zDup"], "a-2.txt")
 
+    # ---- 21. UTM link builder (pure helpers + page wiring) ----
+    ut_page = os.path.join(ROOT, "utm-link-builder", "index.html")
+    ut_script = r"""
+    (function () {
+      var T = window.ToolDeckUT;
+      var out = {};
+      out.hasApi = !!T;
+      out.initialOut = __get('ut-output');
+      out.initialErr = __get('ut-errors');
+      out.initialMeta = __get('ut-meta');
+      var b1 = T.build({ url: 'https://example.com/store/new-year', source: 'instagram', medium: 'social', campaign: '2027-new-year-sale', content: 'story-cta' });
+      out.b1 = [b1.ok, b1.url, b1.meta, b1.warnings.length, b1.params.join('|')];
+      var b2 = T.build({ url: 'https://example.com/sale?ref=partner&utm_source=old&utm_medium=social#top', source: 'newsletter', medium: 'email', campaign: '2027-new-year-sale' });
+      out.b2 = [b2.ok, b2.url, b2.meta];
+      var b3 = T.build({ url: 'example.com/page', source: 'q', medium: 'qr', campaign: 'c1' });
+      out.b3 = [b3.ok, b3.url, b3.warnings[0]];
+      var b4 = T.build({ url: '' });
+      out.b4 = [b4.ok, b4.error, b4.url];
+      var b5 = T.build({ url: 'https://not a url' });
+      out.b5 = [b5.ok, b5.error];
+      var b6 = T.build({ url: 'ftp://example.com/file' });
+      out.b6 = [b6.ok, b6.error];
+      var b7 = T.build({ url: 'https://example.com/x', source: 'Instagram Story', medium: 'Social', campaign: 'c1' });
+      out.b7 = [b7.url, b7.warnings.length, b7.warnings[0], b7.warnings[1], b7.warnings[2]];
+      var b8 = T.build({ url: 'https://example.com/x', source: 'a', medium: 'email', campaign: '' });
+      out.b8 = [b8.url, b8.warnings[0]];
+      var b9 = T.build({ url: 'https://example.com/x?utm_source=keep&utm_medium=email' });
+      out.b9 = [b9.url, b9.meta, b9.warnings[0]];
+      var b10 = T.build({ url: 'https://example.com/x', source: '\uB274\uC2A4\uB808\uD130', medium: 'email', campaign: 'c1' });
+      out.b10 = [b10.url, b10.warnings[0]];
+      out.b11 = T.build({ url: 'https://example.com/x', source: 'a', medium: 'email', campaign: 'c1', term: 'k', content: 'ct', id: '42' }).url;
+      var b12 = T.build({ url: 'https://example.com/x?utm_source_platform=sa360&utm_term=shoes', source: 'a', medium: 'email', campaign: 'c1' });
+      out.b12 = [b12.url, b12.meta];
+      var b13 = T.build({ url: 'https://example.com/x', source: 'a', medium: 'newsletter-ish', campaign: 'c1' });
+      out.b13 = b13.warnings[0];
+      out.enc = [T.enc('a b'), T.enc("!'()*"), T.enc('\uD55C\uAE00'), T.enc('a-b_c.d~')];
+      out.dec = T.dec('a%20b+c');
+      var bl = T.bulk('https://a.com/1\n\nhttps://b.com/2\nbad url here', { source: 'insta', medium: 'social', campaign: 'c1' });
+      out.bulkLen = bl.length;
+      out.bulk0 = [bl[0].ok, bl[0].url];
+      out.bulk1 = [bl[1].ok, bl[1].url];
+      out.bulk2 = [bl[2].ok, bl[2].error];
+      __set('ut-url', 'https://example.com/p');
+      out.o1 = __get('ut-output');
+      out.m1 = __get('ut-meta');
+      __set('ut-source', 'newsletter'); __set('ut-medium', 'email'); __set('ut-campaign', 'c1');
+      out.o2 = __get('ut-output');
+      out.w2 = __get('ut-warnings');
+      out.m2 = __get('ut-meta');
+      out.p2 = __get('ut-params');
+      __set('ut-source', 'Newsletter');
+      out.w3 = __get('ut-warnings');
+      __set('ut-url', 'javascript:alert(1)');
+      out.e4 = __get('ut-errors'); out.o4 = __get('ut-output');
+      __click(document.getElementById('ut-clear').i);
+      out.o5 = __get('ut-output'); out.e5 = __get('ut-errors'); out.m5 = __get('ut-meta');
+      out.clearedUrl = document.getElementById('ut-url').value;
+      __set('ut-source', 'insta'); __set('ut-medium', 'social'); __set('ut-campaign', 'c1');
+      out.bs0 = __get('ut-bulk-status');
+      __set('ut-bulk-in', 'https://a.com/1\nhttps://b.com/2');
+      __click(document.getElementById('ut-bulk-btn').i);
+      out.bs1 = __get('ut-bulk-status');
+      out.bh = document.getElementById('ut-bulk-out').innerHTML;
+      return JSON.stringify(out);
+    })()
+    """
+    r = json.loads(run(ut_page, ut_script))
+
+    check("utm helpers exported", r["hasApi"], True)
+    check("utm initial output", r["initialOut"], "–")
+    check("utm initial error", r["initialErr"], "Enter the page URL you want to track (for example https://example.com/page).")
+    check("utm initial meta", r["initialMeta"], "Nothing to build yet.")
+    check("utm build basic ok", r["b1"][0], True)
+    check("utm build basic url", r["b1"][1], "https://example.com/store/new-year?utm_source=instagram&utm_medium=social&utm_campaign=2027-new-year-sale&utm_content=story-cta")
+    check("utm build basic meta", r["b1"][2], "4 UTM parameters set")
+    check("utm build basic no warnings", r["b1"][3], 0)
+    check("utm build basic params", r["b1"][4], "utm_source = instagram|utm_medium = social|utm_campaign = 2027-new-year-sale|utm_content = story-cta")
+    check("utm build keeps ref, replaces old utm, keeps hash", r["b2"][1], "https://example.com/sale?ref=partner&utm_source=newsletter&utm_medium=email&utm_campaign=2027-new-year-sale#top")
+    check("utm build meta lists kept, replaced, hash", r["b2"][2], "3 UTM parameters set · 1 existing query parameter kept (ref) · 2 old UTM values replaced (utm_source, utm_medium) · the #top fragment stays at the end")
+    check("utm build adds https", r["b3"][1], "https://example.com/page?utm_source=q&utm_medium=qr&utm_campaign=c1")
+    check("utm build protocol warning", r["b3"][2], "No http:// or https:// at the start — https:// was added.")
+    check("utm build empty url fails", r["b4"][0], False)
+    check("utm build empty url error", r["b4"][1], "Enter the page URL you want to track (for example https://example.com/page).")
+    check("utm build empty url has no link", r["b4"][2], "")
+    check("utm build rejects spaces in host", r["b5"], [False, "That does not look like a web address — check for spaces or a missing domain."])
+    check("utm build rejects other schemes", r["b6"], [False, "Only http:// and https:// links can carry UTM parameters."])
+    check("utm build encodes space as %20", r["b7"][0], "https://example.com/x?utm_source=Instagram%20Story&utm_medium=Social&utm_campaign=c1")
+    check("utm build warns uppercase, space, uppercase", r["b7"][1], 3)
+    check("utm build uppercase warning", r["b7"][2], "utm_source has uppercase letters (\"Instagram Story\"). GA4 is case-sensitive — utm_source=google and utm_source=Google are two different values, so use lowercase.")
+    check("utm build space warning suggests hyphen", r["b7"][3], "utm_source contains a space (utm_source=Instagram Story → utm_source=Instagram%20Story). A hyphen reads better in reports: Instagram-Story.")
+    check("utm build medium uppercase warning", r["b7"][4], "utm_medium has uppercase letters (\"Social\"). GA4 is case-sensitive — utm_source=google and utm_source=Google are two different values, so use lowercase.")
+    check("utm build missing campaign url", r["b8"][0], "https://example.com/x?utm_source=a&utm_medium=email")
+    check("utm build missing campaign warning", r["b8"][1], "Set utm_campaign as well — Google's URL builder guidance is to set source, medium and campaign together.")
+    check("utm build no fields keeps existing link", r["b9"][0], "https://example.com/x?utm_source=keep&utm_medium=email")
+    check("utm build no fields meta", r["b9"][1], "2 existing UTM values kept from the link")
+    check("utm build no fields warning", r["b9"][2], "No UTM values filled in yet — this is the plain link.")
+    check("utm build percent-encodes Korean", r["b10"][0], "https://example.com/x?utm_source=%EB%89%B4%EC%8A%A4%EB%A0%88%ED%84%B0&utm_medium=email&utm_campaign=c1")
+    check("utm build non-English warning", r["b10"][1], "utm_source has non-English characters — they are percent-encoded in the link and stay that way in reports.")
+    check("utm build order source medium campaign term content id", r["b11"], "https://example.com/x?utm_source=a&utm_medium=email&utm_campaign=c1&utm_term=k&utm_content=ct&utm_id=42")
+    check("utm build keeps unknown utm_ params", r["b12"][0], "https://example.com/x?utm_source=a&utm_medium=email&utm_campaign=c1&utm_term=shoes&utm_source_platform=sa360")
+    check("utm build counts kept utm_ params", r["b12"][1], "3 UTM parameters set · 2 existing UTM values kept from the link")
+    check("utm build unknown medium warning", r["b13"], "utm_medium=\"newsletter-ish\" is not one of the common values (cpc, email, social, referral, display …). It still works, but GA4's default channel groups may not recognise the channel.")
+    check("utm enc space", r["enc"][0], "a%20b")
+    check("utm enc sub-delimiters", r["enc"][1], "%21%27%28%29%2A")
+    check("utm enc korean", r["enc"][2], "%ED%95%9C%EA%B8%80")
+    check("utm enc leaves unreserved", r["enc"][3], "a-b_c.d~")
+    check("utm dec plus and percent", r["dec"], "a b c")
+    check("utm bulk skips blank lines", r["bulkLen"], 3)
+    check("utm bulk first link", r["bulk0"], [True, "https://a.com/1?utm_source=insta&utm_medium=social&utm_campaign=c1"])
+    check("utm bulk second link", r["bulk1"], [True, "https://b.com/2?utm_source=insta&utm_medium=social&utm_campaign=c1"])
+    check("utm bulk bad line reported", r["bulk2"], [False, "That does not look like a web address — check for spaces or a missing domain."])
+    check("utm dom plain link before fields", r["o1"], "https://example.com/p")
+    check("utm dom plain link meta", r["m1"], "No UTM parameters yet — the plain link.")
+    check("utm dom link after fields", r["o2"], "https://example.com/p?utm_source=newsletter&utm_medium=email&utm_campaign=c1")
+    check("utm dom no warnings for clean values", r["w2"], "")
+    check("utm dom meta after fields", r["m2"], "3 UTM parameters set")
+    check("utm dom params line", r["p2"], "utm_source = newsletter · utm_medium = email · utm_campaign = c1")
+    check("utm dom warning shows in the page", r["w3"], "utm_source has uppercase letters (\"Newsletter\"). GA4 is case-sensitive — utm_source=google and utm_source=Google are two different values, so use lowercase.")
+    check("utm dom rejects javascript scheme", r["e4"], "Only http:// and https:// links can carry UTM parameters.")
+    check("utm dom shows dash for bad url", r["o4"], "–")
+    check("utm dom clear resets output", r["o5"], "–")
+    check("utm dom clear resets url field", r["clearedUrl"], "")
+    check("utm dom clear shows the initial error", r["e5"], "Enter the page URL you want to track (for example https://example.com/page).")
+    check("utm dom clear resets meta", r["m5"], "Nothing to build yet.")
+    check("utm dom bulk initial status", r["bs0"], "No page URLs yet — paste one URL per line.")
+    check("utm dom bulk status", r["bs1"], "2 links built.")
+    check("utm dom bulk renders links", "utm_source=insta&amp;utm_medium=social&amp;utm_campaign=c1" in r["bh"], True)
+    check("utm dom bulk renders one row per line", r["bh"].count("ut-bulk-row"), 2)
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

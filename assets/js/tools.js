@@ -4594,4 +4594,309 @@
       });
     }
   }
+
+  /* ---------- 21. UTM link builder (campaign URLs for Google Analytics 4, browser-only) ---------- */
+  var ut = $("ut-app");
+  if (ut) {
+    var UT_FIELDS = ["source", "medium", "campaign", "term", "content", "id"];
+    var UT_NAME = {
+      source: "utm_source", medium: "utm_medium", campaign: "utm_campaign",
+      term: "utm_term", content: "utm_content", id: "utm_id"
+    };
+    var UT_MEDIUM_WORDS = ["cpc", "ppc", "paidsearch", "paid_search", "email", "newsletter", "social", "paid_social", "referral", "display", "banner", "affiliate", "video", "qr", "sms", "push", "podcast", "print"];
+    var UT_HOST_RE = /^(localhost|(\d{1,3}\.){3}\d{1,3}|\[[0-9a-fA-F:]+\]|([a-zA-Z0-9\u00A1-\uFFFF-]+\.)+[a-zA-Z0-9\u00A1-\uFFFF-]{2,})$/;
+
+    var utTrim = function (v) { return String(v === undefined || v === null ? "" : v).replace(/^\s+|\s+$/g, ""); };
+
+    /* RFC 3986 encoding: encodeURIComponent plus the four characters it leaves bare. */
+    var utEnc = function (v) {
+      return encodeURIComponent(String(v)).replace(/[!'()*]/g, function (c) {
+        return "%" + c.charCodeAt(0).toString(16).toUpperCase();
+      });
+    };
+
+    var utDec = function (v) {
+      var s = String(v).replace(/\+/g, " ");
+      try { return decodeURIComponent(s); } catch (e) { return s; }
+    };
+
+    /* Splits a URL into its base, its non-UTM query parts, the UTM values it already
+     * carries, and the #fragment. Pure string work (no URL object) so dom_test.py can call it. */
+    var utParse = function (raw) {
+      var s = utTrim(raw);
+      if (!s) return { ok: false, error: "Enter the page URL you want to track (for example https://example.com/page)." };
+      var addedProtocol = false;
+      var scheme = s.match(/^([a-zA-Z][a-zA-Z0-9+.\-]*):\/\//);
+      if (!scheme) {
+        if (/^[a-zA-Z][a-zA-Z0-9+.\-]*:(?!\d)/.test(s)) {
+          return { ok: false, error: "Only http:// and https:// links can carry UTM parameters." };
+        }
+        s = "https://" + s;
+        addedProtocol = true;
+      } else if (!/^https?$/i.test(scheme[1])) {
+        return { ok: false, error: "Only http:// and https:// links can carry UTM parameters." };
+      }
+
+      var hash = "";
+      var hAt = s.indexOf("#");
+      if (hAt >= 0) { hash = s.slice(hAt); s = s.slice(0, hAt); }
+      var query = "";
+      var qAt = s.indexOf("?");
+      if (qAt >= 0) { query = s.slice(qAt + 1); s = s.slice(0, qAt); }
+
+      if (/\s/.test(s)) return { ok: false, error: "That does not look like a web address — check for spaces or a missing domain." };
+      var m = s.match(/^https?:\/\/([^\/?#]+)(\/.*)?$/i);
+      if (!m) return { ok: false, error: "That does not look like a web address — check for spaces or a missing domain." };
+      var hostname = m[1].replace(/:\d+$/, "");
+      if (!UT_HOST_RE.test(hostname)) {
+        return { ok: false, error: "That does not look like a web address — check for spaces or a missing domain." };
+      }
+      var base = s;
+
+      var kept = [];      /* non-UTM query parts, kept verbatim */
+      var utmList = [];   /* UTM parts already in the link, in order */
+      var utmMap = {};    /* utm name -> raw value */
+      if (query) {
+        var parts = query.split("&");
+        for (var i = 0; i < parts.length; i++) {
+          var part = parts[i];
+          if (!part) continue;
+          var eq = part.indexOf("=");
+          var key = eq >= 0 ? part.slice(0, eq) : part;
+          var kd = utDec(key).toLowerCase();
+          if (kd.indexOf("utm_") === 0) {
+            if (utmMap[kd] === undefined) {
+              utmMap[kd] = eq >= 0 ? part.slice(eq + 1) : "";
+              utmList.push({ name: kd, part: part });
+            }
+          } else {
+            kept.push(part);
+          }
+        }
+      }
+      return { ok: true, error: "", base: base, kept: kept, utmList: utmList, utmMap: utmMap, hash: hash, addedProtocol: addedProtocol };
+    };
+
+    /* Builds the campaign link from { url, source, medium, campaign, term, content, id }. */
+    var utBuild = function (o) {
+      o = o || {};
+      var p = utParse(o.url);
+      if (!p.ok) {
+        return { ok: false, url: "", error: p.error, errors: [p.error], warnings: [], meta: "", params: [], filled: 0 };
+      }
+      var warnings = [], params = [], replaced = [], i;
+      var vals = {};
+      for (i = 0; i < UT_FIELDS.length; i++) vals[UT_FIELDS[i]] = utTrim(o[UT_FIELDS[i]]);
+      if (p.addedProtocol) warnings.push("No http:// or https:// at the start — https:// was added.");
+
+      var filled = 0;
+      for (i = 0; i < UT_FIELDS.length; i++) {
+        var f = UT_FIELDS[i], v = vals[f], nm = UT_NAME[f];
+        if (!v) continue;
+        filled += 1;
+        if (/[A-Z]/.test(v)) {
+          warnings.push(nm + " has uppercase letters (\"" + v + "\"). GA4 is case-sensitive — utm_source=google and utm_source=Google are two different values, so use lowercase.");
+        }
+        if (/\s/.test(v)) {
+          warnings.push(nm + " contains a space (" + nm + "=" + v + " → " + nm + "=" + utEnc(v) + "). A hyphen reads better in reports: " + v.replace(/\s+/g, "-") + ".");
+        }
+        if (/[^\x20-\x7E]/.test(v)) {
+          warnings.push(nm + " has non-English characters — they are percent-encoded in the link and stay that way in reports.");
+        }
+        params.push(nm + " = " + v);
+      }
+
+      if (filled === 0) {
+        warnings.push("No UTM values filled in yet — this is the plain link.");
+      } else {
+        if (!vals.source || !vals.medium) warnings.push("Set utm_source and utm_medium: GA4 uses them to attribute the visit. Missing ones show as (not set).");
+        if (!vals.campaign) warnings.push("Set utm_campaign as well — Google's URL builder guidance is to set source, medium and campaign together.");
+      }
+      if (vals.medium && UT_MEDIUM_WORDS.indexOf(vals.medium.toLowerCase()) === -1) {
+        warnings.push("utm_medium=\"" + vals.medium + "\" is not one of the common values (cpc, email, social, referral, display …). It still works, but GA4's default channel groups may not recognise the channel.");
+      }
+
+      var out = [];
+      for (i = 0; i < p.kept.length; i++) out.push(p.kept[i]);
+
+      var used = {}, keptUtm = 0;
+      for (i = 0; i < UT_FIELDS.length; i++) {
+        var key = UT_FIELDS[i], name = UT_NAME[key], val = vals[key];
+        if (val) {
+          out.push(name + "=" + utEnc(val));
+          used[name] = true;
+          if (p.utmMap[name] !== undefined) replaced.push(name);
+        } else if (p.utmMap[name] !== undefined) {
+          out.push(name + "=" + p.utmMap[name]);
+          used[name] = true;
+          keptUtm += 1;
+        }
+      }
+      for (i = 0; i < p.utmList.length; i++) {
+        if (!used[p.utmList[i].name]) { out.push(p.utmList[i].part); keptUtm += 1; }
+      }
+
+      var url = p.base + (out.length ? "?" + out.join("&") : "") + p.hash;
+
+      var metaParts = [];
+      if (filled) metaParts.push(filled + " UTM parameter" + (filled === 1 ? "" : "s") + " set");
+      if (p.kept.length) {
+        var kk = [];
+        for (i = 0; i < p.kept.length && i < 4; i++) {
+          var pe = p.kept[i].indexOf("=");
+          kk.push(pe >= 0 ? p.kept[i].slice(0, pe) : p.kept[i]);
+        }
+        metaParts.push(p.kept.length + " existing query parameter" + (p.kept.length === 1 ? "" : "s") + " kept (" + kk.join(", ") + (p.kept.length > 4 ? ", …" : "") + ")");
+      }
+      if (replaced.length) {
+        metaParts.push(replaced.length + " old UTM value" + (replaced.length === 1 ? "" : "s") + " replaced (" + replaced.join(", ") + ")");
+      }
+      if (keptUtm) metaParts.push(keptUtm + " existing UTM value" + (keptUtm === 1 ? "" : "s") + " kept from the link");
+      if (p.hash) metaParts.push("the " + p.hash + " fragment stays at the end");
+      var meta = metaParts.length ? metaParts.join(" · ") : "No UTM parameters yet — the plain link.";
+
+      return { ok: true, url: url, error: "", errors: [], warnings: warnings, meta: meta, params: params, filled: filled };
+    };
+
+    /* One page URL per line -> one built link per line. */
+    var utBulk = function (text, o) {
+      o = o || {};
+      var lines = String(text === undefined || text === null ? "" : text).split(/\r?\n/);
+      var res = [];
+      for (var i = 0; i < lines.length; i++) {
+        var line = utTrim(lines[i]);
+        if (!line) continue;
+        var b = utBuild({ url: line, source: o.source, medium: o.medium, campaign: o.campaign, term: o.term, content: o.content, id: o.id });
+        res.push({ line: line, ok: b.ok, url: b.ok ? b.url : "", error: b.ok ? "" : b.error });
+      }
+      return res;
+    };
+
+    /* Exported pure helpers (tests in tests/dom_test.py use window.ToolDeckUT). */
+    if (typeof window !== "undefined") {
+      window.ToolDeckUT = { fields: UT_FIELDS, name: UT_NAME, enc: utEnc, dec: utDec, parse: utParse, build: utBuild, bulk: utBulk };
+    }
+
+    /* ---- page wiring ---- */
+    var UT_INPUTS = ["ut-url", "ut-source", "ut-medium", "ut-campaign", "ut-term", "ut-content", "ut-id"];
+    var UT_KEYS = { url: "ut-url", source: "ut-source", medium: "ut-medium", campaign: "ut-campaign", term: "ut-term", content: "ut-content", id: "ut-id" };
+    var utLastBulk = [];
+
+    var utRead = function () {
+      var o = {};
+      for (var k in UT_KEYS) {
+        var el = $(UT_KEYS[k]);
+        o[k] = el ? String(el.value || "") : "";
+      }
+      return o;
+    };
+
+    var utEsc = function (s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    };
+
+    var utRender = function () {
+      var r = utBuild(utRead());
+      var outEl = $("ut-output");
+      if (outEl) outEl.textContent = r.ok ? r.url : "–";
+      setText("ut-errors", r.ok ? "" : r.error);
+      setText("ut-warnings", r.ok ? r.warnings.join(" ") : "");
+      setText("ut-meta", r.ok ? r.meta : "Nothing to build yet.");
+      setText("ut-params", r.ok ? r.params.join(" · ") : "");
+      var copyBtn = $("ut-copy");
+      if (copyBtn) copyBtn.disabled = !r.ok;
+    };
+
+    var utCopyFallback = function (text, done) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand && document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok && done) done();
+      } catch (e) { /* nothing else to try */ }
+    };
+
+    var utCopy = function (text, btn, doneText) {
+      if (!text || text === "–") return;
+      var done = function () {
+        if (!btn) return;
+        var old = btn.textContent;
+        btn.textContent = doneText || "Copied!";
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      };
+      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { utCopyFallback(text, done); });
+      } else {
+        utCopyFallback(text, done);
+      }
+    };
+
+    var utRenderBulk = function () {
+      var o = utRead();
+      var textEl = $("ut-bulk-in");
+      var list = utBulk(textEl ? textEl.value : "", o);
+      utLastBulk = list;
+      var okCount = 0, bad = 0, html = "";
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].ok) {
+          okCount += 1;
+          html += '<div class="ut-bulk-row"><span class="ut-bulk-url">' + utEsc(list[i].url) + "</span></div>";
+        } else {
+          bad += 1;
+          html += '<div class="ut-bulk-row"><span class="ut-bulk-bad">' + utEsc(list[i].line) + " — " + utEsc(list[i].error) + "</span></div>";
+        }
+      }
+      var out = $("ut-bulk-out");
+      if (out) out.innerHTML = html;
+      setText("ut-bulk-status", list.length
+        ? okCount + " link" + (okCount === 1 ? "" : "s") + " built" + (bad ? " · " + bad + " skipped" : "") + "."
+        : "No page URLs yet — paste one URL per line.");
+    };
+
+    for (var ui = 0; ui < UT_INPUTS.length; ui++) {
+      var utEl = $(UT_INPUTS[ui]);
+      if (utEl) { utEl.addEventListener("input", utRender); utEl.addEventListener("change", utRender); }
+    }
+
+    var utClearBtn = $("ut-clear");
+    if (utClearBtn) {
+      utClearBtn.addEventListener("click", function () {
+        for (var i = 0; i < UT_INPUTS.length; i++) {
+          var e2 = $(UT_INPUTS[i]);
+          if (e2) e2.value = "";
+        }
+        utRender();
+      });
+    }
+
+    var utCopyBtn = $("ut-copy");
+    if (utCopyBtn) {
+      utCopyBtn.addEventListener("click", function () {
+        var outEl = $("ut-output");
+        utCopy(outEl ? outEl.textContent : "", utCopyBtn, "Copied!");
+      });
+    }
+
+    var utBulkBtn = $("ut-bulk-btn");
+    if (utBulkBtn) utBulkBtn.addEventListener("click", utRenderBulk);
+
+    var utBulkIn = $("ut-bulk-in");
+    if (utBulkIn) utBulkIn.addEventListener("change", utRenderBulk);
+
+    var utBulkCopyBtn = $("ut-bulk-copy");
+    if (utBulkCopyBtn) {
+      utBulkCopyBtn.addEventListener("click", function () {
+        var urls = [];
+        for (var i = 0; i < utLastBulk.length; i++) if (utLastBulk[i].ok) urls.push(utLastBulk[i].url);
+        if (urls.length) utCopy(urls.join("\n"), utBulkCopyBtn, "Copied!");
+      });
+    }
+
+    utRender();
+  }
 })();

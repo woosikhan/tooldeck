@@ -381,6 +381,27 @@ body.ads-preview .ad-slot__box::after { content: "AdSense unit (" attr(data-plac
 .ic-dl { flex: 0 0 auto; }
 .ic-summary { margin: 6px 0 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+/* UTM link builder */
+.ut-sub { margin: 6px 0 14px; font-size: 1.02rem; }
+.ut-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 20px; }
+.ut-out {
+  font-family: var(--mono); font-size: .95rem; line-height: 1.5; word-break: break-all;
+  background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 12px 14px; margin: 6px 0 0; min-height: 1.5em;
+}
+.ut-msg { font-size: .86rem; line-height: 1.55; margin: 12px 0 0; }
+.ut-msg:empty { display: none; }
+.ut-msg--error { color: var(--warn); font-weight: 600; }
+.ut-msg--warn { color: var(--warn); }
+.ut-params { font-size: .86rem; color: var(--ink-soft); margin: 10px 0 0; word-break: break-word; }
+.ut-params:empty { display: none; }
+.ut-bulk { margin: 28px 0 8px; }
+.ut-bulk h2 { margin-top: 0; }
+.ut-bulk-list { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 0; }
+.ut-bulk-row { font-size: .86rem; word-break: break-all; background: var(--bg-soft); border-radius: var(--radius-sm); padding: 8px 10px; }
+.ut-bulk-url { font-family: var(--mono); }
+.ut-bulk-bad { color: var(--warn); }
+
 @media print {
   .site-header, .site-footer, .ad-slot, .btn-row { display: none; }
 }

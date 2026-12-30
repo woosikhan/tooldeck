@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTM Link Builder — Campaign URL Builder for Google Analytics 4 (UTM 생성기)</title>
+<meta name="description" content="Build a UTM campaign link in your browser: enter the page URL and utm_source, utm_medium, utm_campaign (plus term, content, id) and get a clean, correctly encoded link with warnings for uppercase letters and spaces. Bulk links, copy button, nothing uploaded.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/utm-link-builder/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="UTM link builder — campaign URLs for Google Analytics 4">
+<meta property="og:description" content="Paste a page URL, add utm_source, utm_medium and utm_campaign, and get a clean campaign link with a warning for uppercase letters, spaces or a missing campaign. Bulk mode and copy button. Runs in your browser.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/utm-link-builder/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="UTM link builder (UTM 생성기) — campaign URLs for GA4">
+<meta name="twitter:description" content="Build UTM links in the browser: source, medium, campaign, term, content, id, bulk mode, copy button, warnings for the mistakes GA4 punishes.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261230a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "UTM Link Builder",
+  "url": "https://woosikhan.github.io/tooldeck/utm-link-builder/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Build a UTM campaign URL for Google Analytics 4 from a page URL and the six utm_ parameters (source, medium, campaign, term, content, id). Keeps existing query parameters, replaces old utm_ values, warns about uppercase letters, spaces and missing values, builds links in bulk and copies the result. Runs entirely in the browser.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is my link sent to a server?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. The URL is assembled by JavaScript in this tab. Nothing is uploaded, stored or logged, and the page works offline once loaded." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between utm_source and utm_medium?",
+      "acceptedAnswer": { "@type": "Answer", "text": "utm_source is where the click comes from — the platform or sender, such as newsletter or instagram. utm_medium is what kind of traffic it is — the method, such as email, social or cpc. Google's URL builder guidance says to always set utm_source, utm_medium and utm_campaign together." }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does GA4 show instagram and Instagram as two different sources?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Because UTM values are case-sensitive. Google's documentation gives the example utm_source=google versus utm_source=Google. Pick lowercase for every value and keep it the same on every link; this page warns when a value contains an uppercase letter." }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if the page URL already has a question mark or other parameters?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The existing parameters stay in front and the utm_ parameters are added after them with an ampersand. If the URL already carries a utm_ value for a field you filled in, the old value is replaced instead of being added a second time." }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I put UTM parameters on Google Ads links?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Not necessary. Google Ads adds its own click ID automatically when auto-tagging is on, and Google's documentation says that when manual tagging and auto-tagging are used together, Google Analytics uses the auto-tagged values for source and medium. Use UTM links for channels Google does not auto-tag: newsletters, social posts, QR codes, messenger shares and partner sites." }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use UTM links on links inside my own site?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Don't. GA4 does not start a new session when it meets a new campaign in the middle of a session, but the new campaign values are attached to the events that follow, so the report mixes two campaigns. Use UTMs only on links that bring visitors in from outside." }
+    },
+    {
+      "@type": "Question",
+      "name": "Can a UTM value contain Korean or other non-English characters?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, but they are percent-encoded in the link (for example a value written in Korean becomes a run of %EC… codes) and stay encoded in reports. Lowercase English letters, digits and hyphens are easier to group and filter." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do UTM parameters hurt SEO or change the page?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. The parameters do not change the page; the visitor lands on the same URL. The page's own canonical tag still names the clean address, so search engines see the same page." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">UTM link builder</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>UTM link builder — campaign links for Google Analytics 4</h1>
+      <p class="lead">A UTM link tells Google Analytics where a click came from. Paste the page URL, fill in <strong>utm_source</strong>, <strong>utm_medium</strong> and <strong>utm_campaign</strong> — plus utm_term, utm_content or utm_id when you need them — and this page builds the campaign link: correctly encoded, your existing query parameters kept, an old utm_ value replaced instead of duplicated, and a warning beside the mistakes that quietly split a report (uppercase letters, spaces, a missing campaign). It all runs in this tab — <strong>nothing is sent to a server</strong>. <span lang="ko">UTM 링크 만들기 · UTM 생성기 · 캠페인 추적 링크</span>.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="ut-app" class="tool" aria-label="UTM link builder">
+      <div class="panel">
+        <div class="field">
+          <label for="ut-url">Page URL — the link you are going to share</label>
+          <input type="url" id="ut-url" value="" placeholder="https://example.com/page" autocomplete="off" spellcheck="false" inputmode="url">
+          <span class="hint">The full address of the page, with https://. Existing query parameters are kept; a utm_ value already in the link is replaced, not duplicated.</span>
+        </div>
+
+        <h2 class="ut-sub">Campaign parameters</h2>
+
+        <div class="ut-options">
+          <div class="field">
+            <label for="ut-source">utm_source — where the click comes from</label>
+            <input type="text" id="ut-source" list="ut-source-list" value="" placeholder="newsletter" autocomplete="off" spellcheck="false">
+            <datalist id="ut-source-list">
+              <option value="newsletter"></option>
+              <option value="instagram"></option>
+              <option value="facebook"></option>
+              <option value="threads"></option>
+              <option value="x"></option>
+              <option value="tiktok"></option>
+              <option value="youtube"></option>
+              <option value="naver"></option>
+              <option value="kakao"></option>
+              <option value="google"></option>
+              <option value="bing"></option>
+              <option value="blog"></option>
+              <option value="partner"></option>
+            </datalist>
+            <span class="hint">The platform or sender: newsletter, instagram, kakao, google …</span>
+          </div>
+
+          <div class="field">
+            <label for="ut-medium">utm_medium — what kind of traffic it is</label>
+            <input type="text" id="ut-medium" list="ut-medium-list" value="" placeholder="email" autocomplete="off" spellcheck="false">
+            <datalist id="ut-medium-list">
+              <option value="email"></option>
+              <option value="social"></option>
+              <option value="paid_social"></option>
+              <option value="cpc"></option>
+              <option value="ppc"></option>
+              <option value="referral"></option>
+              <option value="display"></option>
+              <option value="affiliate"></option>
+              <option value="video"></option>
+              <option value="qr"></option>
+              <option value="sms"></option>
+            </datalist>
+            <span class="hint">The method: email, social, cpc, referral, display …</span>
+          </div>
+
+          <div class="field">
+            <label for="ut-campaign">utm_campaign — which campaign it belongs to</label>
+            <input type="text" id="ut-campaign" value="" placeholder="2027-new-year-sale" autocomplete="off" spellcheck="false">
+            <span class="hint">One name for the whole campaign, e.g. 2027-new-year-sale</span>
+          </div>
+
+          <div class="field">
+            <label for="ut-term">utm_term — paid keyword (optional)</label>
+            <input type="text" id="ut-term" value="" placeholder="running-shoes" autocomplete="off" spellcheck="false">
+            <span class="hint">The keyword of a paid search ad. Leave empty for everything else.</span>
+          </div>
+
+          <div class="field">
+            <label for="ut-content">utm_content — which link or creative (optional)</label>
+            <input type="text" id="ut-content" value="" placeholder="story-cta" autocomplete="off" spellcheck="false">
+            <span class="hint">Tells apart two links in the same piece: story-cta, header-button, text-link …</span>
+          </div>
+
+          <div class="field">
+            <label for="ut-id">utm_id — campaign ID (optional, GA4)</label>
+            <input type="text" id="ut-id" value="" placeholder="12345" autocomplete="off" spellcheck="false">
+            <span class="hint">The same ID you use when you import campaign cost data.</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--ghost" id="ut-clear">Clear all fields</button>
+        </div>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <div class="result-main">
+          <span class="label">Campaign link</span>
+          <p class="ut-out" id="ut-output">–</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="ut-copy">Copy link</button>
+        </div>
+        <p class="ut-msg ut-msg--error" id="ut-errors"></p>
+        <p class="ut-msg ut-msg--warn" id="ut-warnings"></p>
+        <p class="ut-params" id="ut-params"></p>
+        <div class="note" id="ut-meta">Fill in the page URL and the campaign fields to build a link.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="panel ut-bulk" aria-label="Bulk UTM link builder">
+      <h2>Bulk: the same campaign on many links</h2>
+      <p class="hint">One page URL per line. Every line gets the same six campaign values from above — useful when a single campaign points at several pages (a sale page, a blog post, a product page).</p>
+      <div class="field">
+        <label for="ut-bulk-in">Page URLs, one per line</label>
+        <textarea id="ut-bulk-in" spellcheck="false" placeholder="https://example.com/sale&#10;https://example.com/blog/new-year"></textarea>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="ut-bulk-btn">Build all links</button>
+        <button type="button" class="btn btn--ghost" id="ut-bulk-copy">Copy all</button>
+      </div>
+      <div class="ut-bulk-list" id="ut-bulk-out"></div>
+      <div class="note" id="ut-bulk-status">No page URLs yet — paste one URL per line.</div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>What a UTM link is</h2>
+    <p>A UTM link is just an ordinary web address with a short query string added to the end. When someone clicks it, Google Analytics 4 reads the values and files the visit under a source, a medium and a campaign in its traffic-acquisition reports. Nothing changes on the page itself — the visitor lands on the same URL.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Plain link</th><th>Campaign link</th></tr></thead>
+        <tbody>
+          <tr><td><code>https://example.com/new-year</code></td><td><code>https://example.com/new-year?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=2027-new-year-sale</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The link stays plain text until the visitor opens it; GA4 stores the six values below with the session and (for the first visit) with the user. Google's own URL builder page lists the parameters GA4 recognises; the six this page builds are the ones that appear in standard reports.</p>
+
+    <h2>The six parameters, one by one</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parameter</th><th>What it answers</th><th>Example value</th><th>When to set it</th></tr></thead>
+        <tbody>
+          <tr><td><code>utm_source</code></td><td>Where the click comes from — the platform or the sender</td><td><code>newsletter</code>, <code>instagram</code>, <code>kakao</code></td><td>Always</td></tr>
+          <tr><td><code>utm_medium</code></td><td>What kind of traffic it is — the method</td><td><code>email</code>, <code>social</code>, <code>cpc</code>, <code>referral</code></td><td>Always</td></tr>
+          <tr><td><code>utm_campaign</code></td><td>Which campaign or promotion it belongs to</td><td><code>2027-new-year-sale</code></td><td>Always</td></tr>
+          <tr><td><code>utm_term</code></td><td>The paid keyword that triggered the ad</td><td><code>running-shoes</code></td><td>Paid search only</td></tr>
+          <tr><td><code>utm_content</code></td><td>Which link or creative was clicked</td><td><code>story-cta</code>, <code>header-button</code></td><td>Optional — A/B tests and several links in one email</td></tr>
+          <tr><td><code>utm_id</code></td><td>A campaign ID to tie imported cost data to the link</td><td><code>12345</code></td><td>Optional — GA4, when you import campaign data</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>GA4 also reads <code>utm_source_platform</code>, <code>utm_creative_format</code> and <code>utm_marketing_tactic</code>. Google's URL builder documentation notes that the last two are not currently reported in Google Analytics properties, so this builder leaves them out and keeps the link readable. If a link you paste already carries one of them, it is left exactly as it was.</p>
+
+    <h2>Three rules Google states — and how this page keeps them</h2>
+    <ul>
+      <li><strong>Set source, medium and campaign together.</strong> Google's URL builder page: “When you add parameters to a URL, you should always use <code>utm_source</code>, <code>utm_medium</code>, and <code>utm_campaign</code>.” The builder warns when one of the three is blank while the others are filled.</li>
+      <li><strong>Values are case-sensitive.</strong> The same page: “Parameter values are case sensitive, e.g. <code>utm_source=google</code> is different from <code>utm_source=Google</code>.” One capital letter creates a second row in every report. The builder warns whenever a value contains an uppercase letter.</li>
+      <li><strong>A missing parameter shows as “(not set)”.</strong> Google's guidance is that leaving values out puts “(not set)” in the reports, so fill in every field that applies to the link.</li>
+    </ul>
+    <p>One more detail from the same documentation: GA4 omits the query string in its “Landing page + query string” and “Page path + query string” dimensions and keeps it in “Page location” instead — so the UTM values live in the source, medium, campaign and Page location dimensions, not in the page path.</p>
+
+    <h2>Naming conventions that still make sense in a year</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Field</th><th>Rule</th><th>Good</th><th>Avoid</th></tr></thead>
+        <tbody>
+          <tr><td>utm_source</td><td>One lowercase name per platform</td><td><code>instagram</code>, <code>newsletter</code>, <code>kakao</code></td><td><code>Instagram</code>, <code>IG Story</code>, <code>insta</code></td></tr>
+          <tr><td>utm_medium</td><td>One of the common channel words</td><td><code>email</code>, <code>social</code>, <code>cpc</code>, <code>referral</code></td><td><code>Mail</code>, <code>twitter</code>, <code>banner-ad</code></td></tr>
+          <tr><td>utm_campaign</td><td>One name for the whole campaign</td><td><code>2027-new-year-sale</code></td><td><code>newyear</code> and <code>NY Sale</code> for the same thing</td></tr>
+          <tr><td>utm_term</td><td>The keyword as written, lowercase</td><td><code>running-shoes</code></td><td><code>Running Shoes</code>, <code>running_shoes</code></td></tr>
+          <tr><td>utm_content</td><td>What makes this link different</td><td><code>story-cta</code>, <code>email-header</code></td><td><code>variant 2</code>, <code>link2</code></td></tr>
+          <tr><td>utm_id</td><td>The ID you already use in your data import</td><td><code>12345</code></td><td>a second, different ID</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Pick one separator (a hyphen or an underscore) and one date style (2027-01 or 202701) and never mix them; a report is only as tidy as its slowest link. Lowercase everywhere is the simplest rule that works.</p>
+
+    <h2>Common utm_medium values</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>utm_medium</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td><code>cpc</code>, <code>ppc</code>, <code>paidsearch</code></td><td>Paid search clicks (Google gives <code>cpc</code> as its example)</td></tr>
+          <tr><td><code>email</code>, <code>newsletter</code></td><td>Newsletters and email campaigns</td></tr>
+          <tr><td><code>social</code>, <code>paid_social</code></td><td>Organic social posts and paid social ads</td></tr>
+          <tr><td><code>referral</code></td><td>Links on other sites: blog posts, partner pages, directories</td></tr>
+          <tr><td><code>display</code>, <code>banner</code></td><td>Display and banner advertising</td></tr>
+          <tr><td><code>affiliate</code>, <code>video</code>, <code>podcast</code></td><td>Affiliate links, video descriptions, podcast show notes</td></tr>
+          <tr><td><code>qr</code>, <code>sms</code>, <code>push</code></td><td>QR codes on print, text messages, push notifications</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>GA4's default channel groups look at the source and the medium together — <code>google</code> + <code>cpc</code> is read as Paid Search, <code>instagram</code> + <code>social</code> as social traffic — so keeping to conventional medium words is what makes a new link land in the right channel.</p>
+
+    <h2>Where a UTM link should — and should not — go</h2>
+    <ul>
+      <li><strong>Use it</strong> on links you place outside your site: newsletters, social posts and bios, comment links, guest posts, partner pages, QR codes on a flyer or a menu, messenger shares (KakaoTalk, WhatsApp), and ads on platforms Google does not auto-tag.</li>
+      <li><strong>Don't</strong> decorate links inside your own site. GA4 does not start a new session when it meets a new campaign mid-session — the new values attach to the events that follow — so an internal UTM link mixes one campaign's events with another's session instead of giving you a clean “internal click” report.</li>
+      <li><strong>Don't</strong> add UTMs to Google Ads destination URLs. Google Ads adds its own click ID when auto-tagging is on, and Google's documentation says that when manual tagging and auto-tagging are used together, Google Analytics uses the auto-tagged values for source and medium. Use UTMs for everything Google Ads does not touch.</li>
+      <li><strong>Check the link after shortening.</strong> Most URL shorteners keep the query string, but some strip it. Open the short link yourself and confirm the utm_ parameters still arrive.</li>
+    </ul>
+
+    <h2>A worked example</h2>
+    <p>An Instagram story pointing at the New Year sale page. The page URL is <code>https://example.com/store/new-year</code>; the fields are <code>utm_source=instagram</code>, <code>utm_medium=social</code>, <code>utm_campaign=2027-new-year-sale</code> and <code>utm_content=story-cta</code>. The link the builder returns is:</p>
+    <p><code>https://example.com/store/new-year?utm_source=instagram&amp;utm_medium=social&amp;utm_campaign=2027-new-year-sale&amp;utm_content=story-cta</code></p>
+    <p>Now a partner's page that already carries <code>?ref=partner</code> and an old <code>utm_source=old</code>. Paste that as the page URL and set <code>utm_source=newsletter</code>, <code>utm_medium=email</code>, <code>utm_campaign=2027-new-year-sale</code>. <code>ref=partner</code> is kept, the old source is replaced, and a <code>#section</code> fragment stays at the very end:</p>
+    <p><code>https://example.com/sale?ref=partner&amp;utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=2027-new-year-sale#top</code></p>
+    <p>For Korean channels the same rules apply: a KakaoTalk share is <code>utm_source=kakao</code> with <code>utm_medium=social</code> (or <code>share</code> if you prefer), a Naver blog post is <code>utm_source=naver-blog</code> with <code>utm_medium=referral</code> — lowercase, one name each, the same every time.</p>
+
+    <h2>Where to read it back in GA4</h2>
+    <p>Reports → Acquisition → Traffic acquisition shows Session source / medium for each link, and Explorations let you build a table by Session campaign, Session manual term and Session manual ad content. Remember that the values are case-sensitive there too: if a campaign appears twice with a capital letter of difference, it is two links that were named differently — use this page's warning to catch it before the link goes out.</p>
+
+    <div class="callout">
+      <p><strong>For Korean users (한국어):</strong> 뉴스레터·인스타그램·카카오톡·네이버 블로그·QR코드 등 채널별 유입을 구분할 때 쓰는 UTM 링크를 브라우저 안에서 바로 만듭니다. 페이지 주소와 utm_source·utm_medium·utm_campaign을 넣으면 자동으로 인코딩된 캠페인 링크가 나오고, 대문자·공백·캠페인 누락처럼 GA4 보고서를 쪼개는 실수는 경고로 알려 줍니다. 링크는 서버로 전송되지 않고 이 탭 안에서만 만들어집니다.</p>
+    </div>
+
+    <h2>Privacy and limits</h2>
+    <p>There is no upload, no account and no storage: the URL you type stays in the tab and is gone when you close or reload the page. Very long links (beyond roughly 2,000 characters) can be cut by old email clients and some messengers — keep the values short. This page does not shorten a link; use a shortener afterwards if you need one, then check the parameters survived.</p>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>Is my link sent to a server?</summary>
+        <p>No. The URL is assembled by JavaScript in this tab. Nothing is uploaded, stored or logged, and the page works offline once loaded.</p>
+      </details>
+      <details>
+        <summary>What is the difference between utm_source and utm_medium?</summary>
+        <p>utm_source is where the click comes from — the platform or sender, such as newsletter or instagram. utm_medium is what kind of traffic it is — the method, such as email, social or cpc. Google's URL builder guidance says to always set utm_source, utm_medium and utm_campaign together.</p>
+      </details>
+      <details>
+        <summary>Why does GA4 show instagram and Instagram as two different sources?</summary>
+        <p>Because UTM values are case-sensitive. Google's documentation gives the example utm_source=google versus utm_source=Google. Pick lowercase for every value and keep it the same on every link; this page warns when a value contains an uppercase letter.</p>
+      </details>
+      <details>
+        <summary>What happens if the page URL already has a question mark or other parameters?</summary>
+        <p>The existing parameters stay in front and the utm_ parameters are added after them with an ampersand. If the URL already carries a utm_ value for a field you filled in, the old value is replaced instead of being added a second time.</p>
+      </details>
+      <details>
+        <summary>Should I put UTM parameters on Google Ads links?</summary>
+        <p>Not necessary. Google Ads adds its own click ID automatically when auto-tagging is on, and Google's documentation says that when manual tagging and auto-tagging are used together, Google Analytics uses the auto-tagged values for source and medium. Use UTM links for channels Google does not auto-tag: newsletters, social posts, QR codes, messenger shares and partner sites.</p>
+      </details>
+      <details>
+        <summary>Can I use UTM links on links inside my own site?</summary>
+        <p>Don't. GA4 does not start a new session when it meets a new campaign in the middle of a session, but the new campaign values are attached to the events that follow, so the report mixes two campaigns. Use UTMs only on links that bring visitors in from outside.</p>
+      </details>
+      <details>
+        <summary>Can a UTM value contain Korean or other non-English characters?</summary>
+        <p>Yes, but they are percent-encoded in the link (for example a value written in Korean becomes a run of %EC… codes) and stay encoded in reports. Lowercase English letters, digits and hyphens are easier to group and filter.</p>
+      </details>
+      <details>
+        <summary>Do UTM parameters hurt SEO or change the page?</summary>
+        <p>No. The parameters do not change the page; the visitor lands on the same URL. The page's own canonical tag still names the clean address, so search engines see the same page.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../character-counter/">
+        <h3>Character &amp; word counter</h3>
+        <p>Count the characters of the ad copy and the title that goes with the link, against each platform's limit.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../image-compressor-converter/">
+        <h3>Image compressor &amp; converter (이미지 압축)</h3>
+        <p>The picture for the post: turn up to 20 photos into smaller WEBP, JPG or PNG files in the browser.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../margin-vat-calculator/">
+        <h3>Margin, VAT &amp; platform fee</h3>
+        <p>What the campaign's sale really earns after VAT, the marketplace fee and the ad cost.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../youtube-rpm-calculator/">
+        <h3>YouTube RPM earnings calculator</h3>
+        <p>What views are worth, and how many a target income needs — the other half of a creator's traffic.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The AI Prompt Vault for Small Business</h3>
+        <p>The link brings the click; the words decide whether it converts. 150 copy-and-paste AI prompts for the marketing, the listing text, the replies and the follow-ups — each with a “use when” line and square brackets marking exactly what to change. 83-page PDF, 79-page A4 PDF and EPUB.</p>
+        <p class="promo__price">$14 · PDF + EPUB</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/ai-prompt-vault-small-business" rel="sponsored noopener" target="_blank">Get the prompt vault →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 30 December 2026 · Sources: Google Analytics Help — “URL builders: Collect campaign data with custom URLs” (support.google.com/analytics/answer/10917952) and “Traffic-source dimensions, manual tagging, and auto-tagging” (answer/11242870), read 30 December 2026. This page builds links; it is not affiliated with Google.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../aspect-ratio-calculator/">Aspect ratio</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../korea-loan-calculator/">Loan repayment</a>
+        <a href="../dividend-yield-calculator/">Dividend yield</a>
+        <a href="../break-even-calculator/">Break-even</a>
+        <a href="../korea-electricity-bill-calculator/">Electricity bill</a>
+        <a href="../korea-acquisition-tax-calculator/">Acquisition tax</a>
+        <a href="../korea-part-time-pay-calculator/">Part-time pay</a>
+        <a href="../korea-property-tax-calculator/">Property tax</a>
+        <a href="../image-compressor-converter/">Image compressor</a>
+        <a href="../about/">About</a>
+        <a href="../contact/">Contact</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20261230a"></script>
+<script src="../assets/js/site.js?v=20261230a"></script>
+<script src="../assets/js/tools.js?v=20261230a"></script>
+</body>
+</html>
