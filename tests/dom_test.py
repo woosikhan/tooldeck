@@ -2974,6 +2974,251 @@ def main():
     check("utm dom bulk renders links", "utm_source=insta&amp;utm_medium=social&amp;utm_campaign=c1" in r["bh"], True)
     check("utm dom bulk renders one row per line", r["bh"].count("ut-bulk-row"), 2)
 
+    # ---- 22. JSON formatter, validator & diff (pure helpers + page wiring) ----
+    jf_page = os.path.join(ROOT, "json-formatter-validator", "index.html")
+    jf_script = r"""
+    (function () {
+      var T = window.ToolDeckJF;
+      var out = {};
+      out.hasApi = !!T;
+      function pe(s) { var r = T.parse(s); return r.ok ? ["OK", T.minify(r.value)] : [r.line, r.column, r.error]; }
+      var p1 = T.parse('{"b":1,"a":[true,null,"x"]}');
+      out.p1 = [p1.ok, p1.dups.length, T.minify(p1.value)];
+      out.fmt2 = T.format(p1.value, "2", false);
+      out.fmtTab = T.format(p1.value, "tab", false);
+      out.fmtSort = T.format(p1.value, "2", true);
+      out.fmt4 = T.format(p1.value, 4, false);
+      out.sum1 = T.summary(p1.value);
+      out.trailingObj = pe('{"a": 1,}');
+      out.trailingArr = pe('[1, 2,]');
+      out.single = pe("{'a': 1}");
+      out.unquoted = pe('{name: "a"}');
+      out.comment = pe('{"a": 1 // hi\n}');
+      out.missingComma = pe('{"a": 1 "b": 2}');
+      out.badEscape = pe('{"p": "C:\\Users"}');
+      out.rawNewline = pe('{"a": "line1\nline2"}');
+      out.leadingZero = pe('{"a": 01}');
+      out.plus = pe('{"a": +5}');
+      out.nan = pe('{"a": NaN}');
+      out.trailingText = pe('{"a":1}}');
+      out.twoDocs = pe('{"a":1}{"b":2}');
+      out.empty = pe('');
+      out.wsOnly = pe('   \n  ');
+      out.unterminated = pe('{"a": "abc');
+      out.unterminatedObj = pe('{"a": 1');
+      out.unterminatedArr = pe('[1, 2');
+      out.colon = pe('{"a" 1}');
+      var bomR = T.parse('\uFEFF{"a":1}');
+      out.bom = [bomR.ok, bomR.bom];
+      var deepText = '';
+      for (var di = 0; di < 205; di++) deepText += '[';
+      var deepR = T.parse(deepText);
+      out.deep = [deepR.ok, deepR.error];
+      var dupR = T.parse('{"x":1,"x":2}');
+      out.dup = [T.minify(dupR.value), dupR.dups[0].key, dupR.dups[0].line, dupR.dups[0].column];
+      var protoR = T.parse('{"__proto__": {"a": 1}, "b": 2}');
+      out.proto = [protoR.ok, T.minify(protoR.value)];
+      var numR = T.parse('{"a":1.0,"b":1e2,"c":-0,"d":9007199254740993}');
+      out.nums = T.minify(numR.value);
+      out.sumArr = T.summary([1, 2, 3]);
+      out.sumPrim = T.summary(5);
+      out.sumEmpty = T.summary({});
+      out.sumStr = T.summary('hi');
+      var e1 = T.parse('{\n  "a": 1,\n}');
+      out.e1 = [e1.line, e1.column, e1.position];
+      out.excerpt1 = T.excerpt('{\n  "a": 1,\n}', e1.line, e1.column);
+      out.esc = [T.esc('He said "hi"\nline2'), T.esc('a\\b\tc')];
+      var u1 = T.unesc('He said \\"hi\\"\\nline2');
+      out.unesc1 = [u1.text, u1.count, u1.bad.length, u1.quoted];
+      var u2 = T.unesc('"a\\nb"');
+      out.unesc2 = [u2.text, u2.count, u2.quoted];
+      var u3 = T.unesc('\\uD55C\\uAE00 \\x \\q \\u12');
+      out.unesc3 = [u3.text, u3.count, u3.bad];
+      var A = T.parse('{"plan":"starter","seats":3,"price":9,"features":["a","b"],"old":true}').value;
+      var B = T.parse('{"plan":"starter","seats":5,"price":9,"currency":"USD","features":["a","b","c"]}').value;
+      var df = T.diff(A, B);
+      out.diffCounts = [df.total, df.added, df.removed, df.changed, df.overflow];
+      out.diffRows = df.changes.map(function (c) { return c.kind + ' ' + c.path; });
+      out.diffVal = [df.changes[0].fromText, df.changes[0].toText];
+      out.diffText = T.diffText(df);
+      out.sameText = T.diffText(T.diff(A, A));
+      var ty = T.diff({ v: 1 }, { v: '1' });
+      out.typeChange = [ty.total, ty.changed, ty.changes[0].typeChanged, ty.changes[0].fromType, ty.changes[0].toType, ty.changes[0].fromText, ty.changes[0].toText];
+      var nm = T.diff({ 'a b': 1, k: { n: 1 } }, { 'a b': 2, k: { n: 2 } });
+      out.paths = nm.changes.map(function (c) { return c.path; });
+      out.child = [T.childPath('$', 'seat'), T.childPath('$', 'unit price'), T.childPath('$.a', 'b_c')];
+      /* ---- page wiring ---- */
+      out.initStatus = __get('jf-status');
+      out.initOut = document.getElementById('jf-out').value;
+      out.initMeta = __get('jf-meta');
+      out.initPanel = __getClass('jf-panel-diff');
+      __set('jf-in', '{"b":2,"a":1}');
+      __click(document.getElementById('jf-format').i);
+      out.fmtOut = document.getElementById('jf-out').value;
+      out.fmtStatus = __get('jf-status');
+      out.fmtMeta = __get('jf-meta');
+      document.getElementById('jf-indent').value = '4';
+      __click(document.getElementById('jf-format').i);
+      out.fmt4Out = document.getElementById('jf-out').value;
+      out.fmt4Meta = __get('jf-meta');
+      document.getElementById('jf-sort').value = 'on';
+      __click(document.getElementById('jf-format').i);
+      out.sortOut = document.getElementById('jf-out').value;
+      __click(document.getElementById('jf-minify').i);
+      out.minOut = document.getElementById('jf-out').value;
+      out.minStatus = __get('jf-status');
+      out.minMeta = __get('jf-meta');
+      __click(document.getElementById('jf-validate').i);
+      out.valStatus = __get('jf-status');
+      out.valMeta = __get('jf-meta');
+      __set('jf-in', '{"a":1,}');
+      __click(document.getElementById('jf-format').i);
+      out.errStatus = __get('jf-status');
+      out.errOut = document.getElementById('jf-out').value;
+      out.errPre = __get('jf-err');
+      out.errMeta = __get('jf-meta');
+      __click(document.getElementById('jf-validate').i);
+      out.verrStatus = __get('jf-status');
+      __set('jf-in', 'a"b\nc');
+      __click(document.getElementById('jf-escape').i);
+      out.escOut = document.getElementById('jf-out').value;
+      out.escStatus = __get('jf-status');
+      out.escMeta = __get('jf-meta');
+      __set('jf-in', 'a\\nb');
+      __click(document.getElementById('jf-unescape').i);
+      out.uneOut = document.getElementById('jf-out').value;
+      out.uneStatus = __get('jf-status');
+      __set('jf-in', 'x\\q y');
+      __click(document.getElementById('jf-unescape').i);
+      out.uneBadStatus = __get('jf-status');
+      document.getElementById('jf-indent').value = '2';
+      document.getElementById('jf-sort').value = 'off';
+      __click(document.getElementById('jf-sample').i);
+      out.sampleStatus = __get('jf-status');
+      out.sampleHead = document.getElementById('jf-out').value.slice(0, 26);
+      __set('jf-in', '{"x":1,"x":2}');
+      __click(document.getElementById('jf-format').i);
+      out.dupMeta = __get('jf-meta');
+      out.dupOut = document.getElementById('jf-out').value;
+      __click(document.getElementById('jf-tab-diff').i);
+      out.tabDiff = [__getClass('jf-panel-diff'), __getClass('jf-panel-format'), document.getElementById('jf-tab-diff').className, document.getElementById('jf-tab-format').className, document.getElementById('jf-tab-diff').getAttribute('aria-selected')];
+      out.diffInitial = __get('jf-diff-summary');
+      __set('jf-a', '{"plan":"starter","seats":3,"price":9,"features":["a","b"]}');
+      __set('jf-b', '{"plan":"starter","seats":5,"price":9,"currency":"USD","features":["a","b","c"]}');
+      __click(document.getElementById('jf-diff-btn').i);
+      out.diffSummary = __get('jf-diff-summary');
+      out.diffHtml = document.getElementById('jf-diff-out').innerHTML;
+      out.diffRowCount = out.diffHtml.split('jf-diff-row jf-diff-row--').length - 1;
+      __click(document.getElementById('jf-swap').i);
+      out.swapA = document.getElementById('jf-a').value;
+      out.swapSum = __get('jf-diff-summary');
+      __set('jf-a', '{"a":1,}');
+      __click(document.getElementById('jf-diff-btn').i);
+      out.diffBad = __get('jf-diff-summary');
+      out.diffBadHtml = document.getElementById('jf-diff-out').innerHTML;
+      __set('jf-a', '{"z":1}');
+      __set('jf-b', '{"z":1}');
+      __click(document.getElementById('jf-diff-btn').i);
+      out.diffSame = __get('jf-diff-summary');
+      __click(document.getElementById('jf-tab-format').i);
+      out.tabBack = [__getClass('jf-panel-diff'), __getClass('jf-panel-format')];
+      return JSON.stringify(out);
+    })()
+    """
+    r = json.loads(run(jf_page, jf_script))
+
+    check("json helpers exported", r["hasApi"], True)
+    check("json parse ok and minify round-trips", r["p1"], [True, 0, '{"b":1,"a":[true,null,"x"]}'])
+    check("json format 2 spaces", r["fmt2"], '{\n  "b": 1,\n  "a": [\n    true,\n    null,\n    "x"\n  ]\n}')
+    check("json format tab", r["fmtTab"], '{\n\t"b": 1,\n\t"a": [\n\t\ttrue,\n\t\tnull,\n\t\t"x"\n\t]\n}')
+    check("json format sorted sorts nested keys too", r["fmtSort"], '{\n  "a": [\n    true,\n    null,\n    "x"\n  ],\n  "b": 1\n}')
+    check("json format 4 spaces number indent", r["fmt4"], '{\n    "b": 1,\n    "a": [\n        true,\n        null,\n        "x"\n    ]\n}')
+    check("json summary counts keys arrays values depth", r["sum1"], "Object with 2 keys · 1 array · 4 values · depth 2")
+    check("json trailing comma in object", r["trailingObj"], [1, 9, 'Trailing comma before "}" — JSON does not allow a comma after the last property.'])
+    check("json trailing comma in array", r["trailingArr"], [1, 7, 'Trailing comma before "]" — JSON does not allow a comma after the last item.'])
+    check("json single quoted key", r["single"], [1, 2, 'Expected a double-quoted property name, found "\'" — JSON keys must be wrapped in double quotes.'])
+    check("json unquoted key", r["unquoted"], [1, 2, 'Expected a double-quoted property name, found "n" — JSON keys must be wrapped in double quotes.'])
+    check("json comment after value names the comment", r["comment"], [1, 9, 'Expected a comma or "}" after the property value, found "/" — JSON does not allow comments.'])
+    check("json missing comma", r["missingComma"], [1, 9, 'Expected a comma or "}" after the property value, found """.'])
+    check("json invalid escape", r["badEscape"], [1, 10, r'Invalid escape \U in a string — only \" \\ \/ \b \f \n \r \t and \uXXXX are allowed.'])
+    check("json raw line break in string", r["rawNewline"], [1, 13, 'A line break inside a string — write \\n instead of pressing Enter.'])
+    check("json leading zero", r["leadingZero"], [1, 7, 'Invalid number — a leading zero is not allowed (write 0.5, not 00.5).'])
+    check("json plus sign number", r["plus"], [1, 7, 'Invalid number — a JSON number does not start with "+".'])
+    check("json NaN rejected", r["nan"], [1, 7, 'Unexpected character "N" — a JSON value is an object, an array, a string, a number, true, false or null (all lowercase).'])
+    check("json trailing text after value", r["trailingText"], [1, 8, 'Unexpected text after the JSON value: "}" — a JSON document holds exactly one value (check for a semicolon, a stray comma or a second document).'])
+    check("json two documents rejected", r["twoDocs"], [1, 8, 'Unexpected text after the JSON value: "{"b":2}" — a JSON document holds exactly one value (check for a semicolon, a stray comma or a second document).'])
+    check("json empty input message", r["empty"], [1, 1, 'The input is empty — paste or type JSON to format or validate.'])
+    check("json whitespace-only input message", r["wsOnly"], [1, 1, 'The input is empty — paste or type JSON to format or validate.'])
+    check("json unterminated string", r["unterminated"], [1, 11, 'Unterminated string — a closing double quote is missing.'])
+    check("json unterminated object", r["unterminatedObj"], [1, 8, 'Unexpected end of input — a closing "}" is missing.'])
+    check("json unterminated array", r["unterminatedArr"], [1, 6, 'Unexpected end of input — a closing "]" is missing.'])
+    check("json missing colon", r["colon"], [1, 6, 'Expected a colon after the property name "a", found "1".'])
+    check("json byte-order mark is ignored and flagged", r["bom"], [True, True])
+    check("json nesting limit at 200 levels", r["deep"], [False, "Nesting is too deep — more than 200 levels of brackets."])
+    check("json duplicate key keeps the last value", r["dup"], ['{"x":2}', "x", 1, 8])
+    check("json __proto__ key stays an ordinary key", r["proto"], [True, '{"__proto__":{"a":1},"b":2}'])
+    check("json numbers are normalised like JSON.stringify", r["nums"], '{"a":1,"b":100,"c":0,"d":9007199254740992}')
+    check("json summary of an array", r["sumArr"], "Array with 3 items · 1 array · 3 values")
+    check("json summary of a number", r["sumPrim"], "A single number · 1 value")
+    check("json summary of an empty object", r["sumEmpty"], "Object with 0 keys")
+    check("json summary of a string", r["sumStr"], "A single string · 1 value")
+    check("json error line 3 column 1 position 12", r["e1"], [3, 1, 12])
+    check("json excerpt shows the line and a caret", r["excerpt1"], 'line 3, column 1\n}\n^')
+    check("json escape quotes and newline", r["esc"][0], 'He said \\"hi\\"\\nline2')
+    check("json escape backslash and tab", r["esc"][1], 'a\\\\b\\tc')
+    check("json unescape three sequences", r["unesc1"], ['He said "hi"\nline2', 3, 0, False])
+    check("json unescape unwraps a quoted string", r["unesc2"], ['a\nb', 1, True])
+    check("json unescape counts \\u codes and lists bad escapes", r["unesc3"], ['한글 \\x \\q \\u12', 2, ['\\x', '\\q', '\\u12']])
+    check("json diff counts", r["diffCounts"], [4, 2, 1, 1, False])
+    check("json diff reports paths in order", r["diffRows"], ['changed $.seats', 'added $.features[2]', 'removed $.old', 'added $.currency'])
+    check("json diff shows old and new values", r["diffVal"], ["3", "5"])
+    check("json diff summary text", r["diffText"], "4 differences — 2 added, 1 removed, 1 changed.")
+    check("json diff identical documents", r["sameText"], "No differences — the two documents are equal.")
+    check("json diff flags a type change", r["typeChange"], [1, 1, True, "number", "string", "1", '"1"'])
+    check("json diff path for a key with a space and a nested key", r["paths"], ['$["a b"]', '$.k.n'])
+    check("json child path forms", r["child"], ['$.seat', '$["unit price"]', '$.a.b_c'])
+    check("json page initial status", r["initStatus"], "Paste JSON above and choose Format, Minify or Validate.")
+    check("json page initial output empty", r["initOut"], "")
+    check("json page initial meta empty", r["initMeta"], "")
+    check("json page diff panel starts hidden", r["initPanel"], "jf-hidden")
+    check("json page format output", r["fmtOut"], '{\n  "b": 2,\n  "a": 1\n}')
+    check("json page format status", r["fmtStatus"], "Valid JSON — formatted.")
+    check("json page format meta", r["fmtMeta"], "Object with 2 keys · 2 values · 13 → 22 characters (+69%)")
+    check("json page 4-space indent output", r["fmt4Out"], '{\n    "b": 2,\n    "a": 1\n}')
+    check("json page 4-space indent meta", r["fmt4Meta"], "Object with 2 keys · 2 values · 13 → 26 characters (+100%)")
+    check("json page sorted output", r["sortOut"], '{\n    "a": 1,\n    "b": 2\n}')
+    check("json page minify output sorted", r["minOut"], '{"a":1,"b":2}')
+    check("json page minify status", r["minStatus"], "Valid JSON — minified.")
+    check("json page minify meta", r["minMeta"], "Object with 2 keys · 2 values · 13 → 13 characters (0%)")
+    check("json page validate status", r["valStatus"], "Valid JSON.")
+    check("json page validate meta", r["valMeta"], "Object with 2 keys · 2 values · 13 characters")
+    check("json page error status has line and column", r["errStatus"], 'Format · Invalid JSON · line 1, column 8 — Trailing comma before "}" — JSON does not allow a comma after the last property.')
+    check("json page error clears the output", r["errOut"], "")
+    check("json page error excerpt with caret", r["errPre"], 'line 1, column 8\n{"a":1,}\n       ^')
+    check("json page error meta", r["errMeta"], "The output was cleared — fix the spot marked above and try again.")
+    check("json page validate-route error prefixes Validate", r["verrStatus"], 'Validate · Invalid JSON · line 1, column 8 — Trailing comma before "}" — JSON does not allow a comma after the last property.')
+    check("json page escape output", r["escOut"], 'a\\"b\\nc')
+    check("json page escape status", r["escStatus"], "Escaped as JSON string content — paste it inside a pair of double quotes in your JSON.")
+    check("json page escape meta", r["escMeta"], "5 → 7 characters (+40%) · the surrounding quotes are not included")
+    check("json page unescape output", r["uneOut"], "a\nb")
+    check("json page unescape status", r["uneStatus"], "Unescaped — 1 escape sequence decoded.")
+    check("json page unescape lists a bad escape", r["uneBadStatus"], "Unescaped — 0 escape sequences decoded. 1 sequence was left as written (\\q) — not valid JSON escapes.")
+    check("json page sample loads formatted JSON", r["sampleStatus"], "Valid JSON — formatted.")
+    check("json page sample starts with the order object", r["sampleHead"], '{\n  "order": {\n    "id": 1')
+    check("json page duplicate key warning in meta", r["dupMeta"], 'Object with 1 key · 1 value · 13 → 12 characters (-8%) · Duplicate key "x" at line 1, column 8 — the later value replaces the earlier one.')
+    check("json page duplicate key keeps the last value", r["dupOut"], '{\n  "x": 2\n}')
+    check("json page tab switch shows diff panel", r["tabDiff"], ["", "jf-hidden", "jf-tab is-active", "jf-tab", "true"])
+    check("json page diff initial summary", r["diffInitial"], "Paste two documents above and choose Compare A and B.")
+    check("json page diff summary", r["diffSummary"], "3 differences — 2 added, 1 changed.")
+    check("json page diff renders three rows", r["diffRowCount"], 3)
+    check("json page diff row markup for a change", r["diffHtml"], '<div class="jf-diff-row jf-diff-row--changed"><span class="jf-badge">~ changed</span> <code class="jf-path">$.seats</code> <code>3</code> → <code>5</code></div><div class="jf-diff-row jf-diff-row--added"><span class="jf-badge">+ added</span> <code class="jf-path">$.features[2]</code> <code>&quot;c&quot;</code></div><div class="jf-diff-row jf-diff-row--added"><span class="jf-badge">+ added</span> <code class="jf-path">$.currency</code> <code>&quot;USD&quot;</code></div>')
+    check("json page swap exchanges A and B", r["swapA"], '{"plan":"starter","seats":5,"price":9,"currency":"USD","features":["a","b","c"]}')
+    check("json page swap reverses the diff", r["swapSum"], "3 differences — 2 removed, 1 changed.")
+    check("json page diff explains invalid A", r["diffBad"], 'A is not valid JSON.\nline 1, column 8\n{"a":1,}\n       ^\nTrailing comma before "}" — JSON does not allow a comma after the last property.')
+    check("json page diff clears rows on an error", r["diffBadHtml"], "")
+    check("json page diff identical", r["diffSame"], "No differences — the two documents are equal.")
+    check("json page tab switch back hides diff panel", r["tabBack"], ["jf-hidden", ""])
+
     print()
     if failures:
         print(f"{len(failures)} failure(s)")

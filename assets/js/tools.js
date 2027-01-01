@@ -4899,4 +4899,658 @@
 
     utRender();
   }
+
+  /* ---------- 22. JSON formatter, validator & diff (browser-only, no library) ---------- */
+  var jf = $("jf-app");
+  if (jf) {
+    var JF_MAX_DEPTH = 200;
+
+    var jfIsArray = function (v) { return Object.prototype.toString.call(v) === "[object Array]"; };
+
+    var jfTypeOf = function (v) {
+      if (v === null) return "null";
+      if (jfIsArray(v)) return "array";
+      var t = typeof v;
+      if (t === "object") return "object";
+      return t;
+    };
+
+    var jfKeys = function (o) {
+      var ks = [];
+      for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ks.push(k);
+      return ks;
+    };
+
+    var jfLineCol = function (text, pos) {
+      var line = 1, col = 1;
+      var n = pos > text.length ? text.length : pos;
+      for (var i = 0; i < n; i++) {
+        if (text.charAt(i) === "\n") { line += 1; col = 1; } else { col += 1; }
+      }
+      return { line: line, column: col };
+    };
+
+    /* Strict RFC 8259 parser. Returns {ok:true, value} or {ok:false, error, line, column, position}. */
+    var jfParse = function (src) {
+      var text = String(src === undefined || src === null ? "" : src);
+      var bom = false;
+      if (text.charCodeAt(0) === 0xFEFF) { text = text.slice(1); bom = true; }
+      var len = text.length;
+      var i = 0;
+      var dups = [];
+
+      var err = function (pos, message) {
+        var lc = jfLineCol(text, pos);
+        return { ok: false, empty: false, error: message, position: pos, line: lc.line, column: lc.column, bom: bom, dups: [] };
+      };
+      var thrown = function (pos, message) { return { __jf: true, pos: pos, message: message }; };
+
+      var ws = function () {
+        while (i < len) {
+          var c = text.charCodeAt(i);
+          if (c === 32 || c === 9 || c === 10 || c === 13) i += 1; else break;
+        }
+      };
+      var isDigit = function (c) { return c >= 48 && c <= 57; };
+      var showChar = function (ch) {
+        if (ch === "\n") return "\\n";
+        if (ch === "\r") return "\\r";
+        if (ch === "\t") return "\\t";
+        return ch;
+      };
+
+      var pString = function () {
+        i += 1;
+        var out = "";
+        while (true) {
+          if (i >= len) throw thrown(i, "Unterminated string — a closing double quote is missing.");
+          var ch = text.charAt(i);
+          var code = text.charCodeAt(i);
+          if (ch === "\"") { i += 1; return out; }
+          if (ch === "\\") {
+            if (i + 1 >= len) throw thrown(i, "Unterminated string — a closing double quote is missing.");
+            var nx = text.charAt(i + 1);
+            if (nx === "\"" || nx === "\\" || nx === "/") { out += nx; i += 2; }
+            else if (nx === "b") { out += "\b"; i += 2; }
+            else if (nx === "f") { out += "\f"; i += 2; }
+            else if (nx === "n") { out += "\n"; i += 2; }
+            else if (nx === "r") { out += "\r"; i += 2; }
+            else if (nx === "t") { out += "\t"; i += 2; }
+            else if (nx === "u") {
+              var hex = text.slice(i + 2, i + 6);
+              if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw thrown(i, "Invalid \\u escape — four hex digits are needed, as in \\u00e9.");
+              out += String.fromCharCode(parseInt(hex, 16));
+              i += 6;
+            } else {
+              throw thrown(i, "Invalid escape \\" + nx + " in a string — only \\\" \\\\ \\/ \\b \\f \\n \\r \\t and \\uXXXX are allowed.");
+            }
+          } else if (code < 32) {
+            if (ch === "\n" || ch === "\r") throw thrown(i, "A line break inside a string — write \\n instead of pressing Enter.");
+            throw thrown(i, "Unescaped control character inside a string — write it as an escape such as \\t or \\u0009.");
+          } else { out += ch; i += 1; }
+        }
+      };
+
+      var pNumber = function () {
+        var start = i;
+        if (text.charAt(i) === "-") i += 1;
+        if (i >= len) throw thrown(i, "Invalid number — a digit is expected after the minus sign.");
+        if (text.charAt(i) === "0") {
+          i += 1;
+          if (i < len && isDigit(text.charCodeAt(i))) throw thrown(start, "Invalid number — a leading zero is not allowed (write 0.5, not 00.5).");
+        } else if (text.charCodeAt(i) >= 49 && text.charCodeAt(i) <= 57) {
+          while (i < len && isDigit(text.charCodeAt(i))) i += 1;
+        } else {
+          throw thrown(i, "Invalid number — a digit is expected here.");
+        }
+        if (text.charAt(i) === ".") {
+          i += 1;
+          if (!(i < len && isDigit(text.charCodeAt(i)))) throw thrown(i, "Invalid number — a digit must follow the decimal point.");
+          while (i < len && isDigit(text.charCodeAt(i))) i += 1;
+        }
+        if (text.charAt(i) === "e" || text.charAt(i) === "E") {
+          i += 1;
+          if (text.charAt(i) === "+" || text.charAt(i) === "-") i += 1;
+          if (!(i < len && isDigit(text.charCodeAt(i)))) throw thrown(i, "Invalid number — a digit must follow the exponent (as in 1e5).");
+          while (i < len && isDigit(text.charCodeAt(i))) i += 1;
+        }
+        return Number(text.slice(start, i));
+      };
+
+      var pWord = function (word, value) {
+        if (text.slice(i, i + word.length) === word) { i += word.length; return value; }
+        throw thrown(i, "Unexpected character \"" + showChar(text.charAt(i)) + "\" — a JSON value is an object, an array, a string, a number, true, false or null (all lowercase).");
+      };
+
+      var pValue, pObject, pArray;
+
+      pObject = function (depth) {
+        i += 1;
+        var obj = {};
+        var count = 0;
+        ws();
+        if (text.charAt(i) === "}") { i += 1; return obj; }
+        while (true) {
+          ws();
+          if (i >= len) throw thrown(i, "Unexpected end of input — a closing \"}\" is missing.");
+          var ch = text.charAt(i);
+          if (ch === "}") throw thrown(i, "Trailing comma before \"}\" — JSON does not allow a comma after the last property.");
+          if (ch !== "\"") {
+            throw thrown(i, "Expected a double-quoted property name, found \"" + showChar(ch) + "\" — JSON keys must be wrapped in double quotes.");
+          }
+          var keyAt = i;
+          var key = pString();
+          if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            var klc = jfLineCol(text, keyAt);
+            dups.push({ key: key, line: klc.line, column: klc.column });
+          }
+          ws();
+          if (i >= len) throw thrown(i, "Unexpected end of input — a colon is missing after the property name.");
+          if (text.charAt(i) !== ":") {
+            throw thrown(i, "Expected a colon after the property name \"" + key + "\", found \"" + showChar(text.charAt(i)) + "\".");
+          }
+          i += 1;
+          var val = pValue(depth + 1);
+          if (key === "__proto__") Object.defineProperty(obj, key, { value: val, enumerable: true, writable: true, configurable: true });
+          else obj[key] = val;
+          count += 1;
+          ws();
+          if (i >= len) throw thrown(i, "Unexpected end of input — a closing \"}\" is missing.");
+          var nx = text.charAt(i);
+          if (nx === ",") { i += 1; continue; }
+          if (nx === "}") { i += 1; return obj; }
+          throw thrown(i, "Expected a comma or \"}\" after the property value, found \"" + showChar(nx) + "\"" + (nx === "/" ? " — JSON does not allow comments." : "."));
+        }
+      };
+
+      pArray = function (depth) {
+        i += 1;
+        var arr = [];
+        ws();
+        if (text.charAt(i) === "]") { i += 1; return arr; }
+        while (true) {
+          ws();
+          if (i >= len) throw thrown(i, "Unexpected end of input — a closing \"]\" is missing.");
+          if (text.charAt(i) === "]") throw thrown(i, "Trailing comma before \"]\" — JSON does not allow a comma after the last item.");
+          arr.push(pValue(depth + 1));
+          ws();
+          if (i >= len) throw thrown(i, "Unexpected end of input — a closing \"]\" is missing.");
+          var nx = text.charAt(i);
+          if (nx === ",") { i += 1; continue; }
+          if (nx === "]") { i += 1; return arr; }
+          throw thrown(i, "Expected a comma or \"]\" after the array item, found \"" + showChar(nx) + "\"" + (nx === "/" ? " — JSON does not allow comments." : "."));
+        }
+      };
+
+      pValue = function (depth) {
+        if (depth > JF_MAX_DEPTH) throw thrown(i, "Nesting is too deep — more than " + JF_MAX_DEPTH + " levels of brackets.");
+        ws();
+        if (i >= len) throw thrown(i, "Unexpected end of input — a value is missing.");
+        var ch = text.charAt(i);
+        if (ch === "{") return pObject(depth);
+        if (ch === "[") return pArray(depth);
+        if (ch === "\"") return pString();
+        if (ch === "-" || isDigit(text.charCodeAt(i))) return pNumber();
+        if (ch === "t") return pWord("true", true);
+        if (ch === "f") return pWord("false", false);
+        if (ch === "n") return pWord("null", null);
+        if (ch === "'") throw thrown(i, "Unexpected single quote — JSON strings must use double quotes.");
+        if (ch === "/") throw thrown(i, "Unexpected character \"/\" — JSON does not allow comments.");
+        if (ch === "+" || ch === ".") throw thrown(i, "Invalid number — a JSON number does not start with \"" + ch + "\".");
+        throw thrown(i, "Unexpected character \"" + showChar(ch) + "\" — a JSON value is an object, an array, a string, a number, true, false or null (all lowercase).");
+      };
+
+      try {
+        ws();
+        if (i >= len) {
+          return { ok: false, empty: true, error: "The input is empty — paste or type JSON to format or validate.", position: 0, line: 1, column: 1, bom: bom, dups: [] };
+        }
+        var value = pValue(0);
+        ws();
+        if (i < len) {
+          var rest = text.slice(i, i + 24);
+          if (rest.length > 24) rest = rest.slice(0, 24) + "…";
+          throw thrown(i, "Unexpected text after the JSON value: \"" + showChar(rest.charAt(0)) + rest.slice(1) + "\" — a JSON document holds exactly one value (check for a semicolon, a stray comma or a second document).");
+        }
+        return { ok: true, value: value, empty: false, error: "", position: -1, line: 0, column: 0, bom: bom, dups: dups };
+      } catch (e) {
+        if (e && e.__jf) return err(e.pos, e.message);
+        throw e;
+      }
+    };
+
+    var jfIndentOf = function (indent) {
+      if (indent === "tab" || indent === "\t") return "\t";
+      var n = parseInt(indent, 10);
+      if (!n || n < 0) return "";
+      if (n > 10) n = 10;
+      var s = "";
+      for (var i = 0; i < n; i++) s += " ";
+      return s;
+    };
+
+    var jfSer = function (v, ind, sort, pad) {
+      if (v === null) return "null";
+      var t = typeof v;
+      if (t === "string") return JSON.stringify(v);
+      if (t === "number") return isFinite(v) ? JSON.stringify(v) : "null";
+      if (t === "boolean") return v ? "true" : "false";
+      if (t === "undefined") return "null";
+      var childPad = pad + ind;
+      var i, parts = [];
+      if (jfIsArray(v)) {
+        if (!v.length) return "[]";
+        for (i = 0; i < v.length; i++) parts.push(jfSer(v[i], ind, sort, childPad));
+        if (!ind) return "[" + parts.join(",") + "]";
+        return "[\n" + childPad + parts.join(",\n" + childPad) + "\n" + pad + "]";
+      }
+      var ks = jfKeys(v);
+      if (sort) ks.sort();
+      if (!ks.length) return "{}";
+      for (i = 0; i < ks.length; i++) {
+        parts.push(JSON.stringify(ks[i]) + (ind ? ": " : ":") + jfSer(v[ks[i]], ind, sort, childPad));
+      }
+      if (!ind) return "{" + parts.join(",") + "}";
+      return "{\n" + childPad + parts.join(",\n" + childPad) + "\n" + pad + "}";
+    };
+
+    var jfFormat = function (value, indent, sort) {
+      var ind = jfIndentOf(typeof indent === "number" ? String(indent) : indent);
+      return jfSer(value, ind, !!sort, "");
+    };
+
+    var jfMinify = function (value, sort) { return jfSer(value, "", !!sort, ""); };
+
+    var jfStats = function (value) {
+      var s = { keys: 0, arrays: 0, values: 0, depth: 0, topKeys: null, topItems: null, type: jfTypeOf(value) };
+      if (s.type === "array") s.topItems = value.length;
+      else if (s.type === "object") s.topKeys = jfKeys(value).length;
+      var walk = function (v, d) {
+        if (jfIsArray(v)) {
+          s.arrays += 1;
+          if (d + 1 > s.depth) s.depth = d + 1;
+          for (var i = 0; i < v.length; i++) walk(v[i], d + 1);
+        } else if (v !== null && typeof v === "object") {
+          var ks = jfKeys(v);
+          s.keys += ks.length;
+          if (d + 1 > s.depth) s.depth = d + 1;
+          for (var j = 0; j < ks.length; j++) walk(v[ks[j]], d + 1);
+        } else {
+          s.values += 1;
+        }
+      };
+      walk(value, 0);
+      return s;
+    };
+
+    var jfPlural = function (n, one, many) { return n + " " + (n === 1 ? one : many); };
+
+    var jfSummary = function (value) {
+      var s = jfStats(value);
+      var head;
+      if (s.type === "object") head = "Object with " + jfPlural(s.topKeys, "key", "keys");
+      else if (s.type === "array") head = "Array with " + jfPlural(s.topItems, "item", "items");
+      else if (s.type === "string") head = "A single string";
+      else if (s.type === "number") head = "A single number";
+      else if (s.type === "boolean") head = "A single boolean";
+      else head = "null";
+      var parts = [head];
+      if (s.keys && s.keys !== s.topKeys) parts.push(jfPlural(s.keys, "key", "keys") + " in all");
+      if (s.arrays) parts.push(jfPlural(s.arrays, "array", "arrays"));
+      if (s.values) parts.push(jfPlural(s.values, "value", "values"));
+      if (s.depth > 1) parts.push("depth " + s.depth);
+      return parts.join(" · ");
+    };
+
+    /* Escapes raw text into JSON string content (no surrounding quotes). */
+    var jfEscape = function (text) {
+      var s = JSON.stringify(String(text === undefined || text === null ? "" : text));
+      return s.slice(1, s.length - 1);
+    };
+
+    /* Turns \n, \t, \" and \uXXXX back into characters. A complete quoted JSON string is unwrapped. */
+    var jfUnescape = function (text) {
+      var s = String(text === undefined || text === null ? "" : text);
+      var quoted = false;
+      var t = s.replace(/^\s+|\s+$/g, "");
+      if (t.length >= 2 && t.charAt(0) === "\"" && t.charAt(t.length - 1) === "\"") {
+        var valid = true;
+        try { JSON.parse(t); } catch (e) { valid = false; }
+        if (valid) { s = t.slice(1, t.length - 1); quoted = true; }
+      }
+      var out = "", count = 0, bad = [];
+      var map = { "\"": "\"", "\\": "\\", "/": "/", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t" };
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        if (ch !== "\\") { out += ch; continue; }
+        if (i + 1 >= s.length) { out += "\\"; bad.push("\\"); break; }
+        var nx = s.charAt(i + 1);
+        if (nx === "u") {
+          var hex = s.slice(i + 2, i + 6);
+          if (/^[0-9a-fA-F]{4}$/.test(hex)) { out += String.fromCharCode(parseInt(hex, 16)); i += 5; count += 1; continue; }
+          out += "\\u"; bad.push("\\u" + hex); i += 1; continue;
+        }
+        if (Object.prototype.hasOwnProperty.call(map, nx)) { out += map[nx]; i += 1; count += 1; continue; }
+        out += "\\" + nx; bad.push("\\" + nx); i += 1;
+      }
+      return { text: out, count: count, bad: bad, quoted: quoted };
+    };
+
+    var jfExcerpt = function (text, line, column) {
+      var src = String(text === undefined || text === null ? "" : text);
+      var lines = src.split(/\r?\n/);
+      var idx = line - 1;
+      if (idx < 0) idx = 0;
+      if (idx >= lines.length) idx = lines.length - 1;
+      var row = lines[idx] === undefined ? "" : lines[idx];
+      var col0 = column - 1;
+      if (col0 < 0) col0 = 0;
+      var width = 72;
+      var start = 0;
+      if (row.length > width) {
+        start = col0 - 30;
+        if (start < 0) start = 0;
+        if (start + width > row.length) start = row.length - width;
+        if (start < 0) start = 0;
+      }
+      var shown = row.slice(start, start + width);
+      var lead = start > 0 ? "…" : "";
+      var trail = start + width < row.length ? "…" : "";
+      var caret = lead.length + (col0 - start);
+      var spaces = "";
+      for (var i = 0; i < caret; i++) spaces += " ";
+      var display = (lead + shown + trail).replace(/\t/g, " ");
+      return "line " + line + ", column " + column + "\n" + display + "\n" + spaces + "^";
+    };
+
+    var jfPreview = function (v) {
+      if (v === undefined) return "(missing)";
+      var s;
+      try { s = JSON.stringify(v); } catch (e) { s = String(v); }
+      if (s === undefined) s = String(v);
+      if (s.length > 72) s = s.slice(0, 69) + "…";
+      return s;
+    };
+
+    var jfIdentRe = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+    var jfChildPath = function (path, key) {
+      if (jfIdentRe.test(key)) return path + "." + key;
+      return path + "[" + JSON.stringify(key) + "]";
+    };
+
+    var jfDiff = function (a, b) {
+      var changes = [];
+      var cap = 500;
+      var overflow = false;
+      var push = function (c) {
+        if (changes.length >= cap) { overflow = true; return; }
+        changes.push(c);
+      };
+      var walk = function (x, y, path) {
+        if (jfIsArray(x) && jfIsArray(y)) {
+          var n = Math.max(x.length, y.length);
+          for (var i = 0; i < n; i++) {
+            if (i >= y.length) push({ path: path + "[" + i + "]", kind: "removed", from: x[i], to: undefined, fromText: jfPreview(x[i]), toText: "" });
+            else if (i >= x.length) push({ path: path + "[" + i + "]", kind: "added", from: undefined, to: y[i], fromText: "", toText: jfPreview(y[i]) });
+            else walk(x[i], y[i], path + "[" + i + "]");
+          }
+          return;
+        }
+        if (jfTypeOf(x) === "object" && jfTypeOf(y) === "object") {
+          var kx = jfKeys(x), ky = jfKeys(y), j;
+          for (j = 0; j < kx.length; j++) {
+            var k = kx[j];
+            var p = jfChildPath(path, k);
+            if (!Object.prototype.hasOwnProperty.call(y, k)) push({ path: p, kind: "removed", from: x[k], to: undefined, fromText: jfPreview(x[k]), toText: "" });
+            else walk(x[k], y[k], p);
+          }
+          for (j = 0; j < ky.length; j++) {
+            if (!Object.prototype.hasOwnProperty.call(x, ky[j])) {
+              push({ path: jfChildPath(path, ky[j]), kind: "added", from: undefined, to: y[ky[j]], fromText: "", toText: jfPreview(y[ky[j]]) });
+            }
+          }
+          return;
+        }
+        var tx = jfTypeOf(x), ty = jfTypeOf(y);
+        if (tx === ty && x === y) return;
+        push({ path: path, kind: "changed", from: x, to: y, typeChanged: tx !== ty, fromType: tx, toType: ty, fromText: jfPreview(x), toText: jfPreview(y) });
+      };
+      walk(a, b, "$");
+      var counts = { added: 0, removed: 0, changed: 0 };
+      for (var c = 0; c < changes.length; c++) counts[changes[c].kind] += 1;
+      return { changes: changes, added: counts.added, removed: counts.removed, changed: counts.changed, total: changes.length, overflow: overflow };
+    };
+
+    var jfDiffText = function (res) {
+      if (!res.total) return "No differences — the two documents are equal.";
+      var parts = [];
+      if (res.added) parts.push(res.added + " added");
+      if (res.removed) parts.push(res.removed + " removed");
+      if (res.changed) parts.push(res.changed + " changed");
+      return jfPlural(res.total, "difference", "differences") + " — " + parts.join(", ") + "." + (res.overflow ? " (showing the first " + res.changes.length + ")" : "");
+    };
+
+    /* Exported pure helpers (tests in tests/dom_test.py use window.ToolDeckJF). */
+    if (typeof window !== "undefined") {
+      window.ToolDeckJF = {
+        parse: jfParse, format: jfFormat, minify: jfMinify, esc: jfEscape, unesc: jfUnescape,
+        diff: jfDiff, diffText: jfDiffText, stats: jfStats, summary: jfSummary, excerpt: jfExcerpt,
+        lineCol: jfLineCol, preview: jfPreview, childPath: jfChildPath
+      };
+    }
+
+    /* ---- page wiring ---- */
+    var jfEsc = function (s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    };
+    var jfLastOutput = "";
+    var jfLastKind = "json";
+    var jfLastBase = "formatted";
+
+    var jfReadSort = function () { var e = $("jf-sort"); return !!(e && e.value === "on"); };
+    var jfReadIndent = function () { var e = $("jf-indent"); return e ? String(e.value || "2") : "2"; };
+
+    var jfDupNote = function (dups) {
+      if (!dups || !dups.length) return "";
+      var d = dups[0];
+      return "Duplicate key \"" + d.key + "\" at line " + d.line + ", column " + d.column + " — the later value replaces the earlier one." + (dups.length > 1 ? " (" + dups.length + " duplicate keys in all)" : "");
+    };
+
+    var jfChangeNote = function (before, after) {
+      if (!before) return before + " → " + after + " characters";
+      var pct = Math.round((after - before) / before * 100);
+      return before + " → " + after + " characters (" + (pct > 0 ? "+" : "") + pct + "%)";
+    };
+
+    var jfSetOut = function (text) {
+      var outEl = $("jf-out");
+      if (outEl) outEl.value = text;
+      jfLastOutput = text;
+    };
+    var jfClearError = function () { setText("jf-err", ""); };
+
+    var jfShowError = function (text, r, prefix) {
+      setText("jf-status", (prefix || "") + "Invalid JSON · line " + r.line + ", column " + r.column + " — " + r.error);
+      setText("jf-err", r.empty ? "" : jfExcerpt(text, r.line, r.column));
+      var outEl = $("jf-out");
+      if (outEl) outEl.value = "";
+      jfLastOutput = "";
+      setText("jf-meta", r.empty ? "" : "The output was cleared — fix the spot marked above and try again.");
+    };
+
+    var jfRunFormat = function (minify) {
+      var inEl = $("jf-in");
+      var text = inEl ? inEl.value : "";
+      var r = jfParse(text);
+      if (!r.ok) { jfShowError(text, r, minify ? "Minify · " : "Format · "); return; }
+      var out = minify ? jfMinify(r.value, jfReadSort()) : jfFormat(r.value, jfReadIndent(), jfReadSort());
+      jfSetOut(out);
+      jfLastKind = "json";
+      jfLastBase = minify ? "minified" : "formatted";
+      jfClearError();
+      setText("jf-status", (minify ? "Valid JSON — minified." : "Valid JSON — formatted.") + (r.bom ? " (A byte-order mark at the start was ignored.)" : ""));
+      var meta = jfSummary(r.value) + " · " + jfChangeNote(text.length, out.length);
+      var dn = jfDupNote(r.dups);
+      if (dn) meta += " · " + dn;
+      setText("jf-meta", meta);
+    };
+
+    var jfRunValidate = function () {
+      var inEl = $("jf-in");
+      var text = inEl ? inEl.value : "";
+      var r = jfParse(text);
+      if (!r.ok) { jfShowError(text, r, "Validate · "); return; }
+      jfClearError();
+      setText("jf-status", "Valid JSON." + (r.bom ? " A byte-order mark at the start was ignored." : ""));
+      var meta = jfSummary(r.value) + " · " + text.length + " characters";
+      var dn = jfDupNote(r.dups);
+      if (dn) meta += " · " + dn;
+      setText("jf-meta", meta);
+    };
+
+    var jfRunEscape = function () {
+      var inEl = $("jf-in");
+      var text = inEl ? inEl.value : "";
+      var out = jfEscape(text);
+      jfSetOut(out);
+      jfLastKind = "text";
+      jfLastBase = "escaped";
+      jfClearError();
+      setText("jf-status", "Escaped as JSON string content — paste it inside a pair of double quotes in your JSON.");
+      setText("jf-meta", jfChangeNote(text.length, out.length) + " · the surrounding quotes are not included");
+    };
+
+    var jfRunUnescape = function () {
+      var inEl = $("jf-in");
+      var text = inEl ? inEl.value : "";
+      var r = jfUnescape(text);
+      jfSetOut(r.text);
+      jfLastKind = "text";
+      jfLastBase = "unescaped";
+      jfClearError();
+      var st = "Unescaped — " + jfPlural(r.count, "escape sequence", "escape sequences") + " decoded" + (r.quoted ? " (the surrounding quotes were removed)" : "") + ".";
+      if (r.bad.length) st += " " + r.bad.length + " sequence" + (r.bad.length === 1 ? " was" : "s were") + " left as written (" + r.bad.slice(0, 3).join(", ") + ") — not valid JSON escapes.";
+      setText("jf-status", st);
+      setText("jf-meta", jfChangeNote(text.length, r.text.length));
+    };
+
+    var JF_SAMPLE = "{\"order\":{\"id\":1042,\"customer\":\"\uAE40\uBBFC\uC218\",\"items\":[{\"sku\":\"A-10\",\"qty\":2,\"price\":12900},{\"sku\":\"B-02\",\"qty\":1,\"price\":4500}],\"paid\":true,\"note\":null},\"coupon\":\"NEW-2027\",\"total\":30300}";
+
+    var jfRunSample = function () {
+      var inEl = $("jf-in");
+      if (inEl) inEl.value = JF_SAMPLE;
+      jfRunFormat(false);
+    };
+
+    var jfShowTab = function (name) {
+      var isDiff = name === "diff";
+      var pf = $("jf-panel-format"), pd = $("jf-panel-diff");
+      if (pf) { pf.hidden = isDiff; pf.className = isDiff ? "jf-hidden" : ""; }
+      if (pd) { pd.hidden = !isDiff; pd.className = isDiff ? "" : "jf-hidden"; }
+      var bf = $("jf-tab-format"), bd = $("jf-tab-diff");
+      if (bf) { bf.className = "jf-tab" + (isDiff ? "" : " is-active"); bf.setAttribute("aria-selected", isDiff ? "false" : "true"); }
+      if (bd) { bd.className = "jf-tab" + (isDiff ? " is-active" : ""); bd.setAttribute("aria-selected", isDiff ? "true" : "false"); }
+    };
+
+    var jfRunDiff = function () {
+      var aEl = $("jf-a"), bEl = $("jf-b");
+      var ta = aEl ? aEl.value : "";
+      var tb = bEl ? bEl.value : "";
+      var ra = jfParse(ta), rb = jfParse(tb);
+      var outEl = $("jf-diff-out");
+      if (!ra.ok) {
+        setText("jf-diff-summary", "A is not valid JSON.\n" + jfExcerpt(ta, ra.line, ra.column) + "\n" + ra.error);
+        if (outEl) outEl.innerHTML = "";
+        return;
+      }
+      if (!rb.ok) {
+        setText("jf-diff-summary", "B is not valid JSON.\n" + jfExcerpt(tb, rb.line, rb.column) + "\n" + rb.error);
+        if (outEl) outEl.innerHTML = "";
+        return;
+      }
+      var res = jfDiff(ra.value, rb.value);
+      var rows = "";
+      for (var i = 0; i < res.changes.length; i++) {
+        var c = res.changes[i];
+        var label = c.kind === "added" ? "+ added" : (c.kind === "removed" ? "- removed" : "~ changed");
+        var detail;
+        if (c.kind === "added") detail = "<code>" + jfEsc(c.toText) + "</code>";
+        else if (c.kind === "removed") detail = "<code>" + jfEsc(c.fromText) + "</code>";
+        else detail = "<code>" + jfEsc(c.fromText) + "</code> → <code>" + jfEsc(c.toText) + "</code>" + (c.typeChanged ? " <span class=\"jf-type\">(" + jfEsc(c.fromType) + " → " + jfEsc(c.toType) + ")</span>" : "");
+        rows += "<div class=\"jf-diff-row jf-diff-row--" + c.kind + "\"><span class=\"jf-badge\">" + label + "</span> <code class=\"jf-path\">" + jfEsc(c.path) + "</code> " + detail + "</div>";
+      }
+      if (outEl) outEl.innerHTML = rows;
+      setText("jf-diff-summary", jfDiffText(res));
+    };
+
+    var jfCopyFallback = function (text, done) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand && document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok && done) done();
+      } catch (e) { /* nothing else to try */ }
+    };
+
+    var jfCopy = function (text, btn) {
+      if (!text) return;
+      var done = function () {
+        if (!btn) return;
+        var old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      };
+      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { jfCopyFallback(text, done); });
+      } else {
+        jfCopyFallback(text, done);
+      }
+    };
+
+    var jfDownload = function () {
+      if (!jfLastOutput) return;
+      var name = jfLastBase + (jfLastKind === "json" ? ".json" : ".txt");
+      var blob = new Blob([jfLastOutput], { type: jfLastKind === "json" ? "application/json" : "text/plain" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    };
+
+    var jfBind = function (id, fn) {
+      var el = $(id);
+      if (el) el.addEventListener("click", fn);
+    };
+
+    jfBind("jf-format", function () { jfRunFormat(false); });
+    jfBind("jf-minify", function () { jfRunFormat(true); });
+    jfBind("jf-validate", jfRunValidate);
+    jfBind("jf-escape", jfRunEscape);
+    jfBind("jf-unescape", jfRunUnescape);
+    jfBind("jf-sample", jfRunSample);
+    jfBind("jf-diff-btn", jfRunDiff);
+    jfBind("jf-tab-format", function () { jfShowTab("format"); });
+    jfBind("jf-tab-diff", function () { jfShowTab("diff"); });
+    jfBind("jf-swap", function () {
+      var aEl = $("jf-a"), bEl = $("jf-b");
+      if (!aEl || !bEl) return;
+      var tmp = aEl.value;
+      aEl.value = bEl.value;
+      bEl.value = tmp;
+      jfRunDiff();
+    });
+    jfBind("jf-copy", function () { jfCopy(jfLastOutput, $("jf-copy")); });
+    jfBind("jf-download", jfDownload);
+
+    jfShowTab("format");
+  }
 })();

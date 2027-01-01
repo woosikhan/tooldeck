@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON Formatter, Validator &amp; Diff — Pretty Print, Minify, Compare (JSON 포매터)</title>
+<meta name="description" content="Format, validate and compare JSON in your browser: pretty print with 2 spaces, 4 spaces or tabs, minify to one line, sort keys A→Z, escape or unescape a string, and see the exact line and column of a syntax error. A simple diff lists every added, removed and changed path. Nothing is uploaded.">
+<link rel="canonical" href="https://woosikhan.github.io/tooldeck/json-formatter-validator/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1f6f5c">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ToolDeck">
+<meta property="og:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://woosikhan.github.io/tooldeck/assets/img/og.png">
+<meta property="og:title" content="JSON formatter, validator &amp; diff — pretty print, minify, compare">
+<meta property="og:description" content="Paste JSON to pretty print it with 2 spaces, 4 spaces or tabs, minify it to one line, validate it with the exact line and column of an error, sort keys A→Z, escape a string, or compare two documents and see every added, removed and changed path. Runs in your browser.">
+<meta property="og:url" content="https://woosikhan.github.io/tooldeck/json-formatter-validator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JSON formatter, validator &amp; diff (JSON 포매터)">
+<meta name="twitter:description" content="Format, minify, validate and compare JSON in the browser: line and column of errors, recursive key sort, escape / unescape and a path-by-path diff.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/css/style.css?v=20270101a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "JSON Formatter, Validator & Diff",
+  "url": "https://woosikhan.github.io/tooldeck/json-formatter-validator/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "description": "Format JSON with 2 spaces, 4 spaces or tabs, minify it to one line, validate it with the exact line and column of a syntax error, sort keys alphabetically at every level, escape or unescape a string, and compare two JSON documents by path (added, removed, changed). Runs entirely in the browser.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is my JSON sent to a server?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. The text you paste is parsed by JavaScript in this tab. Nothing is uploaded, stored or logged, and the page keeps working offline once it has loaded." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between formatting and validating?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Validating only checks the grammar and reports the first error with its line and column. Formatting does the same check and then rewrites the document with the indentation you chose, so the output is a new, readable copy of the same data. If the JSON is invalid, nothing is written to the output box." }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does JSON not allow trailing commas or comments?",
+      "acceptedAnswer": { "@type": "Answer", "text": "RFC 8259 defines a small, strict grammar: members are separated by commas and there is no comma after the last one, and the only whitespace allowed is space, tab, line feed and carriage return. Comments were never part of the format. Some editors and JavaScript files accept them, which is why they are the most common thing pasted here — the validator names the spot, and you remove the comma or move the note into a field such as \"_comment\"." }
+    },
+    {
+      "@type": "Question",
+      "name": "What does the A→Z key sort do — and why do uppercase names come first?",
+      "acceptedAnswer": { "@type": "Answer", "text": "It sorts the keys of every object at every level, and leaves arrays in their original order because an array's order is part of its meaning. Keys are compared by UTF-16 code unit, the same rule JavaScript's sort() uses, so all uppercase letters come before lowercase ones: \"Z\" is sorted before \"a\". Two keys that differ only in case therefore keep a fixed order that does not look alphabetical." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does formatting or minifying change my data?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Not the values, but the text of some values is normalised: numbers are printed the way JavaScript writes them (1.0 becomes 1, 1e2 becomes 100), integers larger than 2^53 lose precision when the document is parsed, and characters written as \\uXXXX come out as the character itself. If the document has the same key twice, only the last value survives — the page warns you when that happens." }
+    },
+    {
+      "@type": "Question",
+      "name": "Why did I get a warning about a duplicate key?",
+      "acceptedAnswer": { "@type": "Answer", "text": "JSON allows the same name to appear twice in one object, but RFC 8259 says the names should be unique and what happens is unpredictable: JSON.parse and this page keep the last value and drop the earlier one. The warning names the key and the line of the later copy so you can decide which one you meant." }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the comparison (diff) work?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Both documents are parsed and then walked together. Object keys that exist on one side only are reported as added or removed; keys on both sides are compared by value, all the way down. Arrays are compared by position, so an item inserted at the start shows as a change from that index onward rather than as one insertion. Every line shows the path from the root — $.order.items[0].sku — plus the old and new value." }
+    },
+    {
+      "@type": "Question",
+      "name": "When would I use Escape or Unescape?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Escape turns ordinary text into JSON string content: a double quote becomes \\\", a line break becomes \\n and a backslash becomes \\\\, with no surrounding quotes, ready to paste inside a pair of double quotes in a JSON field, a CSV cell or source code. Unescape goes the other way and turns \\n, \\t, \\\" and \\uXXXX back into real characters; a complete quoted string such as \"Hello\\nworld\" is unwrapped automatically." }
+    }
+  ]
+}
+</script>
+<meta name="google-adsense-account" content="ca-pub-5456891389258750">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5456891389258750" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../about/">About</a>
+      <a href="../privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../">Home</a></li>
+        <li aria-current="page">JSON formatter, validator &amp; diff</li>
+      </ol>
+    </nav>
+    <section class="hero hero--tool">
+      <h1>JSON formatter, validator &amp; diff</h1>
+      <p class="lead">Paste a JSON document and this page reads it with a strict parser, then gives it back the way you want: <strong>pretty printed</strong> with 2 spaces, 4 spaces or tabs, <strong>minified</strong> to a single line, or left as it is for a <strong>validation</strong> report. When the JSON is broken it names the exact line and column and points at the character; when it is fine it counts the keys, arrays, values and depth, warns about duplicate keys, can <strong>sort keys A→Z</strong> at every level, <strong>escape or unescape</strong> a string, and <strong>compare two documents</strong> to list every added, removed and changed path. It all runs in this tab — <strong>nothing is sent to a server</strong>. <span lang="ko">JSON 포매터 · JSON 검증기 · JSON 비교 · 키 정렬 · 한 줄 압축</span>.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="top"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="jf-app" class="jf" aria-label="JSON formatter, validator and diff">
+      <div class="jf-tabs" role="tablist" aria-label="Tool mode">
+        <button type="button" class="jf-tab is-active" id="jf-tab-format" role="tab" aria-selected="true" aria-controls="jf-panel-format">Format &amp; validate</button>
+        <button type="button" class="jf-tab" id="jf-tab-diff" role="tab" aria-selected="false" aria-controls="jf-panel-diff">Compare two JSON files</button>
+      </div>
+
+      <div id="jf-panel-format" role="tabpanel" aria-labelledby="jf-tab-format">
+        <div class="panel">
+          <div class="field">
+            <label for="jf-in">JSON input — paste or type a document</label>
+            <textarea id="jf-in" class="jf-code" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{"order":{"id":1042,"items":[{"sku":"A-10","qty":2}],"paid":true}}'></textarea>
+            <span class="hint">One JSON value: an object, an array, a string, a number, true, false or null. Keys and strings need double quotes.</span>
+          </div>
+
+          <div class="jf-options">
+            <div class="field">
+              <label for="jf-indent">Indent when formatting</label>
+              <select id="jf-indent">
+                <option value="2" selected>2 spaces</option>
+                <option value="4">4 spaces</option>
+                <option value="tab">Tab</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="jf-sort">Object keys</label>
+              <select id="jf-sort">
+                <option value="off" selected>Keep the original order</option>
+                <option value="on">Sorted A→Z (all levels)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn" id="jf-format">Format (pretty print)</button>
+            <button type="button" class="btn" id="jf-minify">Minify</button>
+            <button type="button" class="btn btn--ghost" id="jf-validate">Validate only</button>
+            <button type="button" class="btn btn--ghost" id="jf-sample">Try an example</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn--ghost" id="jf-escape">Escape string</button>
+            <button type="button" class="btn btn--ghost" id="jf-unescape">Unescape string</button>
+          </div>
+          <p class="hint" style="margin-top:10px"><strong>Escape</strong> turns the text above into JSON string content — a quote becomes <code>\"</code>, a line break becomes <code>\n</code> — with no surrounding quotes. <strong>Unescape</strong> turns <code>\n</code>, <code>\t</code>, <code>\"</code> and <code>\uXXXX</code> back into real characters, and unwraps a quoted string such as <code>"Hello\nworld"</code>.</p>
+        </div>
+
+        <div class="panel jf-result" aria-live="polite">
+          <div class="result-main">
+            <span class="label">Output</span>
+          </div>
+          <textarea id="jf-out" class="jf-out jf-code" readonly spellcheck="false" placeholder="The formatted JSON appears here." aria-label="Formatted JSON output"></textarea>
+          <div class="btn-row">
+            <button type="button" class="btn" id="jf-copy">Copy output</button>
+            <button type="button" class="btn btn--ghost" id="jf-download">Download .json</button>
+          </div>
+          <p class="jf-status" id="jf-status">Paste JSON above and choose Format, Minify or Validate.</p>
+          <pre class="jf-err" id="jf-err" aria-live="polite"></pre>
+          <div class="note" id="jf-meta"></div>
+        </div>
+      </div>
+
+      <div id="jf-panel-diff" class="jf-hidden" role="tabpanel" aria-labelledby="jf-tab-diff" hidden>
+        <div class="panel">
+          <h2 class="jf-sub">Compare two JSON documents</h2>
+          <p class="hint" style="margin-bottom:14px">Paste the older document as A and the newer one as B. The comparison reports every path that was added, removed or changed — objects by key, arrays by position.</p>
+          <div class="jf-diff-grid">
+            <div class="field">
+              <label for="jf-a">A — original JSON</label>
+              <textarea id="jf-a" class="jf-code" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{"plan":"starter","seats":3}'></textarea>
+            </div>
+            <div class="field">
+              <label for="jf-b">B — changed JSON</label>
+              <textarea id="jf-b" class="jf-code" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{"plan":"starter","seats":5}'></textarea>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="jf-diff-btn">Compare A and B</button>
+            <button type="button" class="btn btn--ghost" id="jf-swap">Swap A ↔ B</button>
+          </div>
+        </div>
+        <div class="panel jf-result" aria-live="polite">
+          <div class="result-main">
+            <span class="label">Differences</span>
+          </div>
+          <p class="jf-diff-summary" id="jf-diff-summary">Paste two documents above and choose Compare A and B.</p>
+          <div class="jf-diff-list" id="jf-diff-out"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="inline"></div>
+    </div>
+  </div>
+
+  <article class="wrap narrow prose">
+    <h2>What JSON is, and what this page checks</h2>
+    <p>JSON — JavaScript Object Notation — is a text format for structured data, defined by <strong>RFC 8259</strong> (December 2017) and the identical <strong>ECMA-404</strong> standard. A JSON document holds exactly one value: an object <code>{…}</code>, an array <code>[…]</code>, a string <code>"…"</code>, a number, <code>true</code>, <code>false</code> or <code>null</code>. Object names are strings in double quotes, a colon sits between a name and its value, commas separate the members, and the only whitespace allowed is space, tab, line feed and carriage return. That is the whole grammar — it fits on a page — and every strict parser in every language accepts the same documents.</p>
+    <p>Browsers word their <code>JSON.parse</code> errors differently, so this page reads your text with its own strict parser and then reports the first place it fails as a <strong>line and column</strong>, with the offending character underlined. The same text and the same mistake give the same message in Chrome, Safari, Firefox or Edge.</p>
+
+    <h2>What you can do on this page</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Button</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Format</strong></td><td>Checks the JSON and rewrites it with one member per line, indented by 2 spaces, 4 spaces or a tab, with a space after each colon.</td></tr>
+          <tr><td><strong>Minify</strong></td><td>Checks the JSON and removes every space and line break that is not inside a string: the smallest text that still means the same data.</td></tr>
+          <tr><td><strong>Validate only</strong></td><td>Checks the grammar without touching the output box, then reports what the document is: an object with how many keys, how many arrays, how many leaf values and how deep it nests.</td></tr>
+          <tr><td><strong>Sorted A→Z</strong></td><td>The “Object keys” setting. Every object at every level is written with its keys in sorted order; arrays keep their order.</td></tr>
+          <tr><td><strong>Escape / Unescape</strong></td><td>Converts text to JSON string content (<code>"</code> → <code>\"</code>, a line break → <code>\n</code>) and back.</td></tr>
+          <tr><td><strong>Compare two JSON files</strong></td><td>A second tab: paste A and B, and get the list of paths that were added, removed or changed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>After a Format or Minify the page tells you what changed in size — for example “103 → 206 characters (+100%)” — and how large the document is. Nothing is rewritten while the JSON is invalid: the output box is cleared instead, so you never copy a stale result thinking it belongs to the text you just pasted.</p>
+
+    <h2>The settings, and why they exist</h2>
+    <ul>
+      <li><strong>2 spaces</strong> is the convention in most JSON examples, npm packages and API documentation, and what <code>JSON.stringify(value, null, 2)</code> produces. <strong>4 spaces</strong> matches Python's <code>json.dumps(indent=4)</code> and Java style guides. <strong>Tabs</strong> is for code bases that indent with tabs so each reader's editor can set its own width. Any of them is still valid JSON: whitespace between tokens carries no meaning.</li>
+      <li><strong>Sort keys A→Z</strong> sorts the keys of every object, recursively, and leaves arrays alone — the order of an array is part of its meaning, so sorting it would change the data. Keys are compared by UTF-16 code unit, the rule JavaScript's own <code>sort()</code> uses, which means uppercase letters sort before lowercase: <code>"Z"</code> comes before <code>"a"</code>, and <code>"a10"</code> before <code>"a2"</code>. Sorted output is easier to diff in version control and gives the same document the same text every time.</li>
+      <li><strong>Indent applies to Format only.</strong> Minify removes all indentation, so the indent setting does nothing there; the key sort still applies if you turned it on.</li>
+    </ul>
+
+    <h2>The mistakes that break JSON — and what this page says about them</h2>
+    <p>Almost every invalid document fails for one of a dozen reasons. They are listed here in the order people usually meet them, with the message the validator gives and the fix.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>What you wrote</th><th>Example</th><th>Why it fails</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Trailing comma</td><td><code>{"a": 1,}</code> or <code>[1, 2,]</code></td><td>RFC 8259 has no comma after the last member or item</td><td>Delete the last comma</td></tr>
+          <tr><td>Single quotes</td><td><code>{'a': 1}</code></td><td>Strings must be enclosed in double quotes</td><td>Use <code>"</code></td></tr>
+          <tr><td>Unquoted key</td><td><code>{name: "Kim"}</code></td><td>Object names are strings</td><td><code>{"name": "Kim"}</code></td></tr>
+          <tr><td>Comment</td><td><code>// note</code> or <code>/* note */</code></td><td>Comments are not part of JSON</td><td>Remove it, or put the note in a <code>"_comment"</code> field</td></tr>
+          <tr><td>Missing comma</td><td><code>{"a": 1 "b": 2}</code></td><td>Members are separated by commas</td><td>Add the comma</td></tr>
+          <tr><td>Line break inside a string</td><td><code>"line1</code>⏎<code>line2"</code></td><td>Control characters must be escaped</td><td><code>"line1\nline2"</code></td></tr>
+          <tr><td>Invalid escape</td><td><code>"C:\Users"</code></td><td><code>\U</code> is not a valid escape</td><td><code>"C:\\Users"</code> or <code>"C:/Users"</code></td></tr>
+          <tr><td><code>NaN</code>, <code>Infinity</code>, <code>undefined</code></td><td><code>{"x": NaN}</code></td><td>Not JSON values</td><td><code>null</code> or a string</td></tr>
+          <tr><td>Leading zero or plus sign</td><td><code>{"price": 01}</code>, <code>+5</code></td><td>The number grammar allows neither</td><td><code>1</code>, <code>5</code></td></tr>
+          <tr><td>Curly “smart” quotes</td><td><code>{“a”: 1}</code></td><td>A word processor replaced <code>"</code> with <code>“</code> and <code>”</code></td><td>Retype the quotes or turn off smart quotes</td></tr>
+          <tr><td>Decimal comma</td><td><code>{"price": 1,5}</code></td><td>In JSON a comma is a separator, not a decimal point</td><td><code>1.5</code></td></tr>
+          <tr><td>Two documents or trailing text</td><td><code>{…}{…}</code> or <code>{"a":1};</code></td><td>A document holds exactly one value</td><td>Wrap them in an array <code>[{…},{…}]</code>, or split the lines (JSON Lines is one object per line)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Two more the parser notices on its own: a <strong>byte-order mark</strong> at the very start of a file is ignored (RFC 8259 says an implementation must not add one, but many Windows tools do), and nesting deeper than <strong>200 levels</strong> is refused so a broken file cannot freeze the tab.</p>
+
+    <h2>A worked example: one long line to readable JSON</h2>
+    <p>This is what a log line or an API response usually looks like — 103 characters, all on one line:</p>
+    <pre><code>{"order":{"id":1042,"items":[{"sku":"A-10","qty":2},{"sku":"B-02","qty":1}],"paid":true},"coupon":null}</code></pre>
+    <p>Format with <strong>2 spaces</strong> and the same data becomes 206 characters the eye can follow:</p>
+    <pre><code>{
+  "order": {
+    "id": 1042,
+    "items": [
+      {
+        "sku": "A-10",
+        "qty": 2
+      },
+      {
+        "sku": "B-02",
+        "qty": 1
+      }
+    ],
+    "paid": true
+  },
+  "coupon": null
+}</code></pre>
+    <p>The line under the box reads “Object with 2 keys · 9 keys in all · 1 array · 7 values · depth 4”, and the size line “103 → 206 characters (+100%)”. Switch the indent to 4 spaces and it is 284 characters; press <strong>Minify</strong> and it goes back to the 103 characters you started with. The values did not change at all — only the whitespace between them.</p>
+
+    <h2>A worked example: comparing two versions of a response</h2>
+    <p>Paste an older API response on the left and the new one on the right. Say A is <code>{"plan":"starter","seats":3,"price":9,"features":["a","b"]}</code> and B is <code>{"plan":"starter","seats":5,"price":9,"currency":"USD","features":["a","b","c"]}</code>. The comparison reports three differences:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Path</th><th>Change</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td><code>$.seats</code></td><td>changed</td><td><code>3</code> → <code>5</code></td></tr>
+          <tr><td><code>$.features[2]</code></td><td>added</td><td><code>"c"</code></td></tr>
+          <tr><td><code>$.currency</code></td><td>added</td><td><code>"USD"</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>“3 differences — 2 added, 1 changed.” The path is read from the root <code>$</code>: a dot for an ordinary key (<code>$.seats</code>), square brackets with quotes for a key that is not a simple name (<code>$["unit price"]</code>), and an index for an array item (<code>$.features[2]</code> is the third item). When a value changes type — <code>1</code> becomes <code>"1"</code> — the line says so: <code>1</code> → <code>"1"</code> <em>(number → string)</em>.</p>
+    <p>Arrays are compared by position. If an item is inserted at the front of a list, everything after it looks changed: <code>[a, b]</code> → <code>[x, a, b]</code> reports <code>$[0]</code> changed from <code>"a"</code> to <code>"x"</code>, <code>$[1]</code> changed from <code>"b"</code> to <code>"a"</code>, and <code>$[2]</code> added <code>"b"</code>. That is how a value-by-value comparison stays honest: JSON has no identity for array items, only position. So sort keys and format both documents the same way before comparing if you want the smallest possible list of changes. The list stops after 500 differences and says so.</p>
+
+    <h2>Escape and Unescape</h2>
+    <p>A JSON string cannot contain a real line break, a tab or an unescaped double quote. When a value — an error message, a paragraph of Korean text, a piece of code — has to go inside one, those characters are written as escape sequences. <strong>Escape</strong> does that conversion for you. Type or paste this text:</p>
+    <pre><code>He said "hi"
+line 2</code></pre>
+    <p>press Escape, and the output is <code>He said \"hi\"\nline 2</code> — the two quotes are now <code>\"</code> and the line break is the two characters <code>\n</code>. Put that between a pair of double quotes in your JSON and it is a valid string. <strong>Unescape</strong> is the reverse: paste <code>He said \"hi\"\nline 2</code> and get the text back with a real line break; paste a complete quoted string like <code>"한글\n테스트"</code> and the surrounding quotes are removed first. Sequences that are not valid JSON escapes, such as <code>\x</code> or <code>\q</code>, are left exactly as written and listed in the status line.</p>
+
+    <h2>Three things formatters change without telling you</h2>
+    <ul>
+      <li><strong>Numbers are rewritten.</strong> A formatter parses the text into numbers and prints them again, so <code>1.0</code> becomes <code>1</code>, <code>1e2</code> becomes <code>100</code> and <code>-0</code> becomes <code>0</code>. Integers larger than 2<sup>53</sup> (9,007,199,254,740,992) cannot be held exactly by JavaScript, so <code>9007199254740993</code> is printed as <code>9007199254740992</code>. If you exchange 64-bit IDs, keep them as strings.</li>
+      <li><strong>A duplicated key collapses.</strong> <code>{"x": 1, "x": 2}</code> is legal grammar, but RFC 8259 says names should be unique and leaves the behaviour to the parser. <code>JSON.parse</code> keeps the last value, and so does this page — and the status line warns you: “Duplicate key "x" at line 1, column 8 — the later value replaces the earlier one.”</li>
+      <li><strong>Escaped characters become characters.</strong> <code>"\uD55C\uAE00"</code> is printed as <code>"한글"</code>: the same string with fewer keystrokes. Non-ASCII text is kept as it is, not turned into escapes, so Korean, Japanese and emoji stay readable in the output.</li>
+    </ul>
+
+    <h2>Minify or not: what the whitespace costs</h2>
+    <p>Indentation and line breaks are usually 10–30% of a JSON file: the 103-character example above grows to 206 characters with 2 spaces, so a 100 KB response would be about 200 KB pretty-printed. Removing that matters for payloads sent over the network. What matters more is compression: gzip or brotli, which every web server applies, typically takes JSON to 15–25% of its original size regardless of indentation, because the repeated spaces and key names compress almost to nothing. So minify when you are about to send or store the text, pretty print when a person has to read it or a diff has to be reviewed, and let compression do the rest.</p>
+
+    <div class="callout">
+      <p><strong>For Korean users (한국어):</strong> JSON 포매터·검증기입니다. JSON을 붙여넣고 <strong>Format</strong>을 누르면 2칸·4칸·탭 들여쓰기로 정리되고, <strong>Minify</strong>는 한 줄로 압축합니다. 문법이 틀리면 몇 번째 <strong>줄·칸</strong>이 문제인지와 그 자리를 표시해 주고, 괄호 뒤 쉼표(트레일링 콤마), 작은따옴표, 주석, 따옴표 없는 키처럼 자주 하는 실수를 짚어 줍니다. <strong>Sorted A→Z</strong>는 모든 단계의 객체 키를 알파벳순(대문자 먼저)으로 정렬하며 배열 순서는 건드리지 않습니다. <strong>Escape/Unescape</strong>로 문자열 안에 들어갈 따옴표·줄바꿈을 변환할 수 있고, <strong>Compare</strong> 탭에서는 두 JSON의 추가·삭제·변경 경로를 한눈에 보여 줍니다. 입력한 내용은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.</p>
+    </div>
+
+    <h2>Privacy and limits</h2>
+    <p>There is no upload, no account and no storage. The text you paste stays in the tab, is processed by the JavaScript on this page, and is gone when you close or reload it — the page does not write to local storage or cookies. Limits worth knowing: nesting stops at 200 levels, the diff lists its first 500 differences, and a multi-megabyte document may take a moment because the browser processes it on one thread. The parser follows RFC 8259 exactly; it does not accept JavaScript-only extensions such as comments or unquoted keys.</p>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>Is my JSON sent to a server?</summary>
+        <p>No. The text you paste is parsed by JavaScript in this tab. Nothing is uploaded, stored or logged, and the page keeps working offline once it has loaded.</p>
+      </details>
+      <details>
+        <summary>What is the difference between formatting and validating?</summary>
+        <p>Validating only checks the grammar and reports the first error with its line and column. Formatting does the same check and then rewrites the document with the indentation you chose, so the output is a new, readable copy of the same data. If the JSON is invalid, nothing is written to the output box.</p>
+      </details>
+      <details>
+        <summary>Why does JSON not allow trailing commas or comments?</summary>
+        <p>RFC 8259 defines a small, strict grammar: members are separated by commas and there is no comma after the last one, and the only whitespace allowed is space, tab, line feed and carriage return. Comments were never part of the format. Some editors and JavaScript files accept them, which is why they are the most common thing pasted here — the validator names the spot, and you remove the comma or move the note into a field such as "_comment".</p>
+      </details>
+      <details>
+        <summary>What does the A→Z key sort do — and why do uppercase names come first?</summary>
+        <p>It sorts the keys of every object at every level, and leaves arrays in their original order because an array's order is part of its meaning. Keys are compared by UTF-16 code unit, the same rule JavaScript's sort() uses, so all uppercase letters come before lowercase ones: "Z" is sorted before "a". Two keys that differ only in case therefore keep a fixed order that does not look alphabetical.</p>
+      </details>
+      <details>
+        <summary>Does formatting or minifying change my data?</summary>
+        <p>Not the values, but the text of some values is normalised: numbers are printed the way JavaScript writes them (1.0 becomes 1, 1e2 becomes 100), integers larger than 2^53 lose precision when the document is parsed, and characters written as \uXXXX come out as the character itself. If the document has the same key twice, only the last value survives — the page warns you when that happens.</p>
+      </details>
+      <details>
+        <summary>Why did I get a warning about a duplicate key?</summary>
+        <p>JSON allows the same name to appear twice in one object, but RFC 8259 says the names should be unique and what happens is unpredictable: JSON.parse and this page keep the last value and drop the earlier one. The warning names the key and the line of the later copy so you can decide which one you meant.</p>
+      </details>
+      <details>
+        <summary>How does the comparison (diff) work?</summary>
+        <p>Both documents are parsed and then walked together. Object keys that exist on one side only are reported as added or removed; keys on both sides are compared by value, all the way down. Arrays are compared by position, so an item inserted at the start shows as a change from that index onward rather than as one insertion. Every line shows the path from the root — $.order.items[0].sku — plus the old and new value.</p>
+      </details>
+      <details>
+        <summary>When would I use Escape or Unescape?</summary>
+        <p>Escape turns ordinary text into JSON string content: a double quote becomes \", a line break becomes \n and a backslash becomes \\, with no surrounding quotes, ready to paste inside a pair of double quotes in a JSON field, a CSV cell or source code. Unescape goes the other way and turns \n, \t, \" and \uXXXX back into real characters; a complete quoted string such as "Hello\nworld" is unwrapped automatically.</p>
+      </details>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="grid grid--two">
+      <a class="card card--tool" href="../utm-link-builder/">
+        <h3>UTM link builder (UTM 생성기)</h3>
+        <p>After the JSON: a clean, encoded Google Analytics 4 campaign link with bulk mode and a copy button.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../character-counter/">
+        <h3>Character &amp; word counter</h3>
+        <p>Count the length of a message, description or note against each platform's limit.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../image-compressor-converter/">
+        <h3>Image compressor &amp; converter (이미지 압축)</h3>
+        <p>Turn up to 20 photos into smaller WEBP, JPG or PNG files in the browser, with a ZIP download.</p>
+        <span class="card__more">Open →</span>
+      </a>
+      <a class="card card--tool" href="../aspect-ratio-calculator/">
+        <h3>Aspect ratio calculator</h3>
+        <p>The ratio behind any pixel size, a resize that keeps it, and the largest crop to 4:5 or 9:16.</p>
+        <span class="card__more">Open →</span>
+      </a>
+    </div>
+
+    <aside class="promo" aria-label="Recommended reading">
+      <div class="promo__body">
+        <span class="promo__eyebrow">From Atelier Sol</span>
+        <h3>The AI Prompt Vault for Small Business</h3>
+        <p>Structured prompts are structured text too — and the words decide whether the data converts. 150 copy-and-paste AI prompts for the marketing, the listing text, the replies and the follow-ups — each with a “use when” line and square brackets marking exactly what to change. 83-page PDF, 79-page A4 PDF and EPUB.</p>
+        <p class="promo__price">$14 · PDF + EPUB</p>
+      </div>
+      <a class="promo__cta btn" href="https://weirdo47.gumroad.com/l/ai-prompt-vault-small-business" rel="sponsored noopener" target="_blank">Get the prompt vault →</a>
+      <p class="promo__fine">Published by Atelier Sol, which also runs ToolDeck. The link opens Gumroad in a new tab; the price is in US dollars.</p>
+    </aside>
+
+    <p class="updated">Last updated: 1 January 2027 · Sources: RFC 8259 “The JavaScript Object Notation (JSON) Data Interchange Format” (IETF, December 2017), ECMA-404 “The JSON Data Interchange Syntax” (2nd edition, June 2017) and MDN's <code>JSON.parse()</code> reference — read 1 January 2027. This page formats and checks JSON; it is not affiliated with any of them.</p>
+  </article>
+
+  <div class="wrap">
+    <div class="ad-slot">
+      <span class="ad-slot__label">Advertisement</span>
+      <div class="ad-slot__box" data-placement="bottom"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="../"><span class="brand__mark" aria-hidden="true">T</span>ToolDeck</a>
+        <p style="margin:8px 0 0;max-width:320px">Free calculators and text tools for creators, freelancers and people living in Korea.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../youtube-rpm-calculator/">YouTube RPM</a>
+        <a href="../freelance-rate-calculator/">Freelance rate</a>
+        <a href="../korea-jeonse-calculator/">Jeonse converter</a>
+        <a href="../korea-severance-calculator/">Severance pay</a>
+        <a href="../korea-net-salary-calculator/">Salary after tax</a>
+        <a href="../korea-weekly-holiday-pay-calculator/">Weekly holiday pay</a>
+        <a href="../korea-annual-leave-calculator/">Annual leave</a>
+        <a href="../korea-working-days-calculator/">Working days 2027</a>
+        <a href="../margin-vat-calculator/">Margin &amp; VAT</a>
+        <a href="../korea-customs-duty-calculator/">Customs duty</a>
+        <a href="../aspect-ratio-calculator/">Aspect ratio</a>
+        <a href="../character-counter/">Character counter</a>
+        <a href="../korea-loan-calculator/">Loan repayment</a>
+        <a href="../dividend-yield-calculator/">Dividend yield</a>
+        <a href="../break-even-calculator/">Break-even</a>
+        <a href="../korea-electricity-bill-calculator/">Electricity bill</a>
+        <a href="../korea-acquisition-tax-calculator/">Acquisition tax</a>
+        <a href="../korea-part-time-pay-calculator/">Part-time pay</a>
+        <a href="../korea-property-tax-calculator/">Property tax</a>
+        <a href="../image-compressor-converter/">Image compressor</a>
+        <a href="../utm-link-builder/">UTM builder</a>
+        <a href="../about/">About</a>
+        <a href="../contact/">Contact</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="../terms/">Terms</a>
+      </nav>
+    </div>
+    <p class="fine">© <span data-year>2026</span> ToolDeck. Results are estimates for planning only and are not financial, tax or legal advice. Korean won figures use the 만원 (10,000 KRW) unit as marked.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/adsense-config.js?v=20270101a"></script>
+<script src="../assets/js/site.js?v=20270101a"></script>
+<script src="../assets/js/tools.js?v=20270101a"></script>
+</body>
+</html>

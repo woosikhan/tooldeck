@@ -159,6 +159,7 @@ def main():
         "pr": "korea-property-tax-calculator/index.html",
         "ic": "image-compressor-converter/index.html",
         "ut": "utm-link-builder/index.html",
+        "jf": "json-formatter-validator/index.html",
     }
     for prefix, rel_path in groups.items():
         page = pages.get(os.path.join(ROOT, rel_path))
